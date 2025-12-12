@@ -332,6 +332,7 @@
 <script setup name="User">
 import { getToken } from "@/utils/auth";
 import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect } from "@/api/manage/system/user";
+import { encrypt } from "@/utils/jsencrypt";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -378,6 +379,45 @@ const columns = ref([
   { key: 6, label: `创建时间`, visible: true }
 ]);
 
+const validatePassword = (rule, value, callback) => {
+  if (!value) {
+    callback();
+    return;
+  }
+
+  // 检查长度
+  if (value.length < 10) {
+    callback(new Error("密码长度至少为10位"));
+    return;
+  }
+
+  // 检查是否包含数字
+  if (!/\d/.test(value)) {
+    callback(new Error("密码必须包含数字"));
+    return;
+  }
+
+  // 检查是否包含小写字母
+  if (!/[a-z]/.test(value)) {
+    callback(new Error("密码必须包含小写字母"));
+    return;
+  }
+
+  // 检查是否包含大写字母
+  if (!/[A-Z]/.test(value)) {
+    callback(new Error("密码必须包含大写字母"));
+    return;
+  }
+
+  // 检查是否包含特殊字符
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+    callback(new Error("密码必须包含特殊字符"));
+    return;
+  }
+
+  callback();
+};
+
 const data = reactive({
   form: {},
   queryParams: {
@@ -391,13 +431,15 @@ const data = reactive({
   rules: {
     userName: [{ required: true, message: "用户名称不能为空", trigger: "blur" }, { min: 2, max: 20, message: "用户名称长度必须介于 2 和 20 之间", trigger: "blur" }],
     nickName: [{ required: true, message: "用户昵称不能为空", trigger: "blur" }],
-    password: [{ required: true, message: "用户密码不能为空", trigger: "blur" }, { min: 5, max: 20, message: "用户密码长度必须介于 5 和 20 之间", trigger: "blur" }],
+    password: [{ required: true, message: "用户密码不能为空", trigger: "blur" }, { validator: validatePassword, trigger: "blur" }],
     email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: ["blur", "change"] }],
     phonenumber: [{ pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: "请输入正确的手机号码", trigger: "blur" }]
   }
 });
 
 const { queryParams, form, rules } = toRefs(data);
+
+
 
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
@@ -492,10 +534,12 @@ function handleResetPwd(row) {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     closeOnClickModal: false,
-    inputPattern: /^.{5,20}$/,
-    inputErrorMessage: "用户密码长度必须介于 5 和 20 之间",
+    inputValidator: validatePassword,
+    inputErrorMessage: "密码不符合强度要求",
   }).then(({ value }) => {
-    resetUserPwd(row.userId, value).then(response => {
+    // 对密码进行RSA加密
+    const encryptedPassword = encrypt(value);
+    resetUserPwd(row.userId, encryptedPassword).then(response => {
       proxy.$modal.msgSuccess("修改成功，新密码是：" + value);
     });
   }).catch(() => {});
@@ -585,14 +629,20 @@ function handleUpdate(row) {
 function submitForm() {
   proxy.$refs["userRef"].validate(valid => {
     if (valid) {
+      // 对密码进行RSA加密
+      const formData = { ...form.value };
+      if (formData.password) {
+        formData.password = encrypt(formData.password);
+      }
+
       if (form.value.userId != undefined) {
-        updateUser(form.value).then(response => {
+        updateUser(formData).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
           getList();
         });
       } else {
-        addUser(form.value).then(response => {
+        addUser(formData).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
           getList();

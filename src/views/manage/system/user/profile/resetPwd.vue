@@ -18,7 +18,7 @@
 
 <script setup>
 import { updateUserPwd } from "@/api/manage/system/user";
-
+import { encrypt } from "@/utils/jsencrypt";
 const { proxy } = getCurrentInstance();
 
 const user = reactive({
@@ -34,9 +34,52 @@ const equalToPassword = (rule, value, callback) => {
     callback();
   }
 };
+
+const validatePassword = (rule, value, callback) => {
+  if (!value) {
+    callback();
+    return;
+  }
+  
+  // 检查长度
+  if (value.length < 10) {
+    callback(new Error("密码长度至少为10位"));
+    return;
+  }
+  
+  // 检查是否包含数字
+  if (!/\d/.test(value)) {
+    callback(new Error("密码必须包含数字"));
+    return;
+  }
+  
+  // 检查是否包含小写字母
+  if (!/[a-z]/.test(value)) {
+    callback(new Error("密码必须包含小写字母"));
+    return;
+  }
+  
+  // 检查是否包含大写字母
+  if (!/[A-Z]/.test(value)) {
+    callback(new Error("密码必须包含大写字母"));
+    return;
+  }
+  
+  // 检查是否包含特殊字符
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+    callback(new Error("密码必须包含特殊字符"));
+    return;
+  }
+  
+  callback();
+};
+
 const rules = ref({
   oldPassword: [{ required: true, message: "旧密码不能为空", trigger: "blur" }],
-  newPassword: [{ required: true, message: "新密码不能为空", trigger: "blur" }, { min: 6, max: 20, message: "长度在 6 到 20 个字符", trigger: "blur" }],
+  newPassword: [
+    { required: true, message: "新密码不能为空", trigger: "blur" },
+    { validator: validatePassword, trigger: "blur" }
+  ],
   confirmPassword: [{ required: true, message: "确认密码不能为空", trigger: "blur" }, { required: true, validator: equalToPassword, trigger: "blur" }]
 });
 
@@ -44,7 +87,10 @@ const rules = ref({
 function submit() {
   proxy.$refs.pwdRef.validate(valid => {
     if (valid) {
-      updateUserPwd(user.oldPassword, user.newPassword).then(response => {
+      // 对密码进行RSA加密
+      const encryptedOldPassword = encrypt(user.oldPassword);
+      const encryptedNewPassword = encrypt(user.newPassword);
+      updateUserPwd(encryptedOldPassword, encryptedNewPassword).then(response => {
         proxy.$modal.msgSuccess("修改成功");
       });
     }

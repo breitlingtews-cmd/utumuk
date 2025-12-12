@@ -181,6 +181,7 @@ const permissionStore = usePermissionStore()
 const userStore = useUserStore()
 const projectStore = useProjectStore()
 const router = useRouter()
+const route = useRoute();
 const tableData = ref([])
 const feedbackVisible = ref(false)
 const rotatePic = ref([])
@@ -195,6 +196,7 @@ import C1 from '@/assets/images/carousel/c_1.png'
 import C2 from '@/assets/images/carousel/c_2.png'
 import C3 from '@/assets/images/carousel/c_3.png'
 import C4 from '@/assets/images/carousel/c_4.png'
+import {delAuthorityFile} from "@/api/home/authorityfile/authorityfile.js";
 // 反馈表单
 const feedback = ref({
   content: '',
@@ -223,6 +225,18 @@ onMounted(()=>{
   notice()
 })
 
+watch(route, (newRoute) => {
+  //监听路由参数
+  console.log('首页监听路由参数',newRoute.query)
+  if(newRoute.query.strongPassword && newRoute.query.strongPassword !== 'true'){
+    proxy.$modal.confirm('检测到当前密码强度较弱，是否前往个人中心修改?').then(function() {
+
+      router.push({path:'/user/profile',query:{modifyPassword:true}})
+
+    }).catch(() => {});
+  }
+}, {immediate: true});
+
 
 //查询轮播
 function carousel(){
@@ -247,8 +261,10 @@ function list(){
       console.log('返回',res)
       if(res.code == 200){
         tableData.value = res.rows
-        loading.value = false;
       }
+      loading.value = false;
+    }).catch(e => {
+      loading.value = false;
     })
   } else {
     queryProject.value.coProjectQuery = true
@@ -256,8 +272,10 @@ function list(){
       console.log('返回',res)
       if(res.code == 200){
         tableData.value = res.rows
-        loading.value = false;
       }
+      loading.value = false;
+    }).catch(e => {
+      loading.value = false;
     })
   }
 

@@ -314,6 +314,42 @@ function handleSelect(e) {
 }
 
 
+function isStrongPassword  (value)  {
+  if (!value) {
+    return false;
+  }
+
+  // 检查长度
+  if (value.length < 10) {
+    return false;
+  }
+
+  // 检查是否包含数字
+  if (!/\d/.test(value)) {
+
+    return false;
+  }
+
+  // 检查是否包含小写字母
+  if (!/[a-z]/.test(value)) {
+
+    return false;
+  }
+
+  // 检查是否包含大写字母
+  if (!/[A-Z]/.test(value)) {
+    return false;
+  }
+
+  // 检查是否包含特殊字符
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+
+    return false;
+  }
+  return true
+}
+
+
 function handleUserNameOrPhoneLogin() {
 
   proxy.$refs.userNameOrPhoneLoginRef.validate(valid => {
@@ -331,6 +367,8 @@ function handleUserNameOrPhoneLogin() {
         Cookies.remove("password");
         Cookies.remove("rememberMe");
       }
+
+      let strongPassword = isStrongPassword(userNameOrPhoneLoginForm.value.password)
       // 对密码进行加密处理 (type=2用户名密码登录 或 type=3用户名手机号均可登录)
       let loginParams = { ...userNameOrPhoneLoginForm.value };
       console.log('登录前参数:', { type: logoinType.value, password: loginParams.password, passwordLength: loginParams.password.length });
@@ -355,6 +393,8 @@ function handleUserNameOrPhoneLogin() {
           }
           return acc;
         }, {});
+        //是否弱密码
+        otherQueryParams.strongPassword = strongPassword
         router.push({path: redirect.value || "/", query: otherQueryParams});
       }).catch(() => {
         loading.value = false;

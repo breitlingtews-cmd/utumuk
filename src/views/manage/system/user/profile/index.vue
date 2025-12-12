@@ -125,6 +125,10 @@ import {ref} from "vue";
 const {proxy} = getCurrentInstance();
 const userStore = useUserStore()
 const activeTab = ref("userinfo");
+
+const router = useRouter()
+const route = useRoute();
+
 const state = reactive({
   user: {},
   roleGroup: {},
@@ -238,6 +242,15 @@ function setCropWechatBinding() {
   })
 
 }
+
+
+watch(route, (newRoute) => {
+  //监听路由参数
+  console.log('个人页路由参数',newRoute.query)
+  if(newRoute.query.modifyPassword && newRoute.query.modifyPassword === 'true'){
+    activeTab.value = 'resetPwd'
+  }
+}, {immediate: true});
 
 getUser();
 </script>
