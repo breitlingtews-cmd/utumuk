@@ -1,0 +1,66 @@
+{
+  "setting": {
+    "language": "zh-CN",
+    "data": [],
+    "nestedHeaders": [
+      [
+        {"label": "层号", "rowspan": 2},
+        {"label": "野外编号\nNo.", "rowspan": 2},
+        {"label": "试样编号", "rowspan": 2},
+        {"label": "取样深度(m)", "rowspan": 2},
+        {"label": "样品名称\n(按野外定名)", "rowspan": 2},
+        {"label": "试样\n颜色", "rowspan": 2},
+        {"label": "单轴抗压强度(MPa)", "colspan": 3},
+        {"label": "软化\n系数\nk", "rowspan": 2},
+        {"label": "密度", "rowspan": 2},
+        {"label": "热物理", "rowspan": 2},
+        {"label": "点荷载", "rowspan": 2},
+        {"label": "波速", "rowspan": 2},
+        {"label": "特殊\n要求", "rowspan": 2}
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "天然",
+        "风干",
+        "饱和",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "columns": [
+      {"data": 0, "type": "text", "readOnly": true, "className": "htCenter"},
+      {"data": 1, "type": "text", "readOnly": true, "className": "htCenter"},
+      {"data": 2, "type": "text", "readOnly": true, "className": "htCenter"},
+      {"data": 3, "type": "numeric", "readOnly": true, "className": "htCenter"},
+      {"data": 4, "type": "text", "readOnly": true, "className": "htCenter"},
+      {"data": 5, "type": "text", "readOnly": true, "className": "htCenter"},
+      {"data": 6, "type": "checkbox", "className": "htCenter", "width": 60},
+      {"data": 7, "type": "checkbox", "className": "htCenter", "width": 60},
+      {"data": 8, "type": "checkbox", "className": "htCenter", "width": 60},
+      {"data": 9, "type": "checkbox", "className": "htCenter", "width": 80},
+      {"data": 10, "type": "checkbox", "className": "htCenter", "width": 60},
+      {"data": 11, "type": "checkbox", "className": "htCenter", "width": 75},
+      {"data": 12, "type": "checkbox", "className": "htCenter", "width": 75},
+      {"data": 13, "type": "checkbox", "className": "htCenter", "width": 60},
+      {"data": 14, "type": "text", "className": "htLeft"}
+    ],
+    "colHeaders": false,
+    "height": "76vh",
+    "manualColumnMove": true,
+    "licenseKey": "non-commercial-and-evaluation",
+    "dropdownMenu": true,
+    "filters": true
+  },
+  "row": 0,
+  "colNum": 15,
+  "col": 6
+}

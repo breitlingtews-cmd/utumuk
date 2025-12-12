@@ -1,0 +1,24 @@
+.el-dialog__wrapper div{
+    border-radius: 20px;
+}
+
+
+.el-dialog__wrapper div .el-dialog__body .el-form .el-form-item .el-form-item__content .el-button--primary {
+    background: linear-gradient(90deg, #FD6C40 0%, #FD8F40 100%);
+    box-shadow: inset 0px 4px 4px 0px #FFA78C;
+    border-radius: 10px 10px 10px 10px;
+    opacity: 1;
+    border: none;
+}
+
+.el-dialog__wrapper div .el-dialog__body .el-form .el-form-item .el-form-item__content .el-button--default {
+    border-radius: 10px 10px 10px 10px;
+    border: 1px solid #E6E6E6;
+
+}
+
+.el-dialog__wrapper div .el-dialog__body .el-form .el-form-item .el-form-item__content .el-button--default:hover {
+    color: #353535;
+    background: white;
+    border: 1px solid #E6E6E6;
+}

@@ -1,0 +1,245 @@
+/* 操作栏 动态效果 开始 */
+.icon-div-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  
+    width: 60px;
+    height: 46px;
+    font-size: 8px;
+    font-family: PingFang SC-Medium, PingFang SC;
+    font-weight: 500;
+    color: #353535;
+    line-height: 9px;
+    -webkit-background-clip: text;
+  }
+  
+  
+  .bore-data-table
+    .el-table__body-wrapper
+    table
+    .el-table__row:not(.current-row)
+    .row-icon
+    .icon-div-row
+    span {
+    display: none;
+  }
+  
+  .bore-data-table
+    .el-table__body-wrapper
+    table
+    .el-table__row:not(.current-row)
+    .row-icon
+    .icon-div-row {
+    justify-content: center;
+  }
+  
+  /* 操作栏 动态效果 结束 */
+  
+  /* 表头选中框  列 width="45" */
+  .single-main .el-table__header-wrapper table tr th:nth-child(1) div {
+    padding: 0px 14px;
+  }
+  
+  .single-main
+    .el-table__header-wrapper
+    table
+    tr
+    th:nth-child(1)
+    div
+    .el-checkbox {
+    margin-top: 0px;
+  }
+  
+  .single-main .el-table__body-wrapper table tr td {
+    padding: 7px 0px;
+  }
+  
+  /* 表头选中框  列 width="45" 结束*/
+  
+  
+  
+  
+  /* 选中高亮样式 开始*/
+  .bore-data-table .el-table__body-wrapper table .current-row td {
+    font-size: 14px;
+    font-family: PingFang SC-Medium, PingFang SC;
+    font-weight: 800;
+  
+    color: #fd6c40;
+    background-color: #f5f7fa;
+    line-height: 16px;
+    -webkit-background-clip: text;
+    opacity: 1;
+  }
+  
+  .bore-data-table .el-table__body-wrapper table .current-row {
+    background-color: #ecf5ff;
+    /* background-color: #F5F7FA; */
+    opacity: 1;
+  }
+  
+  /* 选中高亮样式 收尾*/
+  
+  
+  
+  
+  
+  /* 表样式开始 */
+  .single-main .el-table__header-wrapper table tr {
+    background: #f5f7fa;
+  }
+  
+  .single-main .el-table__header-wrapper table tr th {
+    height: 48px;
+    padding: 0px;
+    /* text-align: center; */
+    font-size: 14px;
+    font-family: PingFang SC-Bold, PingFang SC;
+    font-weight: bold;
+    color: rgba(3, 2, 41, 0.5);
+    line-height: 16px;
+    -webkit-background-clip: text;
+  
+    border: none;
+  }
+  
+  .single-main .el-table__header-wrapper table tr th div {
+    height: 24px;
+    margin: 12px 0px;
+    border-right: 1px solid #d9d9d9;
+  }
+  
+
+  /* 此片段由于 每个table 的列不一样   th:nth-child(10)  中的数字需要根据实际表的情况自行更改*/
+  /* .single-main  /deep/  .el-table__header-wrapper table tr th:nth-child(10) div {
+    height: 24px;
+    margin: 12px 0px;
+    border-right: 0px;
+  }
+   */
+  .operation-buttons {
+    width: 100%;
+    display: flex;
+    align-content: center;
+    justify-content: space-around;
+  }
+  /* 表样式收尾 */
+  
+
+
+
+  /* 表内icon样式 开始*/
+  .edit-in-row {
+    height: 30px;
+    background: url(../image/icon/edit-gray.png) center no-repeat;
+  }
+  
+  .delete-in-row {
+    height: 30px;
+    background: url(../image/icon/delete-gray.png) center no-repeat;
+  }
+  
+  .image-in-row {
+    height: 30px;
+    background: url(../image/icon/image-gray.png) center no-repeat;
+  }
+  
+  .delete-in-row:before,
+  .edit-in-row:before,
+  .image-in-row:before {
+    content: "\8d3a";
+    font-size: 30px;
+    visibility: hidden;
+  }
+  
+  .row-icon {
+    display: flex;
+    justify-content: space-around;
+    height: 50px;
+    width: 130px;
+  }
+  
+
+    .current-row .edit-in-row {
+    height: 30px;
+    background: url(../image/icon/edit-orange.png) center
+      no-repeat;
+  }
+
+
+    .current-row .delete-in-row {
+    height: 30px;
+    background: url(../image/icon/delete-orange.png) center
+      no-repeat;
+  }
+  
+
+    .current-row .image-in-row {
+    height: 30px;
+    background: url(../image/icon/image-orange.png) center
+      no-repeat;
+  }
+
+
+
+    /* 表内icon样式 结束*/
+
+    .view-in-row {
+        height: 30px;
+        background: url(../image/icon/view-gray.png) center no-repeat;
+      }
+    
+    
+      .current-row .view-in-row {
+        height: 30px;
+        background: url(../image/icon/view-orange.png) center
+          no-repeat;
+      }
+    
+      .view-in-row:before {
+        content: "\8d3a";
+        font-size: 30px;
+        visibility: hidden;
+      }
+      
+
+      
+    .pass-in-row {
+        height: 30px;
+        background: url(../image/icon/pass-gray.png) center no-repeat;
+      }
+    
+    
+      .current-row .pass-in-row {
+        height: 30px;
+        background: url(../image/icon/pass-orange.png) center
+          no-repeat;
+      }
+    
+      .reject-in-row:before {
+        content: "\8d3a";
+        font-size: 30px;
+        visibility: hidden;
+      }
+
+      .reject-in-row {
+        height: 30px;
+        background: url(../image/icon/reject-gray.png) center no-repeat;
+      }
+    
+    
+      .current-row .reject-in-row {
+        height: 30px;
+        background: url(../image/icon/reject-orange.png) center
+          no-repeat;
+      }
+    
+      .reject-in-row:before {
+        content: "\8d3a";
+        font-size: 30px;
+        visibility: hidden;
+      }
+      
+      

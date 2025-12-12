@@ -1,0 +1,138 @@
+{
+  "setting": {
+    "data": [
+      [   "层号",
+        "野外编号\nNo.",
+        "试样编号",
+        "取样深度(m)",
+        "样品名称\n(按野外定名)",
+        "试样\n颜色",
+        "单轴抗压强度(MPa)",
+        null,
+        null,
+        "软化\n系数\nk",
+        "密度",
+        "热物理",
+        "点荷载",
+        "波速",
+        "特殊\n要求"
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "天然",
+        "风干",
+        "饱和",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    ],
+    "mergeCells": [
+      {
+        "row": 0,
+        "col": 0,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 5,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 6,
+        "rowspan": 1,
+        "colspan": 3
+      },
+      {
+        "row": 0,
+        "col": 15,
+        "rowspan": 2,
+        "colspan": 2
+      },
+      {
+        "row": 0,
+        "col": 9,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 10,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 11,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 12,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 13,
+        "rowspan": 2,
+        "colspan": 1
+      },
+      {
+        "row": 0,
+        "col": 14,
+        "rowspan": 2,
+        "colspan": 1
+      }
+    ],
+    "fixedRowsTop": 2,
+    "height": "76vh",
+    "manualColumnMove": true,
+    "licenseKey": "non-commercial-and-evaluation",
+    "hiddenColumns": {
+      "columns": [
+        15,
+        16
+      ]
+    }
+  },
+  "row": 2,
+  "colNum": 15,
+  "col": 6
+}

@@ -1,0 +1,103 @@
+    .el-button--info:hover,
+    .el-button--info:focus,
+    .el-button--info {
+      border: none;
+      background: #B1B1B1;
+      box-shadow: inset 0px 4px 4px 0px #B1B1B1;
+      border-radius: 10px;
+
+      font-size: 14px;
+        font-family: PingFang SC-Medium, PingFang SC;
+        font-weight: 500;
+        color: #ffffff;
+     
+    }
+
+    .el-button--primary:hover,
+    .el-button--primary:focus,
+    .el-button--primary {
+
+      border: none;
+      background: linear-gradient(90deg, #fd6c40d8 0%, #fd8f40d4 100%);
+      box-shadow: inset 0px 4px 4px 0px #ffa78c;
+      border-radius: 10px;
+
+      font-size: 14px;
+        font-family: PingFang SC-Medium, PingFang SC;
+        font-weight: 500;
+        color: #ffffff;
+     
+    }
+    .dialog-footer .el-button--primary.is-disabled,
+    .dialog-footer .el-button--primary.is-disabled:focus,
+    .dialog-footer .el-button--primary.is-disabled:hover,
+    .el-button--primary.is-disabled:hover,
+    .el-button--primary.is-disabled:focus,
+    .el-button--primary.is-disabled {
+      border: none;
+      background: gray;
+      box-shadow: inset 0px 4px 4px 0px gray;
+      border-radius: 10px;
+
+      font-size: 14px;
+        font-family: PingFang SC-Medium, PingFang SC;
+        font-weight: 500;
+        color: #ffffff;
+    }
+    .dialog-footer .el-button--primary.is-disabled:hover 
+
+
+
+      /* 表内操作按鈕 */
+  .operation-buttons {
+    width: 100%;
+    display: flex;
+    align-content: center;
+    justify-content: space-around;
+    }
+
+
+
+/* 带搜索的 input  开始*/
+.search-with-input .el-input .el-input__inner {
+  background: #f0eff5;
+  border-radius: 3px 3px 3px 3px;
+  border: 0px;
+}
+.search-with-input .el-input {
+  width: 279px;
+  float: right;
+}
+
+.button-with-input {
+  width: 60px !important;
+}
+/* 如果没有此 片段 按钮点击会出问题 */
+.search-with-input button {
+  float: right;
+
+  border: none;
+  margin-right: 20px;
+
+  width: 72px;
+  height: 28px;
+  background: linear-gradient(90deg, #fd6c40 0%, #fd8f40 100%);
+  box-shadow: inset 0px 4px 4px 0px #ffa78c;
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  font-family: PingFang SC-Medium, PingFang SC;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 16px;
+
+  opacity: 1;
+}
+/* 带搜索的 input  结束*/
+
+
+

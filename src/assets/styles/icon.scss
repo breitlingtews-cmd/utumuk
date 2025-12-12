@@ -1,0 +1,169 @@
+
+.el-icon-my-delete {
+    background: url(@/assets/images/icon/delete.png) center no-repeat;
+  }
+.el-icon-my-refresh{
+  background: url(@/assets/images/icon/refresh-orange.png) center no-repeat;
+}
+
+  .el-icon-my-edit {
+    background: url(@/assets/images/icon/edit.png) center no-repeat;
+
+  }
+
+.el-icon-my-edit-mini {
+  background: url(@/assets/images/icon/edit.png) center no-repeat;
+}
+
+  .el-icon-my-enter {
+    background: url(@/assets/images/icon/enter.png) center no-repeat;
+
+  }
+
+  .el-icon-my-contract{
+    background: url(@/assets/images/icon/contract.png) center no-repeat;
+  }
+
+  .el-icon-my-person {
+    background: url(@/assets/images/icon/person.png) center no-repeat;
+
+  }
+
+  .el-icon-my-migration {
+    background: url(@/assets/images/icon/migration.png) center no-repeat;
+  }
+
+  .el-icon-my-add-rig {
+    background: url(@/assets/images/icon/add-rig.png) center no-repeat;
+  }
+
+  .el-icon-my-upload {
+    background: url(@/assets/images/icon/upload.png) center no-repeat;
+  }
+
+  .el-icon-my-download {
+    background: url(@/assets/images/icon/download.png) center no-repeat;
+  }
+
+  .el-icon-my-excel {
+    background: url(@/assets/images/icon/excel.png) center no-repeat;
+  }
+
+  .el-icon-my-left-blue {
+    background: url(@/assets/images/icon/left-blue.png) center no-repeat;
+  }
+
+
+  .el-icon-my-add {
+    background: url(@/assets/images/icon/add-orange.png) center no-repeat;
+  }
+
+  .el-icon-my-add-mini {
+    margin-bottom: -3px;
+    width: 22px;
+    height: 22px;
+    background: url(@/assets/images/icon/add-orange.png) center no-repeat;
+}
+
+
+  .el-icon-my-add:before,
+  .el-icon-my-left-blue:before,
+  .el-icon-my-excel:before,
+  .el-icon-my-upload:before,
+  .el-icon-my-download:before,
+  .el-icon-my-add-rig:before,
+  .el-icon-my-migration:before,
+  .el-icon-my-person:before,
+  .el-icon-my-edit:before,
+  .el-icon-my-enter:before,
+  .el-icon-my-refresh:before,
+   .el-icon-my-contract:before,
+  .el-icon-my-delete:before{
+    content: "\8d3a";
+    font-size: 30px;
+    visibility: hidden;
+  }
+
+
+  .el-icon-my-info-mini {
+    background: url(@/assets/images/icon/info-mini.png) center no-repeat;
+  }
+
+  .el-icon-my-delete-mini {
+    background: url(@/assets/images/icon/delete.png) center no-repeat;
+  }
+
+  .el-icon-my-refresh-mini {
+  background: url(@/assets/images/icon/delete.png) center no-repeat;
+}
+
+
+
+
+
+.el-icon-my-info-mini:before,
+.el-icon-my-refresh-mini:before,
+.el-icon-my-delete-mini:before
+{
+    content: "\8d3a";
+    font-size: 22px;
+    visibility: hidden;
+  }
+
+.el-icon-my-edit-mini:before{
+  content: "\8d3a";
+  font-size: 30px;
+  visibility: hidden;
+}
+
+
+
+  /* .el-icon-my-delete-mini:hover,
+  .el-icon-my-info-mini:hover,
+  .el-icon-my-person:hover,
+  .el-icon-my-edit:hover,
+  .el-icon-my-enter:hover,
+  .el-icon-my-delete:hover{
+  cursor: pointer;
+  } */
+
+
+  .el-icon-my-edit-tiny-orange {
+    background: url(@/assets/images/icon/edit-orange-tiny.png) center no-repeat;
+
+  }
+
+  .el-icon-my-delete-tiny-orange {
+    background: url(@/assets/images/icon/delete-orange-tiny.png) center no-repeat;
+
+  }
+
+
+
+
+
+  .el-icon-my-edit-tiny-orange:before,
+  .el-icon-my-delete-tiny-orange:before {
+    content: "\8d3a";
+    font-size: 18px;
+    visibility: hidden;
+  }
+
+
+  i:hover {
+    cursor: pointer;
+  }
+
+  .el-icon-my-close-orange-circle {
+    height: 36px;
+    width: 36px;
+    background-size: 36px 36px;
+    background: url(@/assets/images/icon/close-orange-circle.png) center no-repeat;
+
+  }
+
+  .el-icon-my-close-orange-circle:before {
+    content: "\8d3a";
+    font-size: 36px;
+    visibility: hidden;
+  }
