@@ -29,10 +29,15 @@
             </el-input>
           </el-form-item>
           <el-form-item prop="password">
-            <el-input v-model="userNameOrPhoneLoginForm.password" type="password" size="large" auto-complete="off"
-                      placeholder="密码" @keyup.enter="login">
+            <el-input v-model="userNameOrPhoneLoginForm.password" :type="passwordVisible ? 'text' : 'password'"
+                      size="large" auto-complete="off" placeholder="密码" @keyup.enter="login">
               <template #prefix>
                 <svg-icon icon-class="password" class="el-input__icon input-icon"/>
+              </template>
+              <template #suffix>
+                <svg-icon :icon-class="passwordVisible ? 'eye-open' : 'eye'"
+                         class="el-input__icon input-icon password-toggle"
+                         @click="togglePasswordVisibility"/>
               </template>
             </el-input>
           </el-form-item>
@@ -215,6 +220,8 @@ const captchaEnabled = ref(true);
 const register = ref(false);
 const cropLogin = ref(false);
 const redirect = ref(undefined);
+// 密码可见性控制
+const passwordVisible = ref(false);
 
 // let wwLogin = null
 onMounted(() => {
@@ -324,8 +331,23 @@ function handleUserNameOrPhoneLogin() {
         Cookies.remove("password");
         Cookies.remove("rememberMe");
       }
+      // 对密码进行加密处理 (type=2用户名密码登录 或 type=3用户名手机号均可登录)
+      let loginParams = { ...userNameOrPhoneLoginForm.value };
+      console.log('登录前参数:', { type: logoinType.value, password: loginParams.password, passwordLength: loginParams.password.length });
+      if (logoinType.value === 2 || logoinType.value === 3) {
+        try {
+          loginParams.password = encrypt(loginParams.password);
+          console.log('加密后密码:', loginParams.password.substring(0, 50) + '...', '长度:', loginParams.password.length);
+        } catch (error) {
+          console.error('密码加密失败:', error);
+          proxy.$message.error('密码加密失败，请重试');
+          loading.value = false;
+          return;
+        }
+      }
+
       // 调用action的登录方法
-      userStore.login({type: logoinType.value, ...userNameOrPhoneLoginForm.value}).then(() => {
+      userStore.login({type: logoinType.value, ...loginParams}).then(() => {
         const query = route.query;
         const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
           if (cur !== "redirect") {
@@ -365,7 +387,7 @@ function getCookie() {
   const rememberMe = Cookies.get("rememberMe");
   userNameOrPhoneLoginForm.value = {
     username: username === undefined ? userNameOrPhoneLoginForm.value.username : username,
-    password: password === undefined ? userNameOrPhoneLoginForm.value.password : decrypt(password),
+    password: password === undefined ? userNameOrPhoneLoginForm.value.password : (password ? decrypt(password) : ""),
     rememberMe: rememberMe === undefined ? false : Boolean(rememberMe)
   };
 }
@@ -419,6 +441,11 @@ function getCropWeicLoginEnable() {
 
     console.log('是否开启企业微信登录', register.value)
   })
+}
+
+// 切换密码可见性
+function togglePasswordVisibility() {
+  passwordVisible.value = !passwordVisible.value
 }
 
 
@@ -584,6 +611,11 @@ input {
   height: 39px;
   width: 14px;
   margin-left: 0px;
+}
+
+.password-toggle {
+  cursor: pointer;
+  margin-right: 5px;
 }
 }
 
