@@ -379,6 +379,7 @@ const columns = ref([
   { key: 6, label: `创建时间`, visible: true }
 ]);
 
+// 表单验证规则使用的密码验证函数
 const validatePassword = (rule, value, callback) => {
   if (!value) {
     callback();
@@ -416,6 +417,40 @@ const validatePassword = (rule, value, callback) => {
   }
 
   callback();
+};
+
+// $prompt 的 inputValidator 使用的密码验证函数
+const validatePasswordForPrompt = (value) => {
+  if (!value) {
+    return true;
+  }
+
+  // 检查长度
+  if (value.length < 10) {
+    return "密码长度至少为10位";
+  }
+
+  // 检查是否包含数字
+  if (!/\d/.test(value)) {
+    return "密码必须包含数字";
+  }
+
+  // 检查是否包含小写字母
+  if (!/[a-z]/.test(value)) {
+    return "密码必须包含小写字母";
+  }
+
+  // 检查是否包含大写字母
+  if (!/[A-Z]/.test(value)) {
+    return "密码必须包含大写字母";
+  }
+
+  // 检查是否包含特殊字符
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+    return "密码必须包含特殊字符";
+  }
+
+  return true;
 };
 
 const data = reactive({
@@ -534,7 +569,7 @@ function handleResetPwd(row) {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     closeOnClickModal: false,
-    inputValidator: validatePassword,
+    inputValidator: validatePasswordForPrompt,
     inputErrorMessage: "密码不符合强度要求",
   }).then(({ value }) => {
     // 对密码进行RSA加密
