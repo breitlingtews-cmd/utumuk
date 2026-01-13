@@ -116,6 +116,13 @@
                     :icon="Edit"
                     @click="startEdit"
                   >编辑</el-button>
+                  <el-button 
+                    v-if="!isEditing && processData" 
+                    type="danger" 
+                    size="small"
+                    :icon="Delete"
+                    @click="deleteProcessData"
+                  >删除</el-button>
                   <template v-if="isEditing">
                     <el-button type="primary" size="small" :icon="Check" @click="saveProcessData" :loading="saving">保存</el-button>
                     <el-button size="small" :icon="Close" @click="cancelEdit">取消</el-button>
@@ -565,20 +572,50 @@
                   <el-row :gutter="20">
                     <el-col :span="8">
                       <el-form-item label="试验者">
-                        <el-input 
-                          v-model="formData.tester" 
+                        <el-select
+                          v-model="formData.testerId"
+                          filterable
+                          remote
+                          reserve-keyword
+                          clearable
                           :disabled="!isEditing"
-                          placeholder="请输入"
-                        />
+                          placeholder="请选择试验者"
+                          remote-show-suffix
+                          :remote-method="remoteMethodTester"
+                          :loading="testerLoading"
+                          style="width: 100%"
+                        >
+                          <el-option
+                            v-for="item in testerOptions"
+                            :key="item.value"
+                            :label="item.label"
+                            :value="item.value"
+                          />
+                        </el-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
                       <el-form-item label="校审者">
-                        <el-input 
-                          v-model="formData.reviewer" 
+                        <el-select
+                          v-model="formData.reviewerId"
+                          filterable
+                          remote
+                          reserve-keyword
+                          clearable
                           :disabled="!isEditing"
-                          placeholder="请输入"
-                        />
+                          placeholder="请选择校审者"
+                          remote-show-suffix
+                          :remote-method="remoteMethodReviewer"
+                          :loading="reviewerLoading"
+                          style="width: 100%"
+                        >
+                          <el-option
+                            v-for="item in reviewerOptions"
+                            :key="item.value"
+                            :label="item.label"
+                            :value="item.value"
+                          />
+                        </el-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
@@ -628,16 +665,18 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Search, Location, Document, Edit, Check, Close, Plus } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
 import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch } from '@/api/project/soiltest/batch'
 import { 
   getWaterCorrosionProcessBySampleId, 
   addWaterCorrosionProcess, 
-  updateWaterCorrosionProcess 
+  updateWaterCorrosionProcess,
+  delWaterCorrosionProcess
 } from '@/api/project/soiltest/waterCorrosionProcess'
+import { getAllUserList } from '@/api/project/manage/member'
 import useProjectStore from '@/store/modules/project'
 
 const projectStore = useProjectStore()
@@ -666,6 +705,12 @@ const activeTab = ref('sampleInfo')
 const processData = ref(null)
 const formData = ref({})
 const isEditing = ref(false)
+
+// 试验者和校核者选择相关
+const testerLoading = ref(false)
+const testerOptions = ref([])
+const reviewerLoading = ref(false)
+const reviewerOptions = ref([])
 
 // 测试项目配置（用于表格，包含PH和NH4+）
 const titrationTableData = ref([
@@ -803,6 +848,8 @@ async function fetchProcessData() {
     if (res.code === 200 && res.data) {
       processData.value = res.data
       formData.value = { ...res.data }
+      // 初始化用户选项用于回显
+      initUserOptions(res.data)
     } else {
       processData.value = null
       formData.value = {}
@@ -814,6 +861,58 @@ async function fetchProcessData() {
   } finally {
     processLoading.value = false
   }
+}
+
+// 初始化用户选项用于回显
+function initUserOptions(data) {
+  if (data.testerId && data.testerName) {
+    testerOptions.value = [{ label: data.testerName, value: data.testerId }]
+  }
+  if (data.reviewerId && data.reviewerName) {
+    reviewerOptions.value = [{ label: data.reviewerName, value: data.reviewerId }]
+  }
+}
+
+// 远程搜索试验者
+function remoteMethodTester(query) {
+  testerLoading.value = true
+  getAllUserList({
+    searchText: query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    testerLoading.value = false
+    if (response.rows) {
+      const list = response.rows.map(item => ({
+        label: item.nickName,
+        value: item.userId
+      }))
+      testerOptions.value = list
+    }
+  }).catch(() => {
+    testerLoading.value = false
+  })
+}
+
+// 远程搜索校审者
+function remoteMethodReviewer(query) {
+  reviewerLoading.value = true
+  getAllUserList({
+    searchText: query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    reviewerLoading.value = false
+    if (response.rows) {
+      const list = response.rows.map(item => ({
+        label: item.nickName,
+        value: item.userId
+      }))
+      reviewerOptions.value = list
+    }
+  }).catch(() => {
+    reviewerLoading.value = false
+  })
 }
 
 // 根据 entrustId 获取批次信息
@@ -908,9 +1007,75 @@ function createNewProcessData() {
     projectId: projectStore.id,
     entrustId: selectedSample.value.entrustId,
     sampleId: selectedSample.value.id,
-    sampleNo: selectedSample.value.sampingCode
+    sampleNo: selectedSample.value.sampingCode,
+    // 自动赋值摩尔浓度常量 (1/2)B²⁺ mol/L
+    hco3PhenolMolar: 0.05155,
+    hco3MethylMolar: 0.05155,
+    co2FreeMolar: 0.05902,
+    clMolar: 0.02055,
+    totalAlkaliMolar: 0.01983,
+    caMolar: 0.01983,
+    mgMolar: 0.01983,
+    so4Molar: 0.01983,
+    co2CorrMolar: 0.05155,
+    ohMolar: 0.05155,
+    co3Molar: 0.05155,
+    nh4Molar: 18.04,
+    // 自动赋值当量常量 (1/2)B²⁺
+    hco3PhenolEquiv: '61.02',
+    hco3MethylEquiv: '61.02',
+    co2FreeEquiv: '44',
+    clEquiv: '35.46',
+    totalAlkaliEquiv: '50.05',
+    caEquiv: '40.08/2',
+    mgEquiv: '24.31/2',
+    so4Equiv: '96.06/2',
+    co2CorrEquiv: '22',
+    ohEquiv: '17',
+    co3Equiv: '30',
+    nh4Equiv: 18.04
   }
   isEditing.value = true
+}
+
+// 删除过程数据
+async function deleteProcessData() {
+  if (!processData.value?.id) {
+    ElMessage.warning('没有可删除的过程数据')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要删除当前过程数据吗？此操作不可恢复。',
+      '删除确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    processLoading.value = true
+    const res = await delWaterCorrosionProcess(processData.value.id)
+    if (res.code === 200) {
+      ElMessage.success('删除成功')
+      processData.value = null
+      formData.value = {}
+      isEditing.value = false
+      // 刷新过程数据
+      await fetchProcessData()
+    } else {
+      ElMessage.error(res.msg || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除过程数据失败:', error)
+      ElMessage.error('删除失败')
+    }
+  } finally {
+    processLoading.value = false
+  }
 }
 
 // 保存过程数据

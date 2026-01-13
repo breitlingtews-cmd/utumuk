@@ -123,6 +123,52 @@
           </el-row>
           <el-row>
             <el-col :span="12">
+              <el-form-item label="第一负责人" prop="firstLeader">
+                <el-select
+                    v-model="newProject.firstLeader"
+                    filterable
+                    remote
+                    reserve-keyword
+                    clearable
+                    placeholder="请选择第一负责人"
+                    remote-show-suffix
+                    :remote-method="remoteMethodFirstLeader"
+                    :loading="firstLeaderLoading"
+                >
+                  <el-option
+                      v-for="item in firstLeaderOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="第二负责人" prop="secondLeader">
+                <el-select
+                    v-model="newProject.secondLeader"
+                    filterable
+                    remote
+                    reserve-keyword
+                    clearable
+                    placeholder="请选择第二负责人"
+                    remote-show-suffix
+                    :remote-method="remoteMethodSecondLeader"
+                    :loading="secondLeaderLoading"
+                >
+                  <el-option
+                      v-for="item in secondLeaderOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="12">
               <el-form-item label="计划时间" required >
                 <el-col :span="11">
                   <el-form-item prop="projectPlanStartTime">
@@ -364,6 +410,8 @@ const  newProject = ref({
   isIterationRecordingRequired: true,
   projectAbbreviation:'',
   professionalLeader:null,
+  firstLeader:null,
+  secondLeader:null,
   extraParams:{
     contractName:'',
     contractItem:'',
@@ -435,6 +483,8 @@ onMounted(() => {
   remoteMethodOwnerCompany(null)
   remoteMethodSubpackageCompany(null)
   remoteMethodProfessionalLeader(null)
+  remoteMethodFirstLeader(null)
+  remoteMethodSecondLeader(null)
 
 })
 
@@ -539,6 +589,10 @@ function reset() {
     singlePointMultiPoint: true,
     isStandardLayerStronglyAssociated: false,
     isIterationRecordingRequired: true,
+    projectAbbreviation:'',
+    professionalLeader:null,
+    firstLeader:null,
+    secondLeader:null,
   }
   imageUrl.value = null
 }
@@ -565,6 +619,52 @@ function remoteMethodProfessionalLeader (query) {
       // professionalLeaderOptions.value = list.filter((item) => {
       //   return item.label.toLowerCase().includes(query.toLowerCase())
       // })
+    }
+  });
+}
+
+//第一负责人
+const firstLeaderLoading = ref(false)
+const firstLeaderOptions = ref([])
+function remoteMethodFirstLeader (query) {
+  firstLeaderLoading.value = true
+  getAllUserList({
+    searchText:query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    firstLeaderLoading.value = false
+    if(response.rows){
+      let  list = response.rows.map(item => {
+        return {
+          label: item.nickName,
+          value: item.userId
+        }
+      })
+      firstLeaderOptions.value = list
+    }
+  });
+}
+
+//第二负责人
+const secondLeaderLoading = ref(false)
+const secondLeaderOptions = ref([])
+function remoteMethodSecondLeader (query) {
+  secondLeaderLoading.value = true
+  getAllUserList({
+    searchText:query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    secondLeaderLoading.value = false
+    if(response.rows){
+      let  list = response.rows.map(item => {
+        return {
+          label: item.nickName,
+          value: item.userId
+        }
+      })
+      secondLeaderOptions.value = list
     }
   });
 }

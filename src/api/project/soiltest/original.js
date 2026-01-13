@@ -48,14 +48,14 @@ export function updateGeoOriginal(data) {
 }
 
 /**
- * 删除土工试验原始数据
- * @param ids 数据ID数组
+ * 删除土工试验原始数据（按项目ID删除所有）
+ * @param projectId 项目ID
  */
-export function delGeoOriginal(ids) {
+export function delGeoOriginalByProject(projectId) {
     return request({
-        url: '/soil-test/original/geo/delete',
+        url: '/soil-test/original/geo/deleteByProject',
         method: 'post',
-        params: { ids }
+        params: { projectId }
     })
 }
 
@@ -142,14 +142,14 @@ export function updateRockUniaxialOriginal(data) {
 }
 
 /**
- * 删除岩石单轴抗压试验原始数据
- * @param ids 数据ID数组
+ * 删除岩石单轴抗压试验原始数据（按项目ID删除所有）
+ * @param projectId 项目ID
  */
-export function delRockUniaxialOriginal(ids) {
+export function delRockUniaxialOriginalByProject(projectId) {
     return request({
-        url: '/soil-test/original/rock-uniaxial/delete',
+        url: '/soil-test/original/rock-uniaxial/deleteByProject',
         method: 'post',
-        params: { ids }
+        params: { projectId }
     })
 }
 
@@ -214,5 +214,17 @@ export function importRockPointLoadOriginal(file, projectId) {
         headers: {
             'Content-Type': 'multipart/form-data'
         }
+    })
+}
+
+/**
+ * 删除岩石点载荷试验原始数据（按项目ID删除所有）
+ * @param projectId 项目ID
+ */
+export function delRockPointLoadOriginalByProject(projectId) {
+    return request({
+        url: '/soil-test/original/rock-point-load/deleteByProject',
+        method: 'post',
+        params: { projectId }
     })
 }

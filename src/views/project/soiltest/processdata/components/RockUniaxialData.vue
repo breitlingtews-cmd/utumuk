@@ -56,6 +56,7 @@
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           <el-button type="success" icon="Upload" @click="handleUpload">上传数据</el-button>
+          <el-button type="danger" icon="Delete" @click="handleDeleteAll">删除当前项目数据</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -78,13 +79,13 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from "element-plus"
+import { ElMessage, ElMessageBox } from "element-plus"
 import { HotTable } from "@handsontable/vue3"
 import "handsontable/dist/handsontable.full.css"
 import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { listRockUniaxialOriginal, importRockUniaxialOriginal } from '@/api/project/soiltest/original'
+import { listRockUniaxialOriginal, importRockUniaxialOriginal, delRockUniaxialOriginalByProject } from '@/api/project/soiltest/original'
 import useProjectStore from '@/store/modules/project'
 
 registerAllModules()
@@ -285,6 +286,40 @@ async function submitUpload() {
     ElMessage.error('导入失败: ' + (error.message || '未知错误'))
   } finally {
     uploading.value = false
+  }
+}
+
+// 删除当前项目所有数据
+async function handleDeleteAll() {
+  if (!projectStore.id) {
+    ElMessage.warning('请先选择项目')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要删除当前项目的所有岩石单轴抗压试验数据吗？此操作不可恢复。',
+      '删除确认',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    const res = await delRockUniaxialOriginalByProject(projectStore.id)
+    
+    if (res.code === 200) {
+      ElMessage.success('删除成功')
+      getList()
+    } else {
+      ElMessage.error(res.msg || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败')
+    }
   }
 }
 </script>
