@@ -46,7 +46,7 @@ export function updateSamping(data) {
 // 删除【请填写功能名称】
 export function delSamping(id) {
   return request({
-    url: '/soil-test/entrust-samping/delete' ,
+    url: '/soil-test/entrust-samping/delete',
     method: 'post',
     data: id
 
@@ -80,5 +80,14 @@ export function getEntrustSampingChart(query) {
     url: '/soil-test/entrust-samping/getEntrustSampingChart',
     method: 'get',
     params: query
+  })
+}
+
+// 收样接口
+export function receiveSamping(data) {
+  return request({
+    url: '/soil-test/entrust-samping/receive',
+    method: 'post',
+    data: data
   })
 }
