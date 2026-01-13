@@ -388,19 +388,28 @@ function downloadPic() {
     return;  // 如果没有数据，弹出警告并退出函数
   }
   const zip = new JSZip();
-  const imgFolder = zip.folder("images");
 
-  const imagePromises = fileList.value.map(file => {
+  const imagePromises = fileList.value.map((file, index) => {
     const imageUrl = file.url;
     const filename = file.url.split('/').pop();  // 从 URL 获取文件名
+    
+    // 获取对应的钻孔编号和图片类型
+    const boreCode = boreCodes.value[index] || '未分类钻孔';
+    const imageType = imageTypes.value[index] || '未分类图片';
+    
     return axios.get(imageUrl, {responseType: 'blob'})
-        .then(response => imgFolder.file(filename, response.data, {binary: true}))
+        .then(response => {
+          // 在zip中按照 钻孔编号/图片类型/文件名 的结构存放
+          zip.folder(boreCode).folder(imageType).file(filename, response.data, {binary: true});
+        })
         .catch(error => console.error('下载图像出错: ', error));
   });
 
   Promise.all(imagePromises).then(() => {
     zip.generateAsync({type: "blob"}).then(content => {
-      const selectedCode = boreCodeOptions.value.find(boreCode => boreCode.id === currentBoreState.value).code;
+      // 文件名可以使用项目名称或者当前选中的钻孔名称
+      const selectedCode = currentBoreState.value ? 
+          boreCodeOptions.value.find(boreCode => boreCode.id === currentBoreState.value)?.code : '批量导出图片';
       saveAs(content, `${selectedCode}.zip`);  // 生成ZIP文件并保存
     });
   });
