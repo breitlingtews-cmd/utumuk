@@ -119,9 +119,8 @@
                     </el-tag>
                     <template #dropdown>
                       <el-dropdown-menu>
-                        <el-dropdown-item :command="0">委托</el-dropdown-item>
-                        <el-dropdown-item :command="1">收样</el-dropdown-item>
-                        <!-- <el-dropdown-item command="2">已分样</el-dropdown-item> -->
+                        <el-dropdown-item v-if="scope.row.smapingStatus === 0" :command="1">收样</el-dropdown-item>
+                        <el-dropdown-item v-if="scope.row.smapingStatus === 1" :command="1" disabled>已收样</el-dropdown-item>
                       </el-dropdown-menu>
                     </template>
                   </el-dropdown>
@@ -177,7 +176,7 @@ import {ElMessage, ElMessageBox} from "element-plus";
 import {getBoreList} from "@/api/project/drillinghistogram.js";
 import {exportFile, getExportFileUrl} from "@/utils/request.js";
 import {getStandardStratumList} from "@/api/project/standardstratum.js";
-import {listSampingByProjectId, updateSamping,getEntrustSampingChart} from "@/api/project/soiltest/entrustsamping.js";
+import {listSampingByProjectId, updateSamping, getEntrustSampingChart, receiveSamping} from "@/api/project/soiltest/entrustsamping.js";
 import {listEntrust, getEntrust} from "@/api/project/soiltest/entrust";
 import {download} from '@/utils/request.js'
 
@@ -315,24 +314,30 @@ function fetchSamplingChart(){
 function handleCommand(command, row) {
   console.log(command, row);
 
+  // 如果状态相同，不做任何操作
   if (command === row.smapingStatus) {
     return
   }
 
-  row.smapingStatus = command
-  if (command === 1) {
-    row.receivingTime = new Date().toLocaleString()
+  // 只允许从委托(0)改为收样(1)，不允许从收样(1)改回委托(0)
+  if (row.smapingStatus === 1 && command === 0) {
+    ElMessage.warning('收样状态不能改回委托')
+    return
   }
-  updateSamping(row).then((res) => {
-    if (res.code === 200) {
-      ElMessage({
-        type: 'success',
-        message: '修改成功'
-      })
-    }
-    fetchSamplingList()
-  })
 
+  // 从委托改为收样时，调用收样接口
+  if (command === 1) {
+    receiveSamping(row).then((res) => {
+      if (res.code === 200) {
+        ElMessage({
+          type: 'success',
+          message: '收样成功'
+        })
+      }
+      fetchSamplingList()
+      fetchSamplingChart()
+    })
+  }
 }
 
 // 添加分页事件处理函数
