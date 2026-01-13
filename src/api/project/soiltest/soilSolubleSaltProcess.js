@@ -1,0 +1,52 @@
+import request from '@/utils/request'
+
+// 查询土的易溶盐试验过程数据列表
+export function listSoilSolubleSaltProcess(query) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/list',
+        method: 'get',
+        params: query
+    })
+}
+
+// 查询土的易溶盐试验过程数据详细
+export function getSoilSolubleSaltProcess(id) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/' + id,
+        method: 'get'
+    })
+}
+
+// 根据样品ID查询土的易溶盐试验过程数据
+export function getSoilSolubleSaltProcessBySampleId(sampleId) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/sample/' + sampleId,
+        method: 'get'
+    })
+}
+
+// 新增土的易溶盐试验过程数据
+export function addSoilSolubleSaltProcess(data) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process',
+        method: 'post',
+        data: data
+    })
+}
+
+// 修改土的易溶盐试验过程数据
+export function updateSoilSolubleSaltProcess(data) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process',
+        method: 'put',
+        data: data
+    })
+}
+
+// 删除土的易溶盐试验过程数据
+export function delSoilSolubleSaltProcess(id) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/' + id,
+        method: 'delete'
+    })
+}
