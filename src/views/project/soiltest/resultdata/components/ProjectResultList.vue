@@ -3,7 +3,7 @@
     <!-- 顶部操作栏 -->
     <div class="action-bar">
       <div class="left-actions">
-        <el-button type="primary" :icon="Plus" @click="handleCreate">
+        <el-button type="primary" :icon="Plus" @click="handleCreate" v-hasRole="['tester', 'checker', 'verification']">
           新建成果审批
         </el-button>
       </div>
@@ -23,8 +23,12 @@
     <!-- 成果列表表格 -->
     <div class="table-container" v-loading="loading">
       <el-table :data="tableData" stripe border style="width: 100%">
-        <el-table-column prop="id" label="ID" width="80" show-overflow-tooltip />
-        <el-table-column prop="businessTypeName" label="业务类型" min-width="120" />
+        <el-table-column prop="id" label="ID" width="80" show-overflow-tooltip v-if="false" />
+        <el-table-column label="业务类型" width="100">
+          <template #default="scope">
+            {{ getBusinessName(scope.row.businessType) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="generateTypeName" label="生成类型" width="100">
           <template #default="scope">
             <el-tag :type="scope.row.generateType === 0 ? 'success' : 'warning'" size="small">
@@ -40,7 +44,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="submitterName" label="提交人" min-width="100" />
-        <el-table-column prop="submitTime" label="提交时间" width="150" />
+        <el-table-column prop="submitTime" label="提交时间" width="180" />
         <el-table-column prop="testerName" label="试验" min-width="90">
           <template #default="scope">
             <el-tag :type="getApprovalStatus(scope.row, 'tester')" size="small">
@@ -81,6 +85,13 @@
               size="small" 
               @click="handleDownload(scope.row)"
             >下载</el-button>
+            <el-button 
+              v-if="canCancel(scope.row)" 
+              type="danger" 
+              link 
+              size="small" 
+              @click="handleCancel(scope.row)"
+            >取消</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -145,8 +156,8 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { Plus, Refresh } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
-import { listResultApproval, addResultApproval } from '@/api/project/soiltest/resultApproval'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { listResultApproval, addResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -222,6 +233,17 @@ function getStatusText(status) {
   return texts[status] || '未知'
 }
 
+function getBusinessName(type) {
+  const map = {
+    1: '岩土试验',
+    2: '岩石单轴',
+    3: '岩石点荷载',
+    4: '水腐蚀性',
+    5: '土可溶盐'
+  }
+  return map[type] || '未知'
+}
+
 function getApprovalStatus(row, role) {
   // 根据审批状态返回对应颜色
   // TODO: 根据实际数据判断
@@ -237,6 +259,29 @@ function canApprove(row) {
   const userId = userStore.id
   // TODO: 根据用户角色和当前状态判断
   return row.auditStatus >= 1 && row.auditStatus <= 3
+}
+
+// 判断当前用户是否可以取消审批流程(只有提交人可以取消)
+function canCancel(row) {
+  const userId = userStore.id
+  // 只有提交人可以取消，且状态不是已通过(4)
+  return row.submitterId == userId && row.auditStatus !== 4
+}
+
+// 取消审批流程
+function handleCancel(row) {
+  ElMessageBox.confirm('确定要取消该审批流程吗？此操作不可恢复。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    delResultApproval(row.id).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('取消成功')
+        getList()
+      }
+    })
+  }).catch(() => {})
 }
 
 // 操作方法
