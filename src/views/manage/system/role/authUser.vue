@@ -123,10 +123,9 @@ function getList() {
     loading.value = false;
   });
 }
-// 返回按钮
+// 返回按钮 - 关闭当前tab页，自动跳转到上一个访问的页面
 function handleClose() {
-  const obj = { path: "/system/role" };
-  proxy.$tab.closeOpenPage(obj);
+  proxy.$tab.closePage();
 }
 /** 搜索按钮操作 */
 function handleQuery() {

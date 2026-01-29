@@ -818,16 +818,19 @@ function labelChange() {
     height: 450px;
 
     .el-transfer-panel__body {
-      height: 380px !important;
-      padding-bottom: 0 !important;
+      height: 400px !important;
+      overflow: hidden !important;
+    }
+    
+    .el-transfer-panel__filter {
+      margin-bottom: 8px;
     }
 
     .el-transfer-panel__list {
-      height: 100% !important;
-      max-height: 380px !important;
+      height: calc(100% - 100px) !important;
       overflow-y: auto !important;
-      padding-bottom: 20px !important;
-      box-sizing: border-box !important;
+      padding-bottom: 30px !important;
+      box-sizing: content-box !important;
     }
     
     .el-transfer-panel__item {

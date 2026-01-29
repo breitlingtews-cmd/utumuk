@@ -30,9 +30,9 @@
       <div class="label-content">
         <div class="label-content-handle">
         <div class="print-all">
-          <!-- 土样标签特有的码类型选择 -->
-          <span v-show="templateNum === 1" style="margin-right: 10px;">码类型 </span>
-          <el-radio-group v-show="templateNum === 1" v-model="codeType" style="margin-right: 20px;">
+          <!-- 土样标签和水样标签的码类型选择 -->
+          <span v-show="templateNum === 1 || templateNum === 2" style="margin-right: 10px;">码类型 </span>
+          <el-radio-group v-show="templateNum === 1 || templateNum === 2" v-model="codeType" style="margin-right: 20px;">
             <el-radio :label="'QR'">二维码</el-radio>
             <el-radio :label="'BARCODE'">条形码</el-radio>
           </el-radio-group>
@@ -247,7 +247,8 @@ const wsUrl = ref(
   }/profile/template/`
 );
 // const wsUrl = ref(`http://192.168.1.91/profile/template/`);
-const backgroundImage = ref('url("' + wsUrl.value + 'rockOrSoil.png")');
+// 默认codeType为BARCODE，所以初始使用条形码背景图
+const backgroundImage = ref('url("' + wsUrl.value + 'rockOrSoil-barCode.png")');
 
 const projectStore = useProjectStore();
 
@@ -273,13 +274,13 @@ const handleSelect = (key, keyPath) => {
 const rock = () => {
   console.log("rock");
   templateNum.value = 1;
-  backgroundImage.value = 'url("' + wsUrl.value + 'rockOrSoil.png")';
+  updateBackgroundImage();
 };
 
 const water = () => {
   console.log("water");
   templateNum.value = 2;
-  backgroundImage.value = 'url("' + wsUrl.value + 'water.png")';
+  updateBackgroundImage();
 };
 
 const stratum = () => {
@@ -292,6 +293,25 @@ const dirll = () => {
   console.log("dirll");
   templateNum.value = 4;
   backgroundImage.value = 'url("' + wsUrl.value + 'dirll.png")';
+};
+
+// 根据模板类型和码类型更新背景图片
+const updateBackgroundImage = () => {
+  if (templateNum.value === 1) {
+    // 土样标签
+    if (codeType.value === 'BARCODE') {
+      backgroundImage.value = 'url("' + wsUrl.value + 'rockOrSoil-barCode.png")';
+    } else {
+      backgroundImage.value = 'url("' + wsUrl.value + 'rockOrSoil.png")';
+    }
+  } else if (templateNum.value === 2) {
+    // 水样标签
+    if (codeType.value === 'BARCODE') {
+      backgroundImage.value = 'url("' + wsUrl.value + 'water-barCode.png")';
+    } else {
+      backgroundImage.value = 'url("' + wsUrl.value + 'water.png")';
+    }
+  }
 };
 
 const pageNum = ref(1);
@@ -323,8 +343,8 @@ const download1 = () => {
     belongProjectId: projectStore.id,
   };
   
-  // 仅对土样标签(templateNum === 1)添加码类型参数
-  if (templateNum.value === 1) {
+  // 对土样标签(templateNum === 1)和水样标签(templateNum === 2)添加码类型参数
+  if (templateNum.value === 1 || templateNum.value === 2) {
     params.codeType = codeType.value;
   }
   
@@ -344,8 +364,8 @@ const download2 = () => {
     belongProjectId: projectStore.id,
   };
   
-  // 仅对土样标签(templateNum === 1)添加码类型参数
-  if (templateNum.value === 1) {
+  // 对土样标签(templateNum === 1)和水样标签(templateNum === 2)添加码类型参数
+  if (templateNum.value === 1 || templateNum.value === 2) {
     params.codeType = codeType.value;
   }
   
@@ -376,6 +396,14 @@ watchEffect(() => {
 
   }
 })
+
+// 监听码类型变化，更新背景图片
+watch(codeType, () => {
+  // 只有在土样标签和水样标签时才根据码类型更新背景图
+  if (templateNum.value === 1 || templateNum.value === 2) {
+    updateBackgroundImage();
+  }
+});
 
 </script>
 

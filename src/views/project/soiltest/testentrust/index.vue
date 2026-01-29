@@ -807,11 +807,19 @@ onMounted(() => {
     width:260px !important;
     
     .el-transfer-panel__body {
-      height: 300px;
+      height: 360px;
+      overflow: hidden;
+    }
+    
+    .el-transfer-panel__filter {
+      margin-bottom: 8px;
     }
     
     .el-transfer-panel__list {
-      height: 350px;
+      height: calc(100% - 46px);
+      overflow-y: auto;
+      padding-bottom: 30px;
+      box-sizing: content-box;
     }
   }
 }
