@@ -435,6 +435,12 @@ const rules = ref({
   professionalLeader: [
     { required: true, message: '请选择专业负责人', trigger: 'blur' },
   ],
+  firstLeader: [
+    { required: true, message: '请选择第一负责人', trigger: 'change' },
+  ],
+  secondLeader: [
+    { required: true, message: '请选择第二负责人', trigger: 'change' },
+  ],
   projectPlanStartTime: [
     { required: true, message: '请选择开始时间', trigger: 'change' }
   ],

@@ -46,8 +46,9 @@
             <el-option
                 v-for="item in entrustList"
                 :key="item.value"
-                :label="item.label"
+                :label="item.disabled ? item.label + '（已关联批次）' : item.label"
                 :value="item.value"
+                :disabled="item.disabled"
             />
           </el-select>
         </el-form-item>
@@ -328,24 +329,44 @@ function entrustChange(val){
 
 }
 
-function remoteMethodEntrustList (type) {
+async function remoteMethodEntrustList (type) {
   entrustListLoading.value = true
-  listEntrust({
-    projectId: projectStore.id,
-    testType: type,
-    pageNum: 1,
-    pageSize: 99999,
-  }).then(response => {
-    entrustListLoading.value = false
-    if(response.rows){
-      entrustList.value = response.rows.map(item => {
-        return {
-          label: `${item.testType} ${item.entrustDate}`,
-          value: item.id
+  try {
+    // 先获取批次列表，获取已关联批次的委托ID
+    const batchRes = await listBatch({
+      belongProjectId: projectStore.id,
+      orderType: type,
+      pageNum: 1,
+      pageSize: 99999,
+    })
+    const linkedEntrustIds = new Set()
+    if (batchRes.rows) {
+      batchRes.rows.forEach(batch => {
+        if (batch.entrustId) {
+          linkedEntrustIds.add(batch.entrustId)
         }
       })
     }
-  });
+    
+    // 获取委托列表
+    const response = await listEntrust({
+      projectId: projectStore.id,
+      testType: type,
+      pageNum: 1,
+      pageSize: 99999,
+    })
+    if (response.rows) {
+      entrustList.value = response.rows.map(item => {
+        return {
+          label: `${item.testType} ${item.entrustDate}`,
+          value: item.id,
+          disabled: linkedEntrustIds.has(item.id)  // 已关联批次的委托标记为disabled
+        }
+      })
+    }
+  } finally {
+    entrustListLoading.value = false
+  }
 }
 
 

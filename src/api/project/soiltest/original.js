@@ -60,14 +60,30 @@ export function delGeoOriginalByProject(projectId) {
 }
 
 /**
+ * 删除土工试验原始数据（按委托ID删除）
+ * @param entrustId 委托ID
+ */
+export function delGeoOriginalByEntrust(entrustId) {
+    return request({
+        url: '/soil-test/original/geo/deleteByEntrust',
+        method: 'post',
+        params: { entrustId }
+    })
+}
+
+/**
  * 导入土工试验原始数据
  * @param file Excel文件
  * @param projectId 项目ID
+ * @param entrustId 委托ID
  */
-export function importGeoOriginal(file, projectId) {
+export function importGeoOriginal(file, projectId, entrustId) {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('projectId', projectId)
+    if (entrustId) {
+        formData.append('entrustId', entrustId)
+    }
 
     return request({
         url: '/soil-test/original/geo/import',
@@ -154,14 +170,30 @@ export function delRockUniaxialOriginalByProject(projectId) {
 }
 
 /**
+ * 删除岩石单轴抗压试验原始数据（按委托ID删除）
+ * @param entrustId 委托ID
+ */
+export function delRockUniaxialOriginalByEntrust(entrustId) {
+    return request({
+        url: '/soil-test/original/rock-uniaxial/deleteByEntrust',
+        method: 'post',
+        params: { entrustId }
+    })
+}
+
+/**
  * 导入岩石单轴抗压试验原始数据
  * @param file Excel文件
  * @param projectId 项目ID
+ * @param entrustId 委托ID
  */
-export function importRockUniaxialOriginal(file, projectId) {
+export function importRockUniaxialOriginal(file, projectId, entrustId) {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('projectId', projectId)
+    if (entrustId) {
+        formData.append('entrustId', entrustId)
+    }
 
     return request({
         url: '/soil-test/original/rock-uniaxial/import',
@@ -201,11 +233,17 @@ export function listRockPointLoadOriginal(query) {
 
 /**
  * 导入岩石点载荷试验原始数据
+ * @param file Excel文件
+ * @param projectId 项目ID
+ * @param entrustId 委托ID
  */
-export function importRockPointLoadOriginal(file, projectId) {
+export function importRockPointLoadOriginal(file, projectId, entrustId) {
     const formData = new FormData()
     formData.append('file', file)
     formData.append('projectId', projectId)
+    if (entrustId) {
+        formData.append('entrustId', entrustId)
+    }
 
     return request({
         url: '/soil-test/original/rock-point-load/import',
@@ -228,3 +266,52 @@ export function delRockPointLoadOriginalByProject(projectId) {
         params: { projectId }
     })
 }
+
+/**
+ * 删除岩石点载荷试验原始数据（按委托ID删除）
+ * @param entrustId 委托ID
+ */
+export function delRockPointLoadOriginalByEntrust(entrustId) {
+    return request({
+        url: '/soil-test/original/rock-point-load/deleteByEntrust',
+        method: 'post',
+        params: { entrustId }
+    })
+}
+
+/**
+ * 获取土工试验有数据的不重复委托列表
+ * @param projectId 项目ID
+ */
+export function getGeoEntrustList(projectId) {
+    return request({
+        url: '/soil-test/original/geo/entrustList',
+        method: 'get',
+        params: { projectId }
+    })
+}
+
+/**
+ * 获取岩石单轴有数据的不重复委托列表
+ * @param projectId 项目ID
+ */
+export function getRockUniaxialEntrustList(projectId) {
+    return request({
+        url: '/soil-test/original/rock-uniaxial/entrustList',
+        method: 'get',
+        params: { projectId }
+    })
+}
+
+/**
+ * 获取岩石点载荷有数据的不重复委托列表
+ * @param projectId 项目ID
+ */
+export function getRockPointLoadEntrustList(projectId) {
+    return request({
+        url: '/soil-test/original/rock-point-load/entrustList',
+        method: 'get',
+        params: { projectId }
+    })
+}
+

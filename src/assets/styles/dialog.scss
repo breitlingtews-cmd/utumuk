@@ -1,5 +1,20 @@
-.el-dialog__wrapper div{
-    border-radius: 20px;
+/* 兼容旧版 Element Plus */
+.el-dialog__wrapper div {
+    border-radius: 12px;
+}
+
+/* Element Plus 新版本 el-dialog 圆角 */
+.el-dialog {
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+.el-dialog__header {
+    border-radius: 12px 12px 0 0;
+}
+
+.el-dialog__footer {
+    border-radius: 0 0 12px 12px;
 }
 
 

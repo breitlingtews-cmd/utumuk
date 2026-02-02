@@ -31,7 +31,10 @@ export function updateProject(data) {
     return request({
         url: '/project/project/modify',
         method: 'post',
-        data: data
+        data: data,
+        headers: {
+            'Projectid': data.id  // 使用项目ID作为请求头，解决未进入项目时的权限校验问题
+        }
     })
 }
 
@@ -39,7 +42,10 @@ export function updateProject(data) {
 export function delProject(id) {
     return request({
         url: '/project/project/del/' + id,
-        method: 'post'
+        method: 'post',
+        headers: {
+            'Projectid': id  // 使用项目ID作为请求头，解决未进入项目时的权限校验问题
+        }
     })
 }
 

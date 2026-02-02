@@ -28,7 +28,9 @@ const service = axios.create({
 service.interceptors.request.use(config => {
     const projectStore = useProjectStore()
     //请求头中携带项目ID
-     config.headers['Projectid'] = projectStore.id
+    if(!config.headers['Projectid']){
+        config.headers['Projectid'] = projectStore.id
+    }
     // 是否需要设置 token
     const isToken = (config.headers || {}).isToken === false
     // 是否需要防止数据重复提交

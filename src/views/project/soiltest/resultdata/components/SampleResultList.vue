@@ -52,13 +52,14 @@
 
     <!-- 右侧成果审批列表 -->
     <div class="right-list-panel">
-      <div v-if="selectedSample" class="panel-content" v-loading="listLoading">
+      <div class="panel-content" v-loading="listLoading">
         <div class="panel-header">
           <div class="sample-info">
             <h3>{{ businessName }} - 成果审批</h3>
-            <el-tag type="primary">{{ selectedSample.sampingCode }}</el-tag>
+            <el-tag v-if="selectedSample" type="primary">{{ selectedSample.sampingCode }}</el-tag>
+            <el-tag v-else type="info">全部</el-tag>
           </div>
-          <el-button type="primary" :icon="Plus" size="small" @click="handleCreate">
+          <el-button v-if="selectedSample" type="primary" :icon="Plus" size="small" @click="handleCreate">
             新建成果审批
           </el-button>
         </div>
@@ -66,7 +67,7 @@
         <!-- 成果审批列表 -->
         <div class="approval-list">
           <el-table :data="approvalList" stripe border size="small">
-            <el-table-column prop="id" label="ID" width="80" show-overflow-tooltip />
+            <el-table-column prop="sampingCode" label="取样编号" width="120" show-overflow-tooltip />
             <el-table-column prop="generateTypeName" label="生成类型" width="90">
               <template #default="scope">
                 <el-tag :type="scope.row.generateType === 0 ? 'success' : 'warning'" size="small">
@@ -81,56 +82,135 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="submitterName" label="提交人" min-width="80" />
+            <el-table-column prop="submitterName" label="提交人" min-width="80" show-overflow-tooltip />
             <el-table-column prop="submitTime" label="提交时间" width="140" />
-            <el-table-column prop="testerName" label="试验" min-width="90">
+            <el-table-column prop="testerName" label="试验" min-width="100" show-overflow-tooltip>
               <template #default="scope">
-                <el-tag :type="getApprovalStatus(scope.row, 'tester')" size="small">
-                  {{ scope.row.testerName || '待审批' }}
+                <template v-if="showRoleConfirmBtn(scope.row, 'tester')">
+                  <el-tooltip 
+                    content="需要「试验」角色才能操作" 
+                    :disabled="canConfirmRole(scope.row, 'tester')"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="success" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmRole(scope.row, 'tester')"
+                        @click="handleRoleConfirm(scope.row, 'tester')"
+                      >点击确认</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.testerId ? 'success' : 'info'" size="small">
+                  {{ scope.row.testerName || '待确认' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="checkerName" label="校对" min-width="90">
+            <el-table-column prop="checkerName" label="校对" min-width="100" show-overflow-tooltip>
               <template #default="scope">
-                <el-tag :type="getApprovalStatus(scope.row, 'checker')" size="small">
-                  {{ scope.row.checkerName || '待审批' }}
+                <template v-if="showRoleConfirmBtn(scope.row, 'checker')">
+                  <el-tooltip 
+                    content="需要「校对」角色才能操作" 
+                    :disabled="canConfirmRole(scope.row, 'checker')"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="success" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmRole(scope.row, 'checker')"
+                        @click="handleRoleConfirm(scope.row, 'checker')"
+                      >点击确认</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.checkerId ? 'success' : 'info'" size="small">
+                  {{ scope.row.checkerName || '待确认' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="auditorName" label="审核" min-width="90">
+            <el-table-column prop="auditorName" label="审核" min-width="100" show-overflow-tooltip>
               <template #default="scope">
-                <el-tag :type="getApprovalStatus(scope.row, 'auditor')" size="small">
-                  {{ scope.row.auditorName || '待审批' }}
+                <template v-if="showRoleConfirmBtn(scope.row, 'auditor')">
+                  <el-tooltip 
+                    content="需要「审核」角色才能操作" 
+                    :disabled="canConfirmRole(scope.row, 'auditor')"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="primary" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmRole(scope.row, 'auditor')"
+                        @click="handleApprove(scope.row)"
+                      >点击审核</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.auditorId ? 'success' : 'info'" size="small">
+                  {{ scope.row.auditorName || '待审核' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="firstLeaderName" label="审定人(第一负责人)" min-width="140" />
-            <el-table-column prop="secondLeaderName" label="批准人(第二负责人)" min-width="140" />
-            <el-table-column label="操作" width="150" fixed="right">
+            <el-table-column prop="reviewerName" label="审定人(第一负责人)" min-width="140" show-overflow-tooltip>
               <template #default="scope">
-                <el-button type="primary" link size="small" @click="handleView(scope.row)">查看</el-button>
-                <el-button 
-                  v-if="canApprove(scope.row)" 
-                  type="success" 
-                  link 
-                  size="small" 
-                  @click="handleApprove(scope.row)"
-                >审批</el-button>
-                <el-button 
-                  v-if="scope.row.auditStatus === 4" 
-                  type="warning" 
-                  link 
-                  size="small" 
-                  @click="handleDownload(scope.row)"
-                >下载</el-button>
+                <el-tag v-if="scope.row.reviewerId" type="success" size="small">
+                  {{ scope.row.reviewerName }}
+                </el-tag>
+                <el-tag v-else type="info" size="small">待审定</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="approverName" label="批准人(第二负责人)" min-width="140" show-overflow-tooltip>
+              <template #default="scope">
+                <el-tag v-if="scope.row.approverId" type="success" size="small">
+                  {{ scope.row.approverName }}
+                </el-tag>
+                <el-tag v-else type="info" size="small">待批准</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="200" fixed="right">
+              <template #default="scope">
+                <div class="operation-btns">
+                  <el-button type="primary" link size="small" @click="handleView(scope.row)">查看</el-button>
+                  <el-tooltip 
+                    v-if="showApproveBtn(scope.row)"
+                    :content="getApproveDisabledTip(scope.row)" 
+                    :disabled="canApprove(scope.row)"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="success" 
+                        link 
+                        size="small"
+                        :disabled="!canApprove(scope.row)"
+                        @click="handleApprove(scope.row)"
+                      >审批</el-button>
+                    </span>
+                  </el-tooltip>
+                  <el-button 
+                    v-if="scope.row.auditStatus === 4" 
+                    type="warning" 
+                    link 
+                    size="small" 
+                    @click="handleDownload(scope.row)"
+                  >下载</el-button>
+                  <el-button 
+                    v-if="canCancel(scope.row)"
+                    type="danger" 
+                    link 
+                    size="small" 
+                    @click="handleCancel(scope.row)"
+                  >取消</el-button>
+                </div>
               </template>
             </el-table-column>
           </el-table>
         </div>
-      </div>
-      
-      <div v-else class="empty-panel">
-        <el-empty description="请在左侧选择取样" />
       </div>
     </div>
 
@@ -182,8 +262,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Search, Plus, Document, Folder, Location } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
-import { listResultApproval, addResultApproval } from '@/api/project/soiltest/resultApproval'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping'
 import { getToken } from '@/utils/auth'
@@ -278,10 +358,11 @@ async function fetchEntrustList() {
 }
 
 // 委托变更处理
-function handleEntrustChange() {
+async function handleEntrustChange() {
   selectedSample.value = null
   approvalList.value = []
-  fetchSampleData()
+  await fetchSampleData()  // 等待取样数据加载完成
+  getApprovalList()  // 再获取审批列表
 }
 
 // 获取取样数据
@@ -348,13 +429,30 @@ function handleNodeClick(data) {
 
 // 获取审批列表
 function getApprovalList() {
-  if (!selectedSample.value) return
   listLoading.value = true
-  listResultApproval({
-    businessType: props.businessType,
-    businessId: selectedSample.value.id
-  }).then(res => {
-    approvalList.value = res.rows || []
+  const params = {
+    projectId: projectStore.id,
+    businessType: props.businessType
+  }
+  
+  // 如果选择了取样，则按取样ID查询
+  if (selectedSample.value) {
+    params.businessId = selectedSample.value.id
+  }
+  
+  listResultApproval(params).then(res => {
+    let list = res.rows || []
+    
+    // 如果选择了委托但没有选择具体取样，则按委托下的所有取样过滤
+    if (selectedEntrustId.value && !selectedSample.value) {
+      // allSamples 已经是根据 entrustId 筛选后的结果，直接获取所有取样ID
+      const sampingIds = allSamples.value.map(s => s.id)
+      
+      // 过滤审批列表
+      list = list.filter(item => sampingIds.includes(item.businessId))
+    }
+    
+    approvalList.value = list
     listLoading.value = false
   }).catch(() => {
     listLoading.value = false
@@ -381,8 +479,147 @@ function getApprovalStatus(row, role) {
   return 'info' // 待审批
 }
 
+// 判断是否显示操作栏审批按钮
+function showApproveBtn(row) {
+  const status = Number(row.auditStatus)
+  // 状态1、2、3时都显示审批按钮
+  return status >= 1 && status <= 3
+}
+
+// 判断当前用户是否可以进行操作栏审批
 function canApprove(row) {
-  return row.auditStatus >= 1 && row.auditStatus <= 3
+  const userId = userStore.id
+  const userRoles = userStore.roles || []
+  const projectInfo = projectStore.projectInfo || {}
+  const status = Number(row.auditStatus)
+
+  // 第一节点：审核角色（checker）可操作，且审核还未完成
+  if (status === 1) {
+    return userRoles.includes('checker') && !row.auditorId
+  }
+
+  // 第二节点：第一负责人审定
+  if (status === 2) {
+    return userId == projectInfo.firstLeader
+  }
+  
+  // 第三节点：第二负责人批准
+  if (status === 3) {
+    return userId == projectInfo.secondLeader
+  }
+  
+  return false
+}
+
+// 获取不能审批的原因提示
+function getApproveDisabledTip(row) {
+  const status = Number(row.auditStatus)
+  if (status === 1) return '该节点需要"审核"角色操作'
+  if (status === 2) return '该节点需要"项目第一负责人"审定'
+  if (status === 3) return '该节点需要"项目第二负责人"批准'
+  return ''
+}
+
+// 判断是否显示角色确认按钮（状态为1且该角色还没确认过）
+function showRoleConfirmBtn(row, role) {
+  const status = Number(row.auditStatus)
+  // 只有状态为1（同级审批中）才显示按钮
+  if (status !== 1) return false
+  
+  // 如果该角色已确认，则不显示按钮
+  if (role === 'tester' && row.testerId) return false
+  if (role === 'checker' && row.checkerId) return false
+  if (role === 'auditor' && row.auditorId) return false
+  
+  return true
+}
+
+// 判断当前用户是否可以确认某个角色（用于试验/校对/审核列的按钮启用状态）
+function canConfirmRole(row, role) {
+  const userRoles = userStore.roles || []
+  
+  // 根据角色类型判断（角色映射：审核=checker，校核=verification，试验=tester）
+  if (role === 'tester') {
+    return userRoles.includes('tester')      // 试验角色
+  }
+  if (role === 'checker') {
+    return userRoles.includes('verification') // 校核角色
+  }
+  if (role === 'auditor') {
+    return userRoles.includes('checker')      // 审核角色
+  }
+  return false
+}
+
+// 处理角色确认操作
+function handleRoleConfirm(row, role) {
+  const roleMap = {
+    tester: '试验',
+    checker: '校对',
+    auditor: '审核'
+  }
+  
+  ElMessageBox.confirm(`确定要进行${roleMap[role]}确认吗？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    const data = {
+      id: row.id
+    }
+    
+    // 格式化为后端期望的格式 yyyy-MM-dd HH:mm:ss
+    const now = new Date()
+    const formatDate = (date) => {
+      const pad = (n) => n.toString().padStart(2, '0')
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+    }
+    const nowStr = formatDate(now)
+    
+    // 根据角色设置对应字段和时间
+    if (role === 'tester') {
+      data.testerId = userStore.id
+      data.testerTime = nowStr
+    } else if (role === 'checker') {
+      data.checkerId = userStore.id
+      data.checkerTime = nowStr
+    } else if (role === 'auditor') {
+      data.auditorId = userStore.id
+      data.auditorTime = nowStr
+      // 审核角色确认后，进入下一节点
+      data.auditStatus = 2
+    }
+    
+    updateResultApproval(data).then(res => {
+      if (res.code === 200) {
+        ElMessage.success(`${roleMap[role]}确认成功`)
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
+}
+
+// 判断当前用户是否可以取消审批流程(只有提交人可以取消)
+function canCancel(row) {
+  const userId = userStore.id
+  // 只有提交人可以取消，且状态不是已通过(4)
+  return row.submitterId == userId && row.auditStatus !== 4
+}
+
+// 取消审批流程
+function handleCancel(row) {
+  ElMessageBox.confirm('确定要取消该审批流程吗？此操作不可恢复。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    delResultApproval(row.id).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('取消成功')
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
 }
 
 // 操作方法
@@ -428,7 +665,8 @@ function submitCreate() {
     generateType: createForm.value.generateType,
     resultFilePath: createForm.value.resultFilePath,
     remark: createForm.value.remark,
-    submitterId: userStore.id
+    submitterId: userStore.id,
+    auditStatus: 1  // 创建即提交，直接进入同级审批中状态
   }
   
   addResultApproval(data).then(res => {
@@ -443,6 +681,7 @@ function submitCreate() {
 onMounted(() => {
   fetchEntrustList()
   fetchSampleData()
+  getApprovalList()  // 默认加载该项目该业务类型的所有审批列表
 })
 </script>
 
