@@ -35,9 +35,19 @@
             :hollow="approvalData.auditStatus < 2"
             timestamp="第二级：审定"
           >
-            <div>
-              <span>审定人（第一负责人）：{{ approvalData.reviewerName || projectInfo.firstLeaderName || '待审定' }}</span>
-              <span v-if="approvalData.reviewerTime" class="time-info">（{{ approvalData.reviewerTime }}）</span>
+            <div class="timeline-content">
+              <div class="approval-group">
+                <el-tooltip :content="'审批时间: ' + (approvalData.reviewerTime || '未审批')" placement="top">
+                  <el-tag :type="getApproverStatus('reviewer')">
+                    项目负责人：{{ approvalData.reviewerName || getProjectLeaderNames() || '待审批' }}
+                  </el-tag>
+                </el-tooltip>
+                <el-tooltip :content="'审定时间: ' + (approvalData.authorizeTime || '未审定')" placement="top">
+                  <el-tag :type="getApproverStatus('authorize')">
+                    审定：{{ approvalData.authorizeName || '待审定' }}
+                  </el-tag>
+                </el-tooltip>
+              </div>
             </div>
           </el-timeline-item>
           <el-timeline-item 
@@ -46,9 +56,23 @@
             timestamp="第三级：批准"
           >
             <div>
-              <span>批准人（第二负责人）：{{ approvalData.approverName || projectInfo.secondLeaderName || '待批准' }}</span>
-              <span v-if="approvalData.approverTime" class="time-info">（{{ approvalData.approverTime }}）</span>
+              <el-tooltip :content="'批准时间: ' + (approvalData.approverTime || '未批准')" placement="top">
+                <el-tag :type="getApproverStatus('approver')">
+                  批准：{{ approvalData.approverName || '待批准' }}
+                </el-tag>
+              </el-tooltip>
             </div>
+          </el-timeline-item>
+          <!-- 退回信息显示 -->
+          <el-timeline-item 
+            v-if="approvalData.auditStatus === 1 && approvalData.returnFromStatus"
+            type="warning"
+            timestamp="退回重审"
+          >
+            <el-tag type="warning">
+              已从{{ getReturnFromStatusText() }}退回，需重新确认试验、校对、审核
+            </el-tag>
+            <p v-if="approvalData.remark" style="margin-top: 8px;">退回原因：{{ approvalData.remark }}</p>
           </el-timeline-item>
           <el-timeline-item 
             v-if="approvalData.auditStatus === 4"
@@ -150,27 +174,24 @@ const canOperate = computed(() => {
   const userRoles = userStore.roles || []
   const pInfo = projectInfo.value
   
-  // 第一节点：同级审批 - 需要角色 tester / checker / verification
+  // 第一节点：判断用户是否拥有任一角色（试验、校对、审核）且该角色未确认
   if (status === 1) {
-    const allowedRoles = ['tester', 'checker', 'verification']
-    const hasRole = userRoles.some(r => allowedRoles.includes(r))
-    if (hasRole) {
-      // 还需要判断该角色还没有签批过
-      if (userRoles.includes('tester') && !props.approvalData.testerId) return true
-      if (userRoles.includes('checker') && !props.approvalData.checkerId) return true
-      if (userRoles.includes('verification') && !props.approvalData.auditorId) return true
-    }
+    if (userRoles.includes('tester') && !props.approvalData.testerId) return true
+    if (userRoles.includes('verification') && !props.approvalData.checkerId) return true
+    if (userRoles.includes('checker') && !props.approvalData.auditorId) return true
     return false
   }
   
-  // 第二节点：第一负责人审定
+  // 第二节点：判断用户是否为项目负责人或审定角色，且对应角色未确认
   if (status === 2) {
-    return userId == pInfo.firstLeader
+    if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !props.approvalData.reviewerId) return true
+    if (userRoles.includes('authorize') && !props.approvalData.authorizeId) return true
+    return false
   }
   
-  // 第三节点：第二负责人批准
+  // 第三节点：判断用户是否为批准角色且未确认
   if (status === 3) {
-    return userId == pInfo.secondLeader
+    return userRoles.includes('approve') && !props.approvalData.approverId
   }
   
   return false
@@ -186,8 +207,46 @@ function getTimelineType(level) {
 }
 
 function getApproverStatus(role) {
-  // TODO: 根据实际数据返回审批人状态
+  if (!props.approvalData) return 'info'
+  
+  // 判断各角色的确认状态
+  if (role === 'tester') {
+    return props.approvalData.testerId ? 'success' : 'info'
+  }
+  if (role === 'checker') {
+    return props.approvalData.checkerId ? 'success' : 'info'
+  }
+  if (role === 'auditor') {
+    return props.approvalData.auditorId ? 'success' : 'info'
+  }
+  if (role === 'reviewer') {
+    return props.approvalData.reviewerId ? 'success' : 'info'
+  }
+  if (role === 'authorize') {
+    return props.approvalData.authorizeId ? 'success' : 'info'
+  }
+  if (role === 'approver') {
+    return props.approvalData.approverId ? 'success' : 'info'
+  }
+  
   return 'info'
+}
+
+// 获取项目负责人名称（第一或第二负责人） 
+function getProjectLeaderNames() {
+  const pInfo = projectInfo.value
+  const names = []
+  if (pInfo.firstLeaderName) names.push(pInfo.firstLeaderName)
+  if (pInfo.secondLeaderName) names.push(pInfo.secondLeaderName)
+  return names.length > 0 ? names.join('/') : ''
+}
+
+// 获取退回来源状态的文本描述
+function getReturnFromStatusText() {
+  const returnFrom = props.approvalData?.returnFromStatus
+  if (returnFrom === 2) return '第二级（审定）'
+  if (returnFrom === 3) return '第三级（批准）'
+  return '上一级'
 }
 
 function submitAction() {
@@ -195,28 +254,84 @@ function submitAction() {
   const currentStatus = props.approvalData.auditStatus
   const data = {
     id: props.approvalData.id,
-    auditStatus: actionForm.value.action === 'approve' ? getNextStatus() : 5,
     remark: actionForm.value.remark
   }
   
-  // 根据当前节点设置对应的审批人ID和时间
-  if (actionForm.value.action === 'approve') {
-    // 格式化为后端期望的格式 yyyy-MM-dd HH:mm:ss
-    const now = new Date()
-    const pad = (n) => n.toString().padStart(2, '0')
-    const nowStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+  // 驳回逻辑：设置退回来源状态并清空状态1的确认信息
+  if (actionForm.value.action === 'reject') {
+    data.auditStatus = 1  // 驳回统一回到状态1
     
-    if (currentStatus === 1) {
-      // 第一节点审核人
-      data.auditorId = userStore.id
-      data.auditorTime = nowStr
-    } else if (currentStatus === 2) {
-      // 第二节点审定人（第一负责人）
-      data.reviewerId = userStore.id
-      data.reviewerTime = nowStr
+    // 设置退回来源状态
+    if (currentStatus === 2) {
+      data.returnFromStatus = 2  // 从状态2退回
     } else if (currentStatus === 3) {
-      // 第三节点批准人（第二负责人）
-      data.approverId = userStore.id
+      data.returnFromStatus = 3  // 从状态3退回
+    }
+    
+    // 清空状态1的三个角色确认信息，需要重新确认
+    data.testerId = null
+    data.testerTime = null
+    data.checkerId = null
+    data.checkerTime = null
+    data.auditorId = null
+    data.auditorTime = null
+    
+    // 执行更新并返回，不再执行后面的通过逻辑
+    updateResultApproval(data).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('驳回成功')
+        visible.value = false
+        emit('success')
+      }
+      submitting.value = false
+    }).catch(() => {
+      submitting.value = false
+    })
+    return  // 重要：阻止继续执行通过逻辑
+  }
+  
+  // 通过逻辑：根据当前节点和用户角色设置对应的审批人ID和时间
+  data.auditStatus = currentStatus === 1 ? 1 : getNextStatus()
+  
+  // 格式化为后端期望的格式 yyyy-MM-dd HH:mm:ss
+  const now = new Date()
+  const pad = (n) => n.toString().padStart(2, '0')
+  const nowStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+  
+  const userRoles = userStore.roles || []
+  const userId = userStore.id
+  const pInfo = projectInfo.value
+  
+  if (currentStatus === 1) {
+    // 第一节点：根据用户角色设置对应字段（优先级：试验 > 校对 > 审核）
+    // 保持状态为1，让后端自动判断是否流转到状态2
+    if (userRoles.includes('tester') && !props.approvalData.testerId) {
+      data.testerId = userId
+      data.testerTime = nowStr
+    } else if (userRoles.includes('verification') && !props.approvalData.checkerId) {
+      data.checkerId = userId
+      data.checkerTime = nowStr
+    } else if (userRoles.includes('checker') && !props.approvalData.auditorId) {
+      data.auditorId = userId
+      data.auditorTime = nowStr
+    }
+  } else if (currentStatus === 2) {
+    // 第二节点：根据用户角色设置对应字段
+    // 保持状态为2，让后端自动判断是否流转到状态3
+    data.auditStatus = 2  // 保持状态为2
+    if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !props.approvalData.reviewerId) {
+      data.reviewerId = userId
+      data.reviewerTime = nowStr
+    } else if (userRoles.includes('authorize') && !props.approvalData.authorizeId) {
+      data.authorizeId = userId
+      data.authorizeTime = nowStr
+    }
+  } else if (currentStatus === 3) {
+    // 第三节点：批准角色
+    // 保持状态为3，让后端自动判断是否流转到状态4
+    data.auditStatus = 3  // 保持状态为3
+    if (userRoles.includes('approve') && !props.approvalData.approverId) {
+      data.approverId = userId
       data.approverTime = nowStr
     }
   }
@@ -235,7 +350,7 @@ function submitAction() {
 
 function getNextStatus() {
   const currentStatus = props.approvalData.auditStatus
-  // 状态流转: 1->2->3->4
+  // 状态流转: 2->3->4
   if (currentStatus < 4) return currentStatus + 1
   return 4
 }
