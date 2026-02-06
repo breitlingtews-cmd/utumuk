@@ -151,8 +151,19 @@
                     <el-table-column label="平行样A" align="center">
                       <el-table-column label="初读数A" min-width="70" align="center">
                         <template #default="{ row }">
-                          <template v-if="row.key === 'ph' || row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- PH行、游离CO₂行和HCO3酚酞行不显示滴定数据 -->
+                          <template v-if="row.key === 'ph'">
+                            <!-- PH行显示PH值输入 -->
+                            <el-input-number 
+                              v-model="formData.phValue" 
+                              :disabled="!isEditing"
+                              :precision="2"
+                              :controls="false"
+                              size="small"
+                              class="compact-input"
+                            />
+                          </template>
+                          <template v-else-if="row.key === 'co2Free' || row.key === 'hco3Phenol'">
+                            <!-- 游离CO₂行、HCO3酚酞行不显示滴定数据 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -173,7 +184,7 @@
                             <span class="special-label">温度℃</span>
                           </template>
                           <template v-else-if="row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- 游离CO₂行和HCO3酚酞行不显示滴定数据 -->
+                            <!-- 游离CO₂行、HCO3酚酞行不显示滴定数据 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -203,7 +214,7 @@
                             />
                           </template>
                           <template v-else-if="row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- 游离CO₂行和HCO3酚酞行不显示 -->
+                            <!-- 游离CO₂行、HCO3酚酞行不显示 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -220,7 +231,7 @@
                       <el-table-column label="终读数B" min-width="70" align="center">
                         <template #default="{ row }">
                           <template v-if="row.key === 'ph' || row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- PH行、游离CO₂行和HCO3酚酞行不显示 -->
+                            <!-- PH行、游离CO₂行、HCO3酚酞行不显示 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -239,7 +250,7 @@
                       <el-table-column label="初读数" min-width="70" align="center">
                         <template #default="{ row }">
                           <template v-if="row.key === 'ph' || row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- PH行、游离CO₂行和HCO3酚酞行不显示 -->
+                            <!-- PH行、游离CO₂行、HCO3酚酞行不显示 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -260,7 +271,7 @@
                             <span class="special-label">取样Vml</span>
                           </template>
                           <template v-else-if="row.key === 'co2Free' || row.key === 'hco3Phenol'">
-                            <!-- 游离CO₂行和HCO3酚酞行不显示 -->
+                            <!-- 游离CO₂行、HCO3酚酞行不显示 -->
                           </template>
                           <template v-else>
                             <el-input-number 
@@ -286,15 +297,7 @@
                       </template>
                       <template #default="{ row }">
                         <template v-if="row.key === 'ph'">
-                          <!-- PH行输入取样Vml -->
-                          <el-input-number 
-                            v-model="formData.phValue" 
-                            :disabled="!isEditing"
-                            :precision="2"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
+                          <!-- PH行不显示 -->
                         </template>
                         <template v-else-if="row.key === 'mg' || row.key === 'co2Free'">
                           <!-- Mg/CO2游行不显示 -->
@@ -466,7 +469,7 @@
                         </template>
                       </template>
                     </el-table-column>
-                      <el-table-column label="计算公式" min-width="280" align="left" fixed="right">
+                      <el-table-column label="计算公式" min-width="280" align="left">
                       <template #default="{ row }">
                         <template v-if="row.key === 'ph'">
                           <!-- PH行在计算公式列不显示 -->
@@ -476,7 +479,7 @@
                         </template>
                       </template>
                     </el-table-column>
-                    <el-table-column min-width="70" align="center" fixed="right">
+                    <el-table-column min-width="70" align="center">
                       <template #header>
                         <div class="multi-line-header">
                           <div>(1/Z)B<sup>Z+</sup></div>
@@ -491,6 +494,10 @@
                         <template v-else-if="row.key === 'mg' || row.key === 'co2Free'">
                           <!-- 镁离子和游离CO₂没有摩尔浓度 -->
                         </template>
+                        <template v-else-if="row.molar">
+                          <!-- 有固定molar值的行，直接显示 -->
+                          <span>{{ row.molar }}</span>
+                        </template>
                         <template v-else>
                           <el-input-number 
                             v-model="formData[row.key + 'Molar']" 
@@ -503,7 +510,7 @@
                         </template>
                       </template>
                     </el-table-column>
-                    <el-table-column min-width="70" align="center" fixed="right">
+                    <el-table-column min-width="70" align="center">
                       <template #header>
                         <div class="multi-line-header">
                           <div>备注</div>
@@ -531,85 +538,6 @@
                   </el-table>
                 </div>
 
-                <!-- 试验信息 -->
-                <div class="evaluation-section">
-                  <div class="section-header">试验信息</div>
-                  <el-row :gutter="20">
-                    <el-col :span="8">
-                      <el-form-item label="试验者">
-                        <el-select
-                          v-model="formData.testerId"
-                          filterable
-                          remote
-                          reserve-keyword
-                          clearable
-                          :disabled="!isEditing"
-                          placeholder="请选择试验者"
-                          remote-show-suffix
-                          :remote-method="remoteMethodTester"
-                          :loading="testerLoading"
-                          style="width: 100%"
-                        >
-                          <el-option
-                            v-for="item in testerOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                          />
-                        </el-select>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="8">
-                      <el-form-item label="校审者">
-                        <el-select
-                          v-model="formData.reviewerId"
-                          filterable
-                          remote
-                          reserve-keyword
-                          clearable
-                          :disabled="!isEditing"
-                          placeholder="请选择校审者"
-                          remote-show-suffix
-                          :remote-method="remoteMethodReviewer"
-                          :loading="reviewerLoading"
-                          style="width: 100%"
-                        >
-                          <el-option
-                            v-for="item in reviewerOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                          />
-                        </el-select>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="8">
-                      <el-form-item label="试验日期">
-                        <el-date-picker
-                          v-model="formData.testDate"
-                          type="date"
-                          :disabled="!isEditing"
-                          placeholder="选择日期"
-                          value-format="YYYY-MM-DD"
-                          style="width: 100%"
-                        />
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
-                  <el-row :gutter="20">
-                    <el-col :span="24">
-                      <el-form-item label="备注">
-                        <el-input 
-                          v-model="formData.remark" 
-                          :disabled="!isEditing"
-                          type="textarea"
-                          :rows="2"
-                          placeholder="请输入备注"
-                        />
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
-                </div>
               </div>
 
                 <!-- 暂无数据 -->
@@ -688,7 +616,8 @@ const titrationTableData = ref([
   { key: 'totalAlkali', label: '1/2总硬', formula: 'CaCO₃=(C×V₁×100.08×10³)/V', equiv: '50.05' },
   { key: 'ca', label: '1/2Ca²⁺', formula: 'Ca=(C×V₁×40.08×1000)/V', equiv: '40.08' },
   { key: 'mg', label: '1/2Mg²⁺', formula: '', equiv: '24.31' },
-  { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V', equiv: '96.06' }
+  { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V', equiv: '96.06' },
+  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁≥V₂时，CO₃²⁻=C×2V₂×30×10³/V；当V₁<V₂时，CO₃²⁻=C×2V₁×30×10³/V', equiv: '60.00', molar: 0.04336 }
 ])
 
 const treeProps = {
@@ -1099,6 +1028,7 @@ function getMolarContentA(key) {
   switch (key) {
     case 'hco3Methyl':
     case 'hco3Phenol':
+    case 'co3': // CO32- 使用与HCO3相同的系数 0.8672
       return (0.8672 * diffVA).toFixed(4)
     case 'co2Free':
       return (0.3448 * diffVA).toFixed(4)
@@ -1125,6 +1055,7 @@ function getMolarContentAValue(key) {
   switch (key) {
     case 'hco3Methyl':
     case 'hco3Phenol':
+    case 'co3': // CO32- 使用与HCO3相同的系数 0.8672
       return 0.8672 * diffVA
     case 'co2Free':
       return 0.3448 * diffVA
@@ -1178,6 +1109,7 @@ function getMolarContentValue(key) {
   switch (key) {
     case 'hco3Methyl':
     case 'hco3Phenol':
+    case 'co3': // CO32- 使用与HCO3相同的系数 0.8672
       return 0.8672 * diffVAvg
     case 'co2Free':
       return 0.3448 * diffVAvg
@@ -1216,10 +1148,11 @@ function getMassMolarConcValue(key) {
     case 'hco3Methyl':
     case 'cl':
       return waterSoilRatio * 1.02 * molarContent
-    // 1/2Ca2+、1/2Mg2+、1/2SO42-项目使用公式: 5 * 1.02 * 摩尔含量 / 2
+    // 1/2Ca2+、1/2Mg2+、1/2SO42-、1/2CO32-项目使用公式: 5 * 1.02 * 摩尔含量 / 2
     case 'ca':
     case 'mg':
     case 'so4':
+    case 'co3': // CO32- 使用公式: 5 * 1.02 * 摩尔含量 / 2
       return waterSoilRatio * 1.02 * molarContent / 2
     // 其他项目不计算
     default:
@@ -1260,7 +1193,7 @@ function getIonContentMgKg(key) {
 }
 
 // 获取各离子的当量（备注BZ+当量）
-// 只有以下项目计算离子含量(%): HCO3-甲基橙、Cl-、1/2总硬、1/2Ca2+、1/2Mg2+、1/2SO42-
+// 只有以下项目计算离子含量(%): HCO3-甲基橙、Cl-、1/2总硬、1/2Ca2+、1/2Mg2+、1/2SO42-、1/2CO32-
 function getEquivalent(key) {
   switch (key) {
     case 'hco3Methyl':
@@ -1275,6 +1208,8 @@ function getEquivalent(key) {
       return 24.31  // 1/2 Mg2+ 当量
     case 'so4':
       return 96.06  // 1/2 SO4 2- 当量
+    case 'co3':
+      return 60.00  // 1/2 CO3 2- 当量
     default:
       return null  // 其他项目不计算
   }
@@ -1340,6 +1275,50 @@ function getDiffVAvgValue(key) {
 async function saveProcessData() {
   saving.value = true
   try {
+    // 在保存前计算并赋值结果值字段
+    // CO32- 结果值
+    const co3MmolKg = getMassMolarConcValue('co3')
+    if (co3MmolKg !== null) {
+      formData.value.co3MmolKg = co3MmolKg
+      formData.value.co3Percent = getIonContentPercentValue('co3')
+      formData.value.co3MgKg = co3MmolKg * getEquivalent('co3')
+    }
+    // HCO3- 结果值 (使用甲基橙数据)
+    const hco3MmolKg = getMassMolarConcValue('hco3Methyl')
+    if (hco3MmolKg !== null) {
+      formData.value.hco3MmolKg = hco3MmolKg
+      formData.value.hco3Percent = getIonContentPercentValue('hco3Methyl')
+      formData.value.hco3MgKg = hco3MmolKg * getEquivalent('hco3Methyl')
+    }
+    // Cl- 结果值
+    const clMmolKg = getMassMolarConcValue('cl')
+    if (clMmolKg !== null) {
+      formData.value.clMmolKg = clMmolKg
+      formData.value.clPercent = getIonContentPercentValue('cl')
+      formData.value.clMgKg = clMmolKg * getEquivalent('cl')
+    }
+    // SO42- 结果值
+    const so4MmolKg = getMassMolarConcValue('so4')
+    if (so4MmolKg !== null) {
+      formData.value.so4MmolKg = so4MmolKg
+      formData.value.so4Percent = getIonContentPercentValue('so4')
+      formData.value.so4MgKg = so4MmolKg * getEquivalent('so4')
+    }
+    // Ca2+ 结果值
+    const caMmolKg = getMassMolarConcValue('ca')
+    if (caMmolKg !== null) {
+      formData.value.caMmolKg = caMmolKg
+      formData.value.caPercent = getIonContentPercentValue('ca')
+      formData.value.caMgKg = caMmolKg * getEquivalent('ca')
+    }
+    // Mg2+ 结果值
+    const mgMmolKg = getMassMolarConcValue('mg')
+    if (mgMmolKg !== null) {
+      formData.value.mgMmolKg = mgMmolKg
+      formData.value.mgPercent = getIonContentPercentValue('mg')
+      formData.value.mgMgKg = mgMmolKg * getEquivalent('mg')
+    }
+    
     let res
     if (processData.value?.id) {
       // 更新
@@ -1477,7 +1456,8 @@ async function saveProcessData() {
 .process-tab-content {
   flex: 1;
   overflow: auto;
-  padding: 15px 20px 20px 20px;
+  padding: 10px;
+  height: 100%;
 }
 
 .info-header {
@@ -1528,9 +1508,18 @@ async function saveProcessData() {
 
 // 过程数据表格样式
 .process-data-table {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  
   .titration-section {
-    margin-bottom: 20px;
+    flex: 1;
+    margin-bottom: 10px;
     overflow-x: auto;
+    
+    .titration-table {
+      width: 100%;
+    }
   }
 
   .section-header {
@@ -1563,13 +1552,15 @@ async function saveProcessData() {
 .titration-table {
   width: 100%;
   
-  // 表格单元格样式
+  // 表格单元格样式 - 增加行高
   :deep(.el-table__cell) {
-    padding: 0;
+    padding: 2px 0;
+    height: 36px;
   }
   
   :deep(td.el-table__cell) {
-    padding: 0 !important;
+    padding: 2px 0 !important;
+    height: 36px;
   }
   
   :deep(th) {

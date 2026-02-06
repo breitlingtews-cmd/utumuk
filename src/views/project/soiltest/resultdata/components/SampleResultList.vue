@@ -156,20 +156,78 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="reviewerName" label="审定人(第一负责人)" min-width="140" show-overflow-tooltip>
+            <el-table-column prop="reviewerName" label="项目负责人" min-width="120" show-overflow-tooltip>
               <template #default="scope">
-                <el-tag v-if="scope.row.reviewerId" type="success" size="small">
-                  {{ scope.row.reviewerName }}
+                <template v-if="showLeaderConfirmBtn(scope.row)">
+                  <el-tooltip 
+                    content="需要「项目第一或第二负责人」才能操作" 
+                    :disabled="canConfirmLeader(scope.row)"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="success" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmLeader(scope.row)"
+                        @click="handleLeaderConfirm(scope.row)"
+                      >点击审批</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.reviewerId ? 'success' : 'info'" size="small">
+                  {{ scope.row.reviewerName || '待审批' }}
                 </el-tag>
-                <el-tag v-else type="info" size="small">待审定</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="approverName" label="批准人(第二负责人)" min-width="140" show-overflow-tooltip>
+            <!-- 审定角色列（第二节点） -->
+            <el-table-column prop="authorizeName" label="审定" min-width="120" show-overflow-tooltip>
               <template #default="scope">
-                <el-tag v-if="scope.row.approverId" type="success" size="small">
-                  {{ scope.row.approverName }}
+                <template v-if="showAuthorizeConfirmBtn(scope.row)">
+                  <el-tooltip 
+                    content="需要「审定」角色才能操作" 
+                    :disabled="canConfirmAuthorize(scope.row)"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="primary" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmAuthorize(scope.row)"
+                        @click="handleAuthorizeConfirm(scope.row)"
+                      >点击审定</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.authorizeId ? 'success' : 'info'" size="small">
+                  {{ scope.row.authorizeName || '待审定' }}
                 </el-tag>
-                <el-tag v-else type="info" size="small">待批准</el-tag>
+              </template>
+            </el-table-column>
+            <!-- 批准角色列（第三节点） -->
+            <el-table-column prop="approverName" label="批准" min-width="120" show-overflow-tooltip>
+              <template #default="scope">
+                <template v-if="showApproveRoleConfirmBtn(scope.row)">
+                  <el-tooltip 
+                    content="需要「批准」角色才能操作" 
+                    :disabled="canConfirmApproveRole(scope.row)"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button 
+                        type="success" 
+                        link 
+                        size="small"
+                        :disabled="!canConfirmApproveRole(scope.row)"
+                        @click="handleApproveRoleConfirm(scope.row)"
+                      >点击批准</el-button>
+                    </span>
+                  </el-tooltip>
+                </template>
+                <el-tag v-else :type="scope.row.approverId ? 'success' : 'info'" size="small">
+                  {{ scope.row.approverName || '待批准' }}
+                </el-tag>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="200" fixed="right">
@@ -193,7 +251,6 @@
                     </span>
                   </el-tooltip>
                   <el-button 
-                    v-if="scope.row.auditStatus === 4" 
                     type="warning" 
                     link 
                     size="small" 
@@ -266,6 +323,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping'
+import { getWaterCorrosionProcessBySampleId } from '@/api/project/soiltest/waterCorrosionProcess'
+import { getSoilSolubleSaltProcessBySampleId } from '@/api/project/soiltest/soilSolubleSaltProcess'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -486,37 +545,64 @@ function showApproveBtn(row) {
   return status >= 1 && status <= 3
 }
 
-// 判断当前用户是否可以进行操作栏审批
+// 判断当前用户是否可以进行操作栏审批（智能判断所有节点和角色）
 function canApprove(row) {
   const userId = userStore.id
   const userRoles = userStore.roles || []
   const projectInfo = projectStore.projectInfo || {}
   const status = Number(row.auditStatus)
 
-  // 第一节点：审核角色（checker）可操作，且审核还未完成
+  // 第一节点：判断用户是否拥有任一角色（试验、校对、审核）且该角色未确认
   if (status === 1) {
-    return userRoles.includes('checker') && !row.auditorId
+    // 试验角色且未确认
+    if (userRoles.includes('tester') && !row.testerId) return true
+    // 校对角色且未确认
+    if (userRoles.includes('verification') && !row.checkerId) return true
+    // 审核角色且未确认
+    if (userRoles.includes('checker') && !row.auditorId) return true
+    return false
   }
 
-  // 第二节点：第一负责人审定
+  // 第二节点：判断用户是否为项目负责人或审定角色，且对应角色未确认
   if (status === 2) {
-    return userId == projectInfo.firstLeader
+    // 项目负责人（第一或第二负责人）且未确认
+    if ((userId == projectInfo.firstLeader || userId == projectInfo.secondLeader) && !row.reviewerId) return true
+    // 审定角色且未确认
+    if (userRoles.includes('authorize') && !row.authorizeId) return true
+    return false
   }
   
-  // 第三节点：第二负责人批准
+  // 第三节点：判断用户是否为批准角色且未确认
   if (status === 3) {
-    return userId == projectInfo.secondLeader
+    return userRoles.includes('approve') && !row.approverId
   }
   
   return false
 }
 
-// 获取不能审批的原因提示
+// 获取不能审批的原因提示（智能提示）
 function getApproveDisabledTip(row) {
   const status = Number(row.auditStatus)
-  if (status === 1) return '该节点需要"审核"角色操作'
-  if (status === 2) return '该节点需要"项目第一负责人"审定'
-  if (status === 3) return '该节点需要"项目第二负责人"批准'
+  
+  if (status === 1) {
+    const missingRoles = []
+    if (!row.testerId) missingRoles.push('试验')
+    if (!row.checkerId) missingRoles.push('校对')
+    if (!row.auditorId) missingRoles.push('审核')
+    return `该节点需要「${missingRoles.join('、')}」角色确认`
+  }
+  
+  if (status === 2) {
+    const missingRoles = []
+    if (!row.reviewerId) missingRoles.push('项目负责人')
+    if (!row.authorizeId) missingRoles.push('审定')
+    return `该节点需要「${missingRoles.join('、')}」角色确认`
+  }
+  
+  if (status === 3) {
+    return '该节点需要「批准」角色确认'
+  }
+  
   return ''
 }
 
@@ -599,6 +685,122 @@ function handleRoleConfirm(row, role) {
   }).catch(() => {})
 }
 
+// ===== 第二节点：项目负责人确认 =====
+// 是否显示项目负责人确认按钮
+function showLeaderConfirmBtn(row) {
+  const status = Number(row.auditStatus)
+  return status === 2 && !row.reviewerId
+}
+
+// 是否可以确认为项目负责人
+function canConfirmLeader(row) {
+  const userId = userStore.id
+  const projectInfo = projectStore.projectInfo || {}
+  // 第一或第二负责人都可以
+  return userId == projectInfo.firstLeader || userId == projectInfo.secondLeader
+}
+
+// 处理项目负责人确认
+function handleLeaderConfirm(row) {
+  ElMessageBox.confirm('确定要进行项目负责人审批确认吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    const data = {
+      id: row.id,
+      auditStatus: 2,
+      reviewerId: userStore.id,
+      reviewerTime: formatDateTime(new Date())
+    }
+    
+    updateResultApproval(data).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('项目负责人审批确认成功')
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
+}
+
+// ===== 第二节点：审定角色确认 =====
+// 是否显示审定角色确认按钮
+function showAuthorizeConfirmBtn(row) {
+  const status = Number(row.auditStatus)
+  return status === 2 && !row.authorizeId
+}
+
+// 是否可以确认为审定角色
+function canConfirmAuthorize(row) {
+  const userRoles = userStore.roles || []
+  return userRoles.includes('authorize')
+}
+
+// 处理审定角色确认
+function handleAuthorizeConfirm(row) {
+  ElMessageBox.confirm('确定要进行审定确认吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    const data = {
+      id: row.id,
+      auditStatus: 2,
+      authorizeId: userStore.id,
+      authorizeTime: formatDateTime(new Date())
+    }
+    
+    updateResultApproval(data).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('审定确认成功')
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
+}
+
+// ===== 第三节点：批准角色确认 =====
+// 是否显示批准角色确认按钮
+function showApproveRoleConfirmBtn(row) {
+  const status = Number(row.auditStatus)
+  return status === 3 && !row.approverId
+}
+
+// 是否可以确认为批准角色
+function canConfirmApproveRole(row) {
+  const userRoles = userStore.roles || []
+  return userRoles.includes('approve')
+}
+
+// 处理批准角色确认
+function handleApproveRoleConfirm(row) {
+  ElMessageBox.confirm('确定要进行批准确认吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    const data = {
+      id: row.id,
+      auditStatus: 3,
+      approverId: userStore.id,
+      approverTime: formatDateTime(new Date())
+    }
+    
+    updateResultApproval(data).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('批准确认成功')
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
+}
+
+// 辅助函数：格式化日期时间
+function formatDateTime(date) {
+  const pad = (n) => n.toString().padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 // 判断当前用户是否可以取消审批流程(只有提交人可以取消)
 function canCancel(row) {
   const userId = userStore.id
@@ -657,7 +859,44 @@ function beforeUpload(file) {
   return file.type === 'application/pdf'
 }
 
-function submitCreate() {
+async function submitCreate() {
+  // 检查过程数据是否存在
+  const sampleId = selectedSample.value.id
+  try {
+    let hasProcessData = false
+    
+    // 根据业务类型检查对应的过程数据
+    if (props.businessType === 4) {
+      // 水腐蚀性
+      const res = await getWaterCorrosionProcessBySampleId(sampleId)
+      hasProcessData = res.code === 200 && res.data
+    } else if (props.businessType === 5) {
+      // 土可溶盐
+      const res = await getSoilSolubleSaltProcessBySampleId(sampleId)
+      hasProcessData = res.code === 200 && res.data
+    } else {
+      // 其他类型暂不检查
+      hasProcessData = true
+    }
+    
+    if (!hasProcessData) {
+      ElMessage.error('该样品没有对应的过程数据，请先录入过程数据后再发起审批')
+      return
+    }
+  } catch (error) {
+    console.error('检查过程数据失败:', error)
+    ElMessage.error('检查过程数据失败，请稍后重试')
+    return
+  }
+  
+  // 格式化日期时间
+  const now = new Date()
+  const formatDate = (date) => {
+    const pad = (n) => n.toString().padStart(2, '0')
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  }
+  const nowStr = formatDate(now)
+  
   const data = {
     projectId: projectStore.id,
     businessType: props.businessType,
@@ -667,6 +906,27 @@ function submitCreate() {
     remark: createForm.value.remark,
     submitterId: userStore.id,
     auditStatus: 1  // 创建即提交，直接进入同级审批中状态
+  }
+  
+  // 自动标记提交人所拥有的角色为已确认
+  const userRoles = userStore.roles || []
+  
+  // 检查试验角色 (tester)
+  if (userRoles.includes('tester')) {
+    data.testerId = userStore.id
+    data.testerTime = nowStr
+  }
+  
+  // 检查校对角色 (verification 对应 checker)
+  if (userRoles.includes('verification')) {
+    data.checkerId = userStore.id
+    data.checkerTime = nowStr
+  }
+  
+  // 检查审核角色 (checker 对应 auditor)
+  if (userRoles.includes('checker')) {
+    data.auditorId = userStore.id
+    data.auditorTime = nowStr
   }
   
   addResultApproval(data).then(res => {
@@ -746,6 +1006,7 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
+    padding-right: 15px;
     
     .sample-info {
       display: flex;

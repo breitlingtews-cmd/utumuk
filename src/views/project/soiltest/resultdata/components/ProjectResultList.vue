@@ -868,6 +868,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 15px;
+  padding-right: 15px;
   
   .right-actions {
     display: flex;
