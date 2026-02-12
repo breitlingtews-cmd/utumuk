@@ -170,6 +170,7 @@ import {
 import {addFeedback} from "@/api/home/projectmanage/feedback"
 import {listNotice} from "@/api/home/projectmanage/notice"
 import {formatJavaDateString} from '@/utils/pub-use'
+import Cookies from "js-cookie"
 
 import { getConfigKey,listConfig } from "@/api/manage/system/config";
 
@@ -229,11 +230,25 @@ watch(route, (newRoute) => {
   //监听路由参数
   console.log('首页监听路由参数',newRoute.query)
   if(newRoute.query.strongPassword && newRoute.query.strongPassword !== 'true'){
+    // 检查cookie是否设置了"不再提示"标志
+    const skipWeakPasswordWarning = Cookies.get('skipWeakPasswordWarning_' + userStore.id)
+    if (skipWeakPasswordWarning === 'true') {
+      console.log('用户已设置不再提示弱密码警告')
+      return
+    }
+    
     proxy.$modal.confirm('检测到当前密码强度较弱，是否前往个人中心修改?').then(function() {
-
       router.push({path:'/user/profile',query:{modifyPassword:true}})
-
-    }).catch(() => {});
+    }).catch(() => {
+      // 用户点击取消，询问是否下次不再提示
+      proxy.$modal.confirm('是否下次登录时不再提示此警告?').then(function() {
+        // 用户选择不再提示，设置cookie（有效期365天）
+        Cookies.set('skipWeakPasswordWarning_' + userStore.id, 'true', { expires: 365 })
+        proxy.$modal.msgSuccess('已设置下次不再提示')
+      }).catch(() => {
+        // 用户选择仍然提示，不做任何操作
+      })
+    });
   }
 }, {immediate: true});
 

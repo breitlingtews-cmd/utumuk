@@ -251,6 +251,12 @@
                     </span>
                   </el-tooltip>
                   <el-button 
+                    type="info" 
+                    link 
+                    size="small" 
+                    @click="handlePreview(scope.row)"
+                  >预览</el-button>
+                  <el-button 
                     type="warning" 
                     link 
                     size="small" 
@@ -313,6 +319,12 @@
       :approval-data="currentApproval"
       @success="getApprovalList"
     />
+
+    <!-- Excel预览弹窗 -->
+    <ExcelPreview 
+      v-model="previewDialogVisible" 
+      :url="previewFileUrl"
+    />
   </div>
 </template>
 
@@ -329,6 +341,7 @@ import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
 import ApprovalDialog from './ApprovalDialog.vue'
+import ExcelPreview from '@/components/ExcelPreview/index.vue'
 
 const props = defineProps({
   businessType: {
@@ -365,6 +378,10 @@ const createForm = ref({ generateType: 0, resultFilePath: '', remark: '' })
 // 审批弹窗
 const approvalDialogVisible = ref(false)
 const currentApproval = ref(null)
+
+// 预览弹窗
+const previewDialogVisible = ref(false)
+const previewFileUrl = ref('')
 
 // 上传配置
 const uploadUrl = computed(() => import.meta.env.VITE_APP_BASE_API + '/common/upload')
@@ -845,6 +862,15 @@ function handleDownload(row) {
     window.open(row.resultFilePath)
   } else {
     ElMessage.warning('暂无成果文件')
+  }
+}
+
+function handlePreview(row) {
+  if (row.resultFilePath) {
+    previewFileUrl.value = row.resultFilePath
+    previewDialogVisible.value = true
+  } else {
+    ElMessage.warning('暂无成果文件可预览')
   }
 }
 

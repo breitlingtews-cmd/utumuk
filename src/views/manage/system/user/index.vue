@@ -126,6 +126,15 @@
                      v-hasPermi="['system:user:export']"
                   >导出</el-button>
                </el-col>
+               <el-col :span="1.5">
+                  <el-button
+                     type="success"
+                     plain
+                     icon="Upload"
+                     @click="handleSignatureImport"
+                     v-hasPermi="['system:user:import']"
+                  >电子签名</el-button>
+               </el-col>
                <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
             </el-row>
 
@@ -149,6 +158,19 @@
                <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
                   <template #default="scope">
                      <span>{{ parseTime(scope.row.createTime) }}</span>
+                  </template>
+               </el-table-column>
+               <el-table-column label="电子签名" align="center" key="userSign" prop="userSign" v-if="columns[7].visible" width="120">
+                  <template #default="scope">
+                     <el-image
+                        v-if="scope.row.userSign"
+                        :src="scope.row.userSign"
+                        :preview-src-list="[scope.row.userSign]"
+                        fit="contain"
+                        style="height: 32px; max-width: 100px;"
+                        preview-teleported
+                     />
+                     <span v-else>-</span>
                   </template>
                </el-table-column>
                <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
@@ -326,6 +348,40 @@
             </div>
          </template>
       </el-dialog>
+
+      <!-- 电子签名导入对话框 -->
+      <el-dialog :title="signatureUpload.title" v-model="signatureUpload.open" width="400px" append-to-body>
+         <el-upload
+            ref="signatureUploadRef"
+            :limit="1"
+            accept=".xlsx, .xls"
+            :headers="signatureUpload.headers"
+            :action="signatureUpload.url"
+            :disabled="signatureUpload.isUploading"
+            :on-progress="handleSignatureUploadProgress"
+            :on-success="handleSignatureSuccess"
+            :auto-upload="false"
+            drag
+         >
+            <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+            <template #tip>
+               <div class="el-upload__tip text-center">
+                  <span style="color: red;">仅允许导入xls、xlsx格式文件，模板中姓名为系统内昵称。</span>
+                  <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="signatureTemplate">下载模板</el-link>
+               </div>
+               <div class="el-upload__tip text-center" style="margin-top: 5px;">
+                  <span style="color: #E6A23C;">提示：先将图片嵌入到单元格，然后转为浮动图片。</span>
+               </div>
+            </template>
+         </el-upload>
+         <template #footer>
+            <div class="dialog-footer">
+               <el-button type="primary" @click="submitSignatureForm">确 定</el-button>
+               <el-button @click="signatureUpload.open = false">取 消</el-button>
+            </div>
+         </template>
+      </el-dialog>
    </div>
 </template>
 
@@ -368,6 +424,21 @@ const upload = reactive({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/system/user/importData"
 });
+
+/*** 电子签名导入参数 */
+const signatureUpload = reactive({
+   // 是否显示弹出层
+   open: false,
+   // 弹出层标题
+   title: "",
+   // 是否禁用上传
+   isUploading: false,
+   // 设置上传的请求头部
+   headers: { Authorization: "Bearer " + getToken() },
+   // 上传的地址
+   url: import.meta.env.VITE_APP_BASE_API + "/system/user/importSignature"
+});
+
 // 列显隐信息
 const columns = ref([
   { key: 0, label: `用户编号`, visible: true },
@@ -376,7 +447,8 @@ const columns = ref([
   { key: 3, label: `部门`, visible: true },
   { key: 4, label: `手机号码`, visible: true },
   { key: 5, label: `状态`, visible: true },
-  { key: 6, label: `创建时间`, visible: true }
+  { key: 6, label: `创建时间`, visible: true },
+  { key: 7, label: `电子签名`, visible: true }
 ]);
 
 // 表单验证规则使用的密码验证函数
@@ -595,6 +667,38 @@ function importTemplate() {
   proxy.download("system/user/importTemplate", {
   }, `user_template_${new Date().getTime()}.xlsx`);
 };
+
+/** 电子签名导入按钮操作 */
+function handleSignatureImport() {
+   signatureUpload.title = "电子签名导入";
+   signatureUpload.open = true;
+};
+
+/** 下载电子签名模板操作 */
+function signatureTemplate() {
+   proxy.download("system/user/signatureTemplate", {
+   }, `signature_template_${new Date().getTime()}.xlsx`);
+};
+
+/** 电子签名文件上传中处理 */
+const handleSignatureUploadProgress = (event, file, fileList) => {
+   signatureUpload.isUploading = true;
+};
+
+/** 电子签名文件上传成功处理 */
+const handleSignatureSuccess = (response, file, fileList) => {
+   signatureUpload.open = false;
+   signatureUpload.isUploading = false;
+   proxy.$refs["signatureUploadRef"].handleRemove(file);
+   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+   getList();
+};
+
+/** 提交电子签名上传文件 */
+function submitSignatureForm() {
+   proxy.$refs["signatureUploadRef"].submit();
+};
+
 /**文件上传中处理 */
 const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
