@@ -51,3 +51,12 @@ export function getNextTestBatchInfo(query) {
     params: query
   })
 }
+
+// 根据 zk_sampling.id 查询关联批次（无委托场景）
+export function listBatchBySamplingId(samplingId) {
+  return request({
+    url: '/soil-test/batch/listBySamplingId',
+    method: 'get',
+    params: { samplingId, pageNum: 1, pageSize: 99999 }
+  })
+}

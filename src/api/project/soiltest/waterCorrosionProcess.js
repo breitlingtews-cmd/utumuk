@@ -25,6 +25,14 @@ export function getWaterCorrosionProcessBySampleId(sampleId) {
     })
 }
 
+// 统一按 zk_sampling.id 查过程数据（兼容有委托/无委托）
+export function getWaterCorrosionProcessBySamplingId(samplingId) {
+    return request({
+        url: '/soil-test/water-corrosion-process/sampling/' + samplingId,
+        method: 'get'
+    })
+}
+
 // 新增水腐蚀性试验过程数据
 export function addWaterCorrosionProcess(data) {
     return request({

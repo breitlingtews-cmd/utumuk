@@ -25,6 +25,14 @@ export function getSoilSolubleSaltProcessBySampleId(sampleId) {
     })
 }
 
+// 统一按 zk_sampling.id 查过程数据（兼容有委托/无委托）
+export function getSoilSolubleSaltProcessBySamplingId(samplingId) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/sampling/' + samplingId,
+        method: 'get'
+    })
+}
+
 // 新增土的易溶盐试验过程数据
 export function addSoilSolubleSaltProcess(data) {
     return request({

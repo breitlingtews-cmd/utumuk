@@ -25,22 +25,7 @@
         </div>
       </template>
     </el-upload>
-    <el-form-item label="关联委托" style="margin-top: 15px;" required>
-      <el-select
-        v-model="selectedEntrustId"
-        filterable
-        placeholder="请选择关联的土样委托"
-        :loading="entrustListLoading"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in entrustList"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
-    </el-form-item>
+
     <template #footer>
       <el-button @click="uploadDialogVisible = false">取 消</el-button>
       <el-button type="primary" :loading="uploading" @click="submitUpload">确认导入</el-button>
@@ -80,30 +65,13 @@
             @keyup.enter="handleQuery"
           />
         </el-form-item>
-        <el-form-item label="关联委托">
-          <el-select
-            v-model="queryParams.entrustId"
-            filterable
-            clearable
-            placeholder="请选择委托"
-            :loading="queryEntrustListLoading"
-            style="width: 180px"
-            @change="handleQuery"
-          >
-            <el-option
-              v-for="item in queryEntrustList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+
         <el-form-item>
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           <el-button type="success" icon="Upload" @click="handleUpload">上传数据</el-button>
           <el-button type="danger" icon="Delete" @click="handleDeleteAll">删除项目数据</el-button>
-          <el-button type="warning" icon="Delete" @click="handleDeleteByEntrust">删除委托数据</el-button>
+
         </el-form-item>
       </el-form>
     </div>
@@ -132,8 +100,7 @@ import "handsontable/dist/handsontable.full.css"
 import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { listGeoOriginal, importGeoOriginal, delGeoOriginalByProject, delGeoOriginalByEntrust } from '@/api/project/soiltest/original'
-import { listEntrust } from '@/api/project/soiltest/entrust'
+import { listGeoOriginal, importGeoOriginal, delGeoOriginalByProject } from '@/api/project/soiltest/original'
 import useProjectStore from '@/store/modules/project'
 
 registerAllModules()
@@ -152,14 +119,7 @@ const uploading = ref(false)
 const uploadRef = ref(null)
 const uploadFile = ref(null)
 
-// 委托相关（上传对话框）
-const entrustList = ref([])
-const selectedEntrustId = ref(null)
-const entrustListLoading = ref(false)
 
-// 查询委托列表
-const queryEntrustList = ref([])
-const queryEntrustListLoading = ref(false)
 
 const queryParams = ref({
   pageNum: 1,
@@ -167,7 +127,6 @@ const queryParams = ref({
   drillHoleNo: undefined,
   fieldNo: undefined,
   sampleNo: undefined,
-  entrustId: undefined,
   orderByColumn: 'createTime',
   isAsc: 'asc'
 })
@@ -307,31 +266,9 @@ const tableSettings = computed(() => ({
 
 onMounted(() => {
   getList()
-  loadQueryEntrustList()
 })
 
-// 加载查询委托列表
-async function loadQueryEntrustList() {
-  queryEntrustListLoading.value = true
-  try {
-    const res = await listEntrust({
-      projectId: projectStore.id,
-      testType: '土样',
-      pageNum: 1,
-      pageSize: 99999
-    })
-    if (res.rows) {
-      queryEntrustList.value = res.rows.map(item => ({
-        label: `${item.testType} ${item.entrustDate}`,
-        value: item.id
-      }))
-    }
-  } catch (error) {
-    console.error('加载委托列表失败:', error)
-  } finally {
-    queryEntrustListLoading.value = false
-  }
-}
+
 
 async function getList() {
   loading.value = true
@@ -340,7 +277,6 @@ async function getList() {
       projectId: projectStore.id,
       drillHoleNo: queryParams.value.drillHoleNo,
       sampleNo: queryParams.value.sampleNo,
-      entrustId: queryParams.value.entrustId,
       pageNum: queryParams.value.pageNum,
       pageSize: queryParams.value.pageSize,
       orderByColumn: queryParams.value.orderByColumn,
@@ -375,43 +311,18 @@ function resetQuery() {
   queryParams.value.drillHoleNo = undefined
   queryParams.value.fieldNo = undefined
   queryParams.value.sampleNo = undefined
-  queryParams.value.entrustId = undefined
   handleQuery()
 }
 
 function handleUpload() {
   uploadDialogVisible.value = true
   uploadFile.value = null
-  selectedEntrustId.value = null
   if (uploadRef.value) {
     uploadRef.value.clearFiles()
   }
-  // 加载土样委托列表
-  loadEntrustList()
 }
 
-// 加载委托列表（只加载类型为土样的委托）
-async function loadEntrustList() {
-  entrustListLoading.value = true
-  try {
-    const res = await listEntrust({
-      projectId: projectStore.id,
-      testType: '土样',
-      pageNum: 1,
-      pageSize: 99999
-    })
-    if (res.rows) {
-      entrustList.value = res.rows.map(item => ({
-        label: `${item.testType} ${item.entrustDate}`,
-        value: item.id
-      }))
-    }
-  } catch (error) {
-    console.error('加载委托列表失败:', error)
-  } finally {
-    entrustListLoading.value = false
-  }
-}
+
 
 function handleFileChange(file) {
   uploadFile.value = file.raw
@@ -432,14 +343,9 @@ async function submitUpload() {
     return
   }
 
-  if (!selectedEntrustId.value) {
-    ElMessage.warning('请选择关联的委托')
-    return
-  }
-  
   uploading.value = true
   try {
-  const res = await importGeoOriginal(uploadFile.value, projectStore.id, selectedEntrustId.value)
+  const res = await importGeoOriginal(uploadFile.value, projectStore.id)
     
     if (res && res.code === 200) {
       ElMessage.success(res.msg || res.data || '导入成功')
@@ -490,39 +396,7 @@ async function handleDeleteAll() {
   }
 }
 
-// 删除选择委托的数据
-async function handleDeleteByEntrust() {
-  if (!queryParams.value.entrustId) {
-    ElMessage.warning('未选择委托')
-    return
-  }
-  
-  try {
-    await ElMessageBox.confirm(
-      '确定要删除选择委托下的所有数据吗？此操作不可恢复。',
-      '删除确认',
-      {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    const res = await delGeoOriginalByEntrust(queryParams.value.entrustId)
-    
-    if (res.code === 200) {
-      ElMessage.success('删除成功')
-      getList()
-    } else {
-      ElMessage.error(res.msg || '删除失败')
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败')
-    }
-  }
-}
+
 </script>
 
 <style lang="scss" scoped>

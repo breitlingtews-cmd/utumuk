@@ -31,19 +31,8 @@
     <!-- 成果列表表格 -->
     <div class="table-container" v-loading="loading">
       <el-table :data="tableData" stripe border style="width: 100%">
+        <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column prop="id" label="ID" width="80" show-overflow-tooltip v-if="false" />
-        <el-table-column label="业务类型" width="100">
-          <template #default="scope">
-            {{ getBusinessName(scope.row.businessType) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="generateTypeName" label="生成类型" width="100">
-          <template #default="scope">
-            <el-tag :type="scope.row.generateType === 0 ? 'success' : 'warning'" size="small">
-              {{ scope.row.generateType === 0 ? '自动生成' : '手动上传' }}
-            </el-tag>
-          </template>
-        </el-table-column>
         <el-table-column prop="auditStatus" label="审批状态" width="100">
           <template #default="scope">
             <el-tag :type="getStatusType(scope.row.auditStatus)" size="small">
@@ -125,7 +114,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <!-- 项目负责人列（第二节点） -->
+        <!-- 项目负责人列 -->
         <el-table-column prop="reviewerName" label="项目负责人" min-width="120" show-overflow-tooltip>
           <template #default="scope">
             <template v-if="showLeaderConfirmBtn(scope.row)">
@@ -150,7 +139,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <!-- 审定角色列（第二节点） -->
+        <!-- 审定角色列 -->
         <el-table-column prop="authorizeName" label="审定" min-width="120" show-overflow-tooltip>
           <template #default="scope">
             <template v-if="showAuthorizeConfirmBtn(scope.row)">
@@ -175,7 +164,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <!-- 批准角色列（第三节点） -->
+        <!-- 批准角色列 -->
         <el-table-column prop="approverName" label="批准" min-width="120" show-overflow-tooltip>
           <template #default="scope">
             <template v-if="showApproveRoleConfirmBtn(scope.row)">
@@ -200,10 +189,10 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="260" fixed="right">
           <template #default="scope">
             <div class="operation-btns">
-              <el-button type="primary" link size="small" @click="handleView(scope.row)">查看</el-button>
+              <el-button type="primary" link size="small" @click="handleView(scope.row)">流程查看</el-button>
               <el-tooltip 
                 v-if="showApproveBtn(scope.row)"
                 :content="getApproveDisabledTip(scope.row)" 
@@ -220,18 +209,7 @@
                   >审批</el-button>
                 </span>
               </el-tooltip>
-              <el-button 
-                type="info" 
-                link 
-                size="small" 
-                @click="handlePreview(scope.row)"
-              >预览</el-button>
-              <el-button 
-                type="warning" 
-                link 
-                size="small" 
-                @click="handleDownload(scope.row)"
-              >下载</el-button>
+              <el-button type="info" link size="small" @click="handleDetail(scope.row)">详情</el-button>
               <el-button 
                 v-if="canCancel(scope.row)" 
                 type="danger" 
@@ -257,41 +235,69 @@
     </div>
 
     <!-- 新建审批弹窗 -->
-    <el-dialog v-model="createDialogVisible" title="新建成果审批" width="500px" :close-on-click-modal="false">
+    <el-dialog v-model="createDialogVisible" title="新建成果审批" width="650px" :close-on-click-modal="false">
       <el-form :model="createForm" label-width="100px">
-        <el-form-item label="业务类型">
-          <el-tag>{{ businessName }}</el-tag>
+        <el-form-item label="业务类型" required>
+          <div class="business-type-tags">
+            <el-tag
+              v-for="val in createForm.businessTypes"
+              :key="val"
+              closable
+              :type="getBusinessTagType(val)"
+              @close="removeBusinessType(val)"
+              style="margin-right: 6px;"
+            >
+              {{ getBusinessNameByValue(val) }}
+            </el-tag>
+            <el-select
+              v-if="createForm.businessTypes.length < businessTypeOptions.length"
+              v-model="addBusinessTypeVal"
+              placeholder="+ 添加"
+              size="small"
+              style="width: 100px;"
+              @change="addBusinessType"
+            >
+              <el-option
+                v-for="item in availableBusinessTypes"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </div>
         </el-form-item>
-        <el-form-item label="选择委托" required>
-          <el-select v-model="createForm.entrustId" placeholder="请选择委托" style="width: 100%" :loading="entrustLoading">
-            <el-option
-              v-for="item in entrustList"
-              :key="item.id"
-              :label="item.title"
-              :value="item.id"
-            />
-          </el-select>
-          <div v-if="entrustList.length === 0 && !entrustLoading" class="no-data-tip">暂无有过程数据的委托</div>
-        </el-form-item>
-        <el-form-item label="生成类型">
-          <el-radio-group v-model="createForm.generateType">
-            <el-radio :label="0">自动生成</el-radio>
-            <el-radio :label="1">手动上传</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="成果文件" v-if="createForm.generateType === 1">
-          <el-upload
-            :action="uploadUrl"
-            :headers="uploadHeaders"
-            :on-success="handleUploadSuccess"
-            :before-upload="beforeUpload"
-            :limit="1"
-          >
-            <el-button type="primary">点击上传</el-button>
-            <template #tip>
-              <div class="el-upload__tip">仅支持PDF文件</div>
-            </template>
-          </el-upload>
+        <!-- 按选中的业务类型显示上传区域 -->
+        <el-form-item label="成果附件" v-if="createForm.businessTypes.length > 0">
+          <div class="upload-list">
+            <div v-for="bt in createForm.businessTypes" :key="bt" class="upload-row">
+              <span class="upload-label">{{ getBusinessNameByValue(bt) }}</span>
+              <div class="upload-content">
+                <template v-if="createForm.filePaths[bt]">
+                  <div class="uploaded-file">
+                    <el-icon class="file-icon"><Document /></el-icon>
+                    <span class="file-name" :title="createForm.fileNames[bt]">{{ createForm.fileNames[bt] }}</span>
+                    <el-button type="danger" link size="small" @click="handleUploadRemove(bt)">
+                      <el-icon><Close /></el-icon>
+                    </el-button>
+                  </div>
+                  <el-tag type="warning" size="small">手动上传</el-tag>
+                </template>
+                <template v-else>
+                  <el-upload
+                    :action="uploadUrl"
+                    :headers="uploadHeaders"
+                    :on-success="(res, file) => handleUploadSuccess(res, bt, file)"
+                    :before-upload="beforeUpload"
+                    :show-file-list="false"
+                    accept=".pdf"
+                  >
+                    <el-button size="small" type="primary">选择文件</el-button>
+                  </el-upload>
+                  <el-tag type="info" size="small" style="margin-left: 8px;">自动生成</el-tag>
+                </template>
+              </div>
+            </div>
+          </div>
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="createForm.remark" type="textarea" :rows="3" placeholder="请输入备注" />
@@ -303,6 +309,82 @@
       </template>
     </el-dialog>
 
+    <!-- 成果详情弹窗 -->
+    <el-dialog v-model="detailDialogVisible" title="成果数据详情" width="560px" :close-on-click-modal="false">
+      <div v-if="detailRow" class="detail-file-list">
+        <div
+          v-for="bt in parseBusinessTypeList(detailRow.businessType)"
+          :key="bt"
+          class="detail-type-block"
+        >
+          <!-- 业务类型标题行 -->
+          <div class="detail-type-header">
+            <el-tag :type="getBusinessTagType(bt)" size="small" effect="light">{{ getBusinessNameByValue(bt) }}</el-tag>
+            <el-tag :type="getDetailGenerateType(bt) === 'manual' ? 'warning' : 'info'" size="small" effect="plain">
+              {{ getDetailGenerateType(bt) === 'manual' ? '手动上传' : '自动生成' }}
+            </el-tag>
+          </div>
+
+          <template v-if="isMultiFile(bt)">
+            <!-- 树状结构：按钻孔分组 -->
+            <div v-if="getDetailFileTree(bt).length > 0" class="file-tree">
+              <div
+                v-for="zkNode in getDetailFileTree(bt)"
+                :key="zkNode.zkCode"
+                class="tree-folder"
+              >
+                <!-- 钻孔节点（可折叠） -->
+                <div class="tree-folder-header" @click="toggleZkExpand(bt, zkNode.zkCode)">
+                  <el-icon class="folder-icon"><Folder /></el-icon>
+                  <span class="folder-label">{{ zkNode.zkCode }}</span>
+                  <span class="folder-count">{{ zkNode.samples.length }} 个文件</span>
+                  <el-icon class="expand-icon" :class="{ 'is-expanded': isZkExpanded(bt, zkNode.zkCode) }">
+                    <ArrowDown />
+                  </el-icon>
+                </div>
+                <!-- 取样子节点 -->
+                <div v-show="isZkExpanded(bt, zkNode.zkCode)" class="tree-children">
+                  <div
+                    v-for="samp in zkNode.samples"
+                    :key="samp.path"
+                    class="tree-leaf"
+                  >
+                    <el-icon class="leaf-icon"><Document /></el-icon>
+                    <span class="leaf-label">{{ samp.sampCode }}</span>
+                    <div class="leaf-actions">
+                      <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFilePath(samp.path)">预览</el-button>
+                      <el-button type="success" link size="small" :icon="Download" @click="downloadFilePath(samp.path)">下载</el-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="no-file-tip">
+              <el-tag type="info" size="small">暂无文件</el-tag>
+            </div>
+          </template>
+
+          <template v-else>
+            <!-- 其他业务类型：单文件 -->
+            <div class="detail-single-file">
+              <template v-if="getDetailFilePath(bt)">
+                <el-icon class="leaf-icon"><Document /></el-icon>
+                <span class="leaf-label">{{ getBusinessNameByValue(bt) }}.xls</span>
+                <div class="leaf-actions">
+                  <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFile(bt)">预览</el-button>
+                  <el-button type="success" link size="small" :icon="Download" @click="downloadDetailFile(bt)">下载</el-button>
+                </div>
+              </template>
+              <el-tag v-else type="info" size="small">暂无文件</el-tag>
+            </div>
+          </template>
+        </div>
+      </div>
+    </el-dialog>
+
+    <!-- 全屏预览组件（单一实例挂载在根级，等配置加载后再挂载，避免 iframe 用默认地址初始化） -->
+    <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
+
     <!-- 审批弹窗 -->
     <ApprovalDialog 
       v-model:visible="approvalDialogVisible" 
@@ -310,7 +392,7 @@
       @success="getList"
     />
 
-    <!-- Excel预览弹窗 -->
+    <!-- Excel预览弹窗（保留给其他场景使用） -->
     <ExcelPreview 
       v-model="previewDialogVisible" 
       :url="previewFileUrl"
@@ -319,32 +401,70 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, computed, nextTick } from 'vue'
+import { Plus, Refresh, Document, Close, ArrowDown, View, Download, CircleClose, Folder } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
-import { getGeoEntrustList, getRockUniaxialEntrustList, getRockPointLoadEntrustList } from '@/api/project/soiltest/original'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
 import ApprovalDialog from './ApprovalDialog.vue'
 import ExcelPreview from '@/components/ExcelPreview/index.vue'
-
-const props = defineProps({
-  businessType: {
-    type: Number,
-    required: true
-  },
-  businessName: {
-    type: String,
-    required: true
-  }
-})
+import { getConfigKey } from '@/api/manage/system/config'
+import '@ranui/preview'
 
 const projectStore = useProjectStore()
 const userStore = useUserStore()
 
-// 是否有创建审批的权限（需要 tester/checker/verification 角色）
+// 业务类型选项
+const businessTypeOptions = [
+  { value: '1', label: '岩土试验', type: '' },
+  { value: '2', label: '岩石单轴', type: 'success' },
+  { value: '3', label: '岩石点荷载', type: 'info' },
+  { value: '4', label: '水腐蚀性', type: 'warning' },
+  { value: '5', label: '土可溶盐', type: 'danger' }
+]
+
+const businessNameMap = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土可溶盐' }
+
+function getBusinessNameByValue(val) {
+  return businessNameMap[val] || '未知'
+}
+
+// 获取业务类型对应的 tag 颜色
+function getBusinessTagType(val) {
+  const opt = businessTypeOptions.find(o => o.value === val)
+  return opt ? opt.type : ''
+}
+
+// 解析业务类型名称列表
+function parseBusinessTypeNames(businessType) {
+  if (!businessType) return []
+  return businessType.split(',').map(t => businessNameMap[t.trim()] || '未知')
+}
+
+// 解析业务类型为简洁文本（逗号分隔）
+function parseBusinessTypeText(businessType) {
+  if (!businessType) return ''
+  return businessType.split(',').map(t => businessNameMap[t.trim()] || '未知').join('、')
+}
+
+// 解析生成类型信息
+function parseGenerateTypeInfo(row) {
+  if (!row.businessType) return []
+  const types = row.businessType.split(',')
+  let generateMap = {}
+  try {
+    if (row.generateType) generateMap = JSON.parse(row.generateType)
+  } catch (e) { /* ignore */ }
+  return types.map(t => ({
+    name: businessNameMap[t.trim()] || '未知',
+    shortName: (businessNameMap[t.trim()] || '未知').substring(0, 2),
+    type: generateMap[t.trim()] || 'auto'
+  }))
+}
+
+// 是否有创建审批的权限
 const canCreateApproval = computed(() => {
   const userRoles = userStore.roles || []
   const allowedRoles = ['tester', 'checker', 'verification']
@@ -359,22 +479,18 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   projectId: projectStore.id,
-  businessType: props.businessType,
   auditStatus: undefined
 })
 
 // 新建弹窗
 const createDialogVisible = ref(false)
 const createForm = ref({
-  entrustId: '',
-  generateType: 0,
-  resultFilePath: '',
+  businessTypes: ['1', '2', '3', '4', '5'],
+  filePaths: {},
+  fileNames: {},
+  uploadFiles: {},
   remark: ''
 })
-
-// 委托列表
-const entrustList = ref([])
-const entrustLoading = ref(false)
 
 // 审批弹窗
 const approvalDialogVisible = ref(false)
@@ -384,9 +500,38 @@ const currentApproval = ref(null)
 const previewDialogVisible = ref(false)
 const previewFileUrl = ref('')
 
+// 详情弹窗
+const detailDialogVisible = ref(false)
+const detailRow = ref(null)
+const previewRef = ref(null)
+const documentServerUrl = ref('')
+
 // 上传配置
 const uploadUrl = computed(() => import.meta.env.VITE_APP_BASE_API + '/common/upload')
 const uploadHeaders = computed(() => ({ Authorization: 'Bearer ' + getToken() }))
+
+// 在组件挂载后：获取文档服务地址 + 修补 iframe sandbox
+onMounted(async () => {
+  // 从系统参数获取文档服务地址，获取后直接写入 Web Component 属性
+  // （组件 setter 会忽略空字符串，Vue 响应式绑定对 Web Component 不可靠）
+  try {
+    const res = await getConfigKey('sys.document.server')
+    if (res.msg) {
+      documentServerUrl.value = res.msg
+      const el = previewRef.value
+      if (el) el.setAttribute('baseUrl', res.msg)
+    }
+  } catch (e) {
+    console.warn('获取文档服务地址失败:', e)
+  }
+  // 修补 r-preview 的 iframe sandbox 属性（添加 allow-downloads）
+  setTimeout(() => {
+    const el = previewRef.value
+    if (el && el.previewIframe) {
+      el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads')
+    }
+  }, 500)
+})
 
 // 获取列表
 function getList() {
@@ -416,62 +561,40 @@ function getStatusText(status) {
   return texts[status] || '未知'
 }
 
-function getBusinessName(type) {
-  const map = {
-    1: '岩土试验',
-    2: '岩石单轴',
-    3: '岩石点荷载',
-    4: '水腐蚀性',
-    5: '土可溶盐'
-  }
-  return map[type] || '未知'
-}
-
 function getApprovalStatus(row, role) {
-  // 根据审批状态返回对应颜色
-  // TODO: 根据实际数据判断
   const nameField = role + 'Name'
   if (row[nameField]) {
-    return 'success' // 已审批
+    return 'success'
   }
-  return 'info' // 待审批
+  return 'info'
 }
 
-// 判断是否显示操作栏审批按钮（统一按钮，智能判断）
+// 判断是否显示操作栏审批按钮
 function showApproveBtn(row) {
   const status = Number(row.auditStatus)
-  // 状态1、2、3都显示审批按钮，由canApprove判断是否可用
   return status >= 1 && status <= 3
 }
 
-// 判断当前用户是否可以进行操作栏审批（智能判断所有节点和角色）
+// 判断当前用户是否可以进行操作栏审批
 function canApprove(row) {
   const userId = userStore.id
   const userRoles = userStore.roles || []
   const projectInfo = projectStore.projectInfo || {}
   const status = Number(row.auditStatus)
 
-  // 第一节点：判断用户是否拥有任一角色（试验、校对、审核）且该角色未确认
   if (status === 1) {
-    // 试验角色且未确认
     if (userRoles.includes('tester') && !row.testerId) return true
-    // 校对角色且未确认
     if (userRoles.includes('verification') && !row.checkerId) return true
-    // 审核角色且未确认
     if (userRoles.includes('checker') && !row.auditorId) return true
     return false
   }
 
-  // 第二节点：判断用户是否为项目负责人或审定角色，且对应角色未确认
   if (status === 2) {
-    // 项目负责人（第一或第二负责人）且未确认
     if ((userId == projectInfo.firstLeader || userId == projectInfo.secondLeader) && !row.reviewerId) return true
-    // 审定角色且未确认
     if (userRoles.includes('authorize') && !row.authorizeId) return true
     return false
   }
   
-  // 第三节点：判断用户是否为批准角色且未确认
   if (status === 3) {
     return userRoles.includes('approve') && !row.approverId
   }
@@ -479,15 +602,11 @@ function canApprove(row) {
   return false
 }
 
-// 获取不能审批的原因提示（智能提示）
+// 获取不能审批的原因提示
 function getApproveDisabledTip(row) {
-  const userId = userStore.id
-  const userRoles = userStore.roles || []
-  const projectInfo = projectStore.projectInfo || {}
   const status = Number(row.auditStatus)
   
   if (status === 1) {
-    // 第一节点：提示需要的角色
     const missingRoles = []
     if (!row.testerId) missingRoles.push('试验')
     if (!row.checkerId) missingRoles.push('校对')
@@ -496,7 +615,6 @@ function getApproveDisabledTip(row) {
   }
   
   if (status === 2) {
-    // 第二节点：提示需要的角色
     const missingRoles = []
     if (!row.reviewerId) missingRoles.push('项目负责人')
     if (!row.authorizeId) missingRoles.push('审定')
@@ -510,70 +628,280 @@ function getApproveDisabledTip(row) {
   return ''
 }
 
-// 统一的审批处理函数（打开审批弹窗）
+// 统一审批处理
 function handleApprove(row) {
   currentApproval.value = row
   approvalDialogVisible.value = true
 }
 
-// 判断是否显示角色确认按钮（状态为1且该角色还没确认过）
+// 成果详情
+function handleDetail(row) {
+  detailRow.value = row
+  detailDialogVisible.value = true
+}
+
+// 全屏预览文件（手动获取文件，修复文件名为 undefined 的问题）
+async function handlePreviewFile(bt) {
+  const filePath = getDetailFilePath(bt)
+  if (!filePath) return
+
+  const el = previewRef.value
+  if (!el) return
+
+  const url = resolveFileUrl(filePath)
+  // 从路径中提取文件名
+  const fileName = decodeURIComponent(filePath.split('/').pop()) || (getBusinessNameByValue(bt) + '.xlsx')
+
+  // r-preview 是 Web Component，内部结构（el.preview / el.previewContext 等）为懒初始化，
+  // 首次调用时这些属性尚不存在，需先触发一次空赋值让组件完成内部初始化，再执行后续逻辑。
+  if (!el.preview) {
+    el.setAttribute('src', '')
+    // 等待组件内部 DOM 创建完成（一般 1~2 帧即可）
+    await new Promise(resolve => setTimeout(resolve, 80))
+  }
+
+  // 手动显示预览遮罩层
+  if (el.preview) {
+    el.preview.style.display = 'block'
+    if (el._loadingElement) {
+      el.preview.appendChild(el._loadingElement)
+      el._loadingElement.style.setProperty('display', 'block')
+    }
+    // 清理之前的 PDF 预览区域
+    if (el.previewContextPdf && el.previewContext && el.previewContext.contains(el.previewContextPdf)) {
+      el.previewContext.removeChild(el.previewContextPdf)
+    }
+    el.previewContextPdf = document.createElement('div')
+    el.previewContextPdf.setAttribute('class', 'r-preview-context-pdf')
+    el.previewContext?.appendChild(el.previewContextPdf)
+    // 修复 sandbox 缺少 allow-downloads 导致无法下载/保存
+    if (el.previewIframe) {
+      el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads')
+    }
+  }
+
+  // 获取文件并用正确的文件名创建 File 对象
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const file = new File([blob], fileName, { type: blob.type })
+    el.handleFile(file)
+  } catch (e) {
+    console.error('预览文件加载失败:', e)
+    // 降级：使用默认方式（文件名会显示 undefined）
+    el.setAttribute('src', url)
+  }
+}
+
+// 解析业务类型列表
+function parseBusinessTypeList(businessType) {
+  if (!businessType) return []
+  return businessType.split(',').map(t => t.trim())
+}
+
+// 获取详情中某个业务类型的生成类型（manual/auto）
+function getDetailGenerateType(bt) {
+  if (!detailRow.value || !detailRow.value.generateType) return 'auto'
+  try {
+    const map = JSON.parse(detailRow.value.generateType)
+    return map[bt] || 'auto'
+  } catch (e) {
+    return 'auto'
+  }
+}
+
+// 获取详情中某个业务类型的文件路径
+function getDetailFilePath(bt) {
+  if (!detailRow.value || !detailRow.value.resultFilePath) return ''
+  try {
+    const paths = JSON.parse(detailRow.value.resultFilePath)
+    return paths[bt] || ''
+  } catch (e) {
+    return ''
+  }
+}
+
+// 判断某业务类型是否使用多文件嵌套结构（水腐蚀性/土可溶盐）
+function isMultiFile(bt) {
+  return bt === '4' || bt === '5'
+}
+
+// 获取嵌套结构的所有文件列表（按钻孔->取样展开）
+// 返回 [{zkCode, sampCode, path}]
+function getDetailFileList(bt) {
+  if (!detailRow.value || !detailRow.value.resultFilePath) return []
+  try {
+    const paths = JSON.parse(detailRow.value.resultFilePath)
+    const val = paths[bt]
+    if (!val) return []
+    if (typeof val === 'string' && val.startsWith('{')) {
+      const zkMap = JSON.parse(val)
+      const result = []
+      for (const [zk, sampMap] of Object.entries(zkMap)) {
+        for (const [samp, path] of Object.entries(sampMap)) {
+          result.push({ zkCode: zk, sampCode: samp, path })
+        }
+      }
+      return result
+    }
+    return val ? [{ zkCode: '', sampCode: '', path: val }] : []
+  } catch (e) {
+    return []
+  }
+}
+
+// 获取树状结构数据：按钻孔分组
+// 返回 [{zkCode, samples: [{sampCode, path}]}]
+function getDetailFileTree(bt) {
+  if (!detailRow.value || !detailRow.value.resultFilePath) return []
+  try {
+    const paths = JSON.parse(detailRow.value.resultFilePath)
+    const val = paths[bt]
+    if (!val) return []
+    if (typeof val === 'string' && val.startsWith('{')) {
+      const zkMap = JSON.parse(val)
+      return Object.entries(zkMap).map(([zkCode, sampMap]) => ({
+        zkCode,
+        samples: Object.entries(sampMap).map(([sampCode, path]) => ({ sampCode, path }))
+      }))
+    }
+    // 兼容旧格式：单路径字符串，放入默认分组
+    return val ? [{ zkCode: '文件', samples: [{ sampCode: '成果文件', path: val }] }] : []
+  } catch (e) {
+    return []
+  }
+}
+
+// 钻孔节点展开状态：{ bt_zkCode: true/false }
+const zkExpandState = ref({})
+
+function toggleZkExpand(bt, zkCode) {
+  const key = `${bt}_${zkCode}`
+  zkExpandState.value[key] = !zkExpandState.value[key]
+}
+
+function isZkExpanded(bt, zkCode) {
+  const key = `${bt}_${zkCode}`
+  // 默认展开
+  return zkExpandState.value[key] !== false
+}
+
+// 按路径直接预览（用于多文件场景）
+async function handlePreviewFilePath(path) {
+  if (!path) return
+  const el = previewRef.value
+  if (!el) return
+  const url = resolveFileUrl(path)
+  const fileName = decodeURIComponent(path.split('/').pop()) || '文件.xlsx'
+  if (!el.preview) {
+    el.setAttribute('src', '')
+    await new Promise(resolve => setTimeout(resolve, 80))
+  }
+  if (el.preview) {
+    el.preview.style.display = 'block'
+    if (el._loadingElement) {
+      el.preview.appendChild(el._loadingElement)
+      el._loadingElement.style.setProperty('display', 'block')
+    }
+    if (el.previewContextPdf && el.previewContext && el.previewContext.contains(el.previewContextPdf)) {
+      el.previewContext.removeChild(el.previewContextPdf)
+    }
+    el.previewContextPdf = document.createElement('div')
+    el.previewContextPdf.setAttribute('class', 'r-preview-context-pdf')
+    el.previewContext?.appendChild(el.previewContextPdf)
+    if (el.previewIframe) {
+      el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads')
+    }
+  }
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const file = new File([blob], fileName, { type: blob.type })
+    el.handleFile(file)
+  } catch (e) {
+    console.error('预览文件加载失败:', e)
+    el.setAttribute('src', url)
+  }
+}
+
+// 按路径直接下载（用于多文件场景）
+function downloadFilePath(path) {
+  if (path) {
+    window.open(resolveFileUrl(path))
+  } else {
+    ElMessage.warning('暂无文件可下载')
+  }
+}
+
+// 解析文件URL
+function resolveFileUrl(path) {
+  if (!path) return ''
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  if (path.startsWith('/profile')) return path
+  return import.meta.env.VITE_APP_BASE_API + path
+}
+
+// 获取Excel预览选项
+function getExcelOptions(path) {
+  if (!path) return {}
+  const ext = path.split('.').pop()?.toLowerCase()
+  return ext === 'xls' ? { xls: true } : {}
+}
+
+// 下载详情文件
+function downloadDetailFile(bt) {
+  const path = getDetailFilePath(bt)
+  if (path) {
+    window.open(resolveFileUrl(path))
+  } else {
+    ElMessage.warning('暂无文件可下载')
+  }
+}
+
+// 下拉菜单命令处理
+function handleDropdownCommand(command, row) {
+  switch (command) {
+    case 'preview':
+      handlePreview(row)
+      break
+    case 'download':
+      handleDownload(row)
+      break
+    case 'cancel':
+      handleCancel(row)
+      break
+  }
+}
+
+// 同级审批角色确认
 function showRoleConfirmBtn(row, role) {
   const status = Number(row.auditStatus)
-  // 只有状态为1（同级审批中）才显示按钮
   if (status !== 1) return false
-  
-  // 如果该角色已确认，则不显示按钮
   if (role === 'tester' && row.testerId) return false
   if (role === 'checker' && row.checkerId) return false
   if (role === 'auditor' && row.auditorId) return false
-  
   return true
 }
 
-// 判断当前用户是否可以确认某个角色（用于试验/校对/审核列的按钮启用状态）
 function canConfirmRole(row, role) {
   const userRoles = userStore.roles || []
-  
-  // 根据角色类型判断（角色映射：审核=checker，校核=verification，试验=tester）
-  if (role === 'tester') {
-    return userRoles.includes('tester')      // 试验角色
-  }
-  if (role === 'checker') {
-    return userRoles.includes('verification') // 校核角色
-  }
-  if (role === 'auditor') {
-    return userRoles.includes('checker')      // 审核角色
-  }
+  if (role === 'tester') return userRoles.includes('tester')
+  if (role === 'checker') return userRoles.includes('verification')
+  if (role === 'auditor') return userRoles.includes('checker')
   return false
 }
 
-// 处理角色确认操作
 function handleRoleConfirm(row, role) {
-  const roleMap = {
-    tester: '试验',
-    checker: '校对',
-    auditor: '审核'
-  }
+  const roleMap = { tester: '试验', checker: '校对', auditor: '审核' }
   
   ElMessageBox.confirm(`确定要进行${roleMap[role]}确认吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'info'
   }).then(() => {
-    const data = {
-      id: row.id,
-      auditStatus: 1  // 保持状态为1，让后端自动判断是否流转到状态2
-    }
+    const data = { id: row.id, auditStatus: 1 }
+    const nowStr = formatDateTime(new Date())
     
-    // 格式化为后端期望的格式 yyyy-MM-dd HH:mm:ss
-    const now = new Date()
-    const formatDate = (date) => {
-      const pad = (n) => n.toString().padStart(2, '0')
-      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-    }
-    const nowStr = formatDate(now)
-    
-    // 根据角色设置对应字段和时间
     if (role === 'tester') {
       data.testerId = userStore.id
       data.testerTime = nowStr
@@ -583,7 +911,6 @@ function handleRoleConfirm(row, role) {
     } else if (role === 'auditor') {
       data.auditorId = userStore.id
       data.auditorTime = nowStr
-      // 不再手动设置状态为2，让后端自动判断三个角色是否都已确认
     }
     
     updateResultApproval(data).then(res => {
@@ -595,150 +922,131 @@ function handleRoleConfirm(row, role) {
   }).catch(() => {})
 }
 
-// ===== 第二节点：项目负责人确认 =====
-// 是否显示项目负责人确认按钮
+// 项目负责人确认
 function showLeaderConfirmBtn(row) {
-  const status = Number(row.auditStatus)
-  return status === 2 && !row.reviewerId
+  return Number(row.auditStatus) === 2 && !row.reviewerId
 }
 
-// 是否可以确认为项全负责人
 function canConfirmLeader(row) {
   const userId = userStore.id
   const projectInfo = projectStore.projectInfo || {}
-  // 第一或第二负责人都可以
   return userId == projectInfo.firstLeader || userId == projectInfo.secondLeader
 }
 
-// 处理项目负责人确认
 function handleLeaderConfirm(row) {
   ElMessageBox.confirm('确定要进行项目负责人审批确认吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'info'
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'info'
   }).then(() => {
-    const data = {
-      id: row.id,
-      auditStatus: 2,  // 保持状态为2，让后端判断是否流转
-      reviewerId: userStore.id,
-      reviewerTime: formatDateTime(new Date())
-    }
-    
-    updateResultApproval(data).then(res => {
-      if (res.code === 200) {
-        ElMessage.success('项目负责人审批确认成功')
-        getList()
-      }
+    updateResultApproval({
+      id: row.id, auditStatus: 2,
+      reviewerId: userStore.id, reviewerTime: formatDateTime(new Date())
+    }).then(res => {
+      if (res.code === 200) { ElMessage.success('项目负责人审批确认成功'); getList() }
     })
   }).catch(() => {})
 }
 
-// ===== 第二节点：审定角色确认 =====
-// 是否显示审定角色确认按钮
+// 审定角色确认
 function showAuthorizeConfirmBtn(row) {
-  const status = Number(row.auditStatus)
-  return status === 2 && !row.authorizeId
+  return Number(row.auditStatus) === 2 && !row.authorizeId
 }
 
-// 是否可以确认为审定角色
 function canConfirmAuthorize(row) {
-  const userRoles = userStore.roles || []
-  return userRoles.includes('authorize')
+  return (userStore.roles || []).includes('authorize')
 }
 
-// 处理审定角色确认
 function handleAuthorizeConfirm(row) {
   ElMessageBox.confirm('确定要进行审定确认吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'info'
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'info'
   }).then(() => {
-    const data = {
-      id: row.id,
-      auditStatus: 2,  // 保持状态为2，让后端判断是否流转
-      authorizeId: userStore.id,
-      authorizeTime: formatDateTime(new Date())
-    }
-    
-    updateResultApproval(data).then(res => {
-      if (res.code === 200) {
-        ElMessage.success('审定确认成功')
-        getList()
-      }
+    updateResultApproval({
+      id: row.id, auditStatus: 2,
+      authorizeId: userStore.id, authorizeTime: formatDateTime(new Date())
+    }).then(res => {
+      if (res.code === 200) { ElMessage.success('审定确认成功'); getList() }
     })
   }).catch(() => {})
 }
 
-// ===== 第三节点：批准角色确认 =====
-// 是否显示批准角色确认按钮
+// 批准角色确认
 function showApproveRoleConfirmBtn(row) {
-  const status = Number(row.auditStatus)
-  return status === 3 && !row.approverId
+  return Number(row.auditStatus) === 3 && !row.approverId
 }
 
-// 是否可以确认为批准角色
 function canConfirmApproveRole(row) {
-  const userRoles = userStore.roles || []
-  return userRoles.includes('approve')
+  return (userStore.roles || []).includes('approve')
 }
 
-// 处理批准角色确认
 function handleApproveRoleConfirm(row) {
   ElMessageBox.confirm('确定要进行批准确认吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'info'
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'info'
   }).then(() => {
-    const data = {
-      id: row.id,
-      auditStatus: 3,  // 保持状态为3，让后端判断是否流转到状态4
-      approverId: userStore.id,
-      approverTime: formatDateTime(new Date())
-    }
-    
-    updateResultApproval(data).then(res => {
-      if (res.code === 200) {
-        ElMessage.success('批准确认成功')
-        getList()
-      }
+    updateResultApproval({
+      id: row.id, auditStatus: 3,
+      approverId: userStore.id, approverTime: formatDateTime(new Date())
+    }).then(res => {
+      if (res.code === 200) { ElMessage.success('批准确认成功'); getList() }
     })
   }).catch(() => {})
 }
 
-// 辅助函数：格式化日期时间
+// 辅助函数
 function formatDateTime(date) {
   const pad = (n) => n.toString().padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
-// 判断当前用户是否可以取消审批流程(只有提交人可以取消)
+// 取消审批
 function canCancel(row) {
-  const userId = userStore.id
-  // 只有提交人可以取消，且状态不是已通过(4)
-  return row.submitterId == userId && row.auditStatus !== 4
+  return row.submitterId == userStore.id && row.auditStatus !== 4
 }
 
-// 取消审批流程
 function handleCancel(row) {
   ElMessageBox.confirm('确定要取消该审批流程吗？此操作不可恢复。', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
   }).then(() => {
     delResultApproval(row.id).then(res => {
-      if (res.code === 200) {
-        ElMessage.success('取消成功')
-        getList()
-      }
+      if (res.code === 200) { ElMessage.success('取消成功'); getList() }
     })
   }).catch(() => {})
 }
 
-// 操作方法
+// 新建审批
 function handleCreate() {
-  createForm.value = { entrustId: '', generateType: 0, resultFilePath: '', remark: '' }
-  fetchEntrustList()
+  createForm.value = {
+    businessTypes: ['1', '2', '3', '4', '5'],
+    filePaths: {},
+    fileNames: {},
+    uploadFiles: {},
+    remark: ''
+  }
   createDialogVisible.value = true
+}
+
+// 添加业务类型的临时值
+const addBusinessTypeVal = ref('')
+
+// 可添加的业务类型（已选的排除掉）
+const availableBusinessTypes = computed(() => {
+  return businessTypeOptions.filter(opt => !createForm.value.businessTypes.includes(opt.value))
+})
+
+// 移除业务类型
+function removeBusinessType(value) {
+  const idx = createForm.value.businessTypes.indexOf(value)
+  if (idx > -1) {
+    createForm.value.businessTypes.splice(idx, 1)
+    delete createForm.value.filePaths[value]
+    delete createForm.value.fileNames[value]
+  }
+}
+
+// 添加业务类型
+function addBusinessType(value) {
+  if (value && !createForm.value.businessTypes.includes(value)) {
+    createForm.value.businessTypes.push(value)
+  }
+  addBusinessTypeVal.value = ''
 }
 
 function handleView(row) {
@@ -746,10 +1054,21 @@ function handleView(row) {
   approvalDialogVisible.value = true
 }
 
-
 function handleDownload(row) {
   if (row.resultFilePath) {
-    window.open(row.resultFilePath)
+    // 尝试解析JSON格式
+    try {
+      const paths = JSON.parse(row.resultFilePath)
+      const validPaths = Object.values(paths).filter(p => p)
+      if (validPaths.length > 0) {
+        validPaths.forEach(p => window.open(p))
+      } else {
+        ElMessage.warning('暂无成果文件')
+      }
+    } catch (e) {
+      // 兼容旧的单路径格式
+      window.open(row.resultFilePath)
+    }
   } else {
     ElMessage.warning('暂无成果文件')
   }
@@ -757,32 +1076,35 @@ function handleDownload(row) {
 
 function handlePreview(row) {
   if (row.resultFilePath) {
-    previewFileUrl.value = row.resultFilePath
-    previewDialogVisible.value = true
+    try {
+      const paths = JSON.parse(row.resultFilePath)
+      const validPaths = Object.values(paths).filter(p => p)
+      if (validPaths.length > 0) {
+        previewFileUrl.value = validPaths[0]
+        previewDialogVisible.value = true
+      } else {
+        ElMessage.warning('暂无成果文件可预览')
+      }
+    } catch (e) {
+      previewFileUrl.value = row.resultFilePath
+      previewDialogVisible.value = true
+    }
   } else {
     ElMessage.warning('暂无成果文件可预览')
   }
 }
 
-function handleDownloadReport(row) {
-  if (row.resultFilePath) {
-    // 直接下载文件
-    const link = document.createElement('a')
-    link.href = row.resultFilePath
-    link.download = ''
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  } else {
-    ElMessage.warning('暂无可下载的报告文件')
+function handleUploadSuccess(response, businessType, file) {
+  if (response.code === 200) {
+    createForm.value.filePaths[businessType] = response.fileName
+    createForm.value.fileNames[businessType] = file.name || response.originalFilename || '已上传文件'
+    ElMessage.success(`${getBusinessNameByValue(businessType)} 上传成功`)
   }
 }
 
-function handleUploadSuccess(response) {
-  if (response.code === 200) {
-    createForm.value.resultFilePath = response.fileName
-    ElMessage.success('上传成功')
-  }
+function handleUploadRemove(businessType) {
+  delete createForm.value.filePaths[businessType]
+  delete createForm.value.fileNames[businessType]
 }
 
 function beforeUpload(file) {
@@ -793,76 +1115,47 @@ function beforeUpload(file) {
   return isPDF
 }
 
-// 根据业务类型获取有数据的委托列表
-function fetchEntrustList() {
-  entrustLoading.value = true
-  entrustList.value = []
-  
-  // 根据业务类型调用不同接口获取有数据的委托列表
-  let getEntrustFn
-  if (props.businessType === 1) {
-    getEntrustFn = getGeoEntrustList
-  } else if (props.businessType === 2) {
-    getEntrustFn = getRockUniaxialEntrustList
-  } else if (props.businessType === 3) {
-    getEntrustFn = getRockPointLoadEntrustList
-  }
-  
-  if (!getEntrustFn) {
-    entrustLoading.value = false
-    return
-  }
-  
-  // 后端已关联委托表返回完整信息（id, title, testType, entrustDate）
-  getEntrustFn(projectStore.id).then(res => {
-    entrustList.value = res.data || []
-    entrustLoading.value = false
-  }).catch(() => {
-    entrustLoading.value = false
-  })
-}
-
 function submitCreate() {
-  if (!createForm.value.entrustId) {
-    ElMessage.warning('请选择委托')
+  if (createForm.value.businessTypes.length === 0) {
+    ElMessage.warning('请至少选择一个业务类型')
     return
   }
   
-  // 格式化日期时间
-  const now = new Date()
-  const formatDate = (date) => {
-    const pad = (n) => n.toString().padStart(2, '0')
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-  }
-  const nowStr = formatDate(now)
+  const nowStr = formatDateTime(new Date())
+  
+  // 构造 generateType JSON
+  const generateTypeObj = {}
+  const resultFilePathObj = {}
+  createForm.value.businessTypes.forEach(bt => {
+    if (createForm.value.filePaths[bt]) {
+      generateTypeObj[bt] = 'manual'
+      resultFilePathObj[bt] = createForm.value.filePaths[bt]
+    } else {
+      generateTypeObj[bt] = 'auto'
+      resultFilePathObj[bt] = ''
+    }
+  })
   
   const data = {
     projectId: projectStore.id,
-    businessType: props.businessType,
-    businessId: createForm.value.entrustId, // 使用选择的委托ID作为businessId
-    generateType: createForm.value.generateType,
-    resultFilePath: createForm.value.resultFilePath,
+    businessType: createForm.value.businessTypes.join(','),
+    generateType: JSON.stringify(generateTypeObj),
+    resultFilePath: JSON.stringify(resultFilePathObj),
     remark: createForm.value.remark,
     submitterId: userStore.id,
-    auditStatus: 1  // 创建即提交，直接进入同级审批中状态
+    auditStatus: 1
   }
   
   // 自动标记提交人所拥有的角色为已确认
   const userRoles = userStore.roles || []
-  
-  // 检查试验角色 (tester)
   if (userRoles.includes('tester')) {
     data.testerId = userStore.id
     data.testerTime = nowStr
   }
-  
-  // 检查校对角色 (verification 对应 checker)
   if (userRoles.includes('verification')) {
     data.checkerId = userStore.id
     data.checkerTime = nowStr
   }
-  
-  // 检查审核角色 (checker 对应 auditor)
   if (userRoles.includes('checker')) {
     data.auditorId = userStore.id
     data.auditorTime = nowStr
@@ -928,15 +1221,274 @@ onMounted(() => {
   justify-content: flex-end;
 }
 
-.approval-icons {
-  display: flex;
-  gap: 5px;
-}
-
-// 操作按钮间距
 .operation-btns {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.business-text {
+  font-size: 13px;
+  color: #606266;
+}
+
+.generate-text {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.business-type-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selectable-tag {
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+  
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.detail-tab-content {
+  padding: 10px 0;
+}
+
+.detail-actions {
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.detail-preview {
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  overflow: hidden;
+  min-height: 300px;
+}
+
+.upload-list {
+  width: 100%;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  .upload-label {
+    min-width: 80px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #606266;
+  }
+
+  .upload-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.uploaded-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #f0f9eb;
+  border: 1px solid #e1f3d8;
+  border-radius: 4px;
+  max-width: 280px;
+  min-width: 0;
+
+  .file-icon {
+    color: #67c23a;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .file-name {
+    font-size: 13px;
+    color: #606266;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.no-data-tip {
+  color: #909399;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.detail-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+// 每个业务类型的块
+.detail-type-block {
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.detail-type-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f5f7fa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+// 单文件行（非多文件类型）
+.detail-single-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.no-file-tip {
+  padding: 10px 14px;
+}
+
+// 文件树容器
+.file-tree {
+  padding: 6px 0;
+}
+
+// 钻孔文件夹节点
+.tree-folder {
+  border-bottom: 1px solid #f5f5f5;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.tree-folder-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #f0f4ff;
+  }
+
+  .folder-icon {
+    color: #e6a23c;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .folder-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #303133;
+    flex: 1;
+  }
+
+  .folder-count {
+    font-size: 11px;
+    color: #909399;
+    flex-shrink: 0;
+  }
+
+  .expand-icon {
+    font-size: 12px;
+    color: #909399;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+    transform: rotate(-90deg);
+
+    &.is-expanded {
+      transform: rotate(0deg);
+    }
+  }
+}
+
+// 取样子节点列表
+.tree-children {
+  background: #fafafa;
+}
+
+// 取样叶子节点
+.tree-leaf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 7px 32px;
+  border-top: 1px solid #f0f0f0;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  &:hover {
+    background: #f5f7ff;
+  }
+}
+
+.leaf-icon {
+  color: #67c23a;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.leaf-label {
+  font-size: 12px;
+  color: #606266;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaf-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+</style>
+
+<!-- 全局样式：r-preview 的遮罩层挂载在 document.body 上 -->
+<style>
+#r-preview-mask {
+  z-index: 99999 !important;
+}
+
+#r-preview-mask,
+#r-preview-mask .r-preview-contain,
+#r-preview-mask .r-preview-context {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+
+#r-preview-mask ::-webkit-scrollbar {
+  display: none !important;
 }
 </style>

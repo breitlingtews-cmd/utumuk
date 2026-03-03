@@ -618,12 +618,13 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
-import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
+import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
-import { listBatch } from '@/api/project/soiltest/batch'
-import { 
-  getWaterCorrosionProcessBySampleId, 
-  addWaterCorrosionProcess, 
+import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
+import {
+  getWaterCorrosionProcessBySampleId,
+  getWaterCorrosionProcessBySamplingId,
+  addWaterCorrosionProcess,
   updateWaterCorrosionProcess,
   delWaterCorrosionProcess
 } from '@/api/project/soiltest/waterCorrosionProcess'
@@ -781,25 +782,27 @@ function handleEntrustChange() {
 
 async function fetchSampleData() {
   if (!projectStore.id) return
-  
+
   treeLoading.value = true
   try {
-    const params = {
-      projectId: projectStore.id,
-      pageNum: 1,
-      pageSize: 99999
-    }
-    
+    let rows = []
     if (selectedEntrustId.value) {
-      params.entrustId = selectedEntrustId.value
+      // 有委托：按委托筛选 zk_entrust_samping
+      const params = {
+        projectId: projectStore.id,
+        entrustId: selectedEntrustId.value,
+        pageNum: 1,
+        pageSize: 99999
+      }
+      const res = await listSampingByProjectId(params)
+      if (res.code === 200) rows = res.rows || []
+    } else {
+      // 无委托：查项目下所有钻孔取样（zk_sampling + zk_design）
+      const res = await listAllSampingByProjectId(projectStore.id)
+      if (res.code === 200) rows = res.rows || []
     }
-    
-    const res = await listSampingByProjectId(params)
-    
-    if (res.code === 200) {
-      allSamples.value = res.rows || []
-      buildTreeData(allSamples.value)
-    }
+    allSamples.value = rows
+    buildTreeData(allSamples.value)
   } catch (error) {
     console.error('获取取样数据失败:', error)
     ElMessage.error('获取取样数据失败')
@@ -811,10 +814,13 @@ async function fetchSampleData() {
 // 获取过程数据
 async function fetchProcessData() {
   if (!selectedSample.value?.id) return
-  
+
+  // 统一用 zk_sampling.id：有委托时取 sampingId，无委托时 id 本身就是 zk_sampling.id
+  const samplingId = selectedSample.value.sampingId || selectedSample.value.id
+
   processLoading.value = true
   try {
-    const res = await getWaterCorrosionProcessBySampleId(selectedSample.value.id)
+    const res = await getWaterCorrosionProcessBySamplingId(samplingId)
     if (res.code === 200 && res.data) {
       processData.value = res.data
       formData.value = { ...res.data }
@@ -885,21 +891,21 @@ function remoteMethodReviewer(query) {
   })
 }
 
-// 根据 entrustId 获取批次信息
-async function fetchBatchInfo(entrustId) {
-  if (!entrustId) {
-    batchList.value = []
-    return
-  }
-  
+// 根据 entrustId 或 samplingId 获取批次信息
+async function fetchBatchInfo(entrustId, samplingId) {
   infoLoading.value = true
   try {
-    const res = await listBatch({
-      entrustId: entrustId,
-      pageNum: 1,
-      pageSize: 99999
-    })
-    
+    let res
+    if (entrustId) {
+      // 有委托：按 entrustId 查批次
+      res = await listBatch({ entrustId, pageNum: 1, pageSize: 99999 })
+    } else if (samplingId) {
+      // 无委托：按 zk_sampling.id 查关联批次
+      res = await listBatchBySamplingId(samplingId)
+    } else {
+      batchList.value = []
+      return
+    }
     if (res.code === 200) {
       batchList.value = res.rows || []
     }
@@ -941,7 +947,7 @@ function handleSearch() {}
 function handleNodeClick(nodeData) {
   if (nodeData.type === 'sample') {
     selectedSample.value = nodeData.data
-    fetchBatchInfo(nodeData.data.entrustId)
+    fetchBatchInfo(nodeData.data.entrustId, nodeData.data.id)
     // 如果当前在过程数据tab，加载过程数据
     if (activeTab.value === 'processData') {
       fetchProcessData()
