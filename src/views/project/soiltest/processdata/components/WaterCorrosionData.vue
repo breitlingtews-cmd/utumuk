@@ -139,464 +139,10 @@
               <div class="process-tab-content">
                 <!-- 过程数据表格录入 -->
                 <div v-if="processData || isEditing" class="process-data-table">
-                <!-- 统一测试项目表格 -->
-                <div class="titration-section">
-                  <el-table :data="titrationTableData" border size="small" class="titration-table" :header-cell-style="{background:'#f5f7fa'}" :max-height="tableMaxHeight" style="width: 100%">
-                    <el-table-column prop="label" label="项目" width="90" fixed align="center">
-                      <template #default="{ row }">
-                        <span v-html="row.label"></span>
-                      </template>
-                    </el-table-column>
-                    <el-table-column label="平行样A" align="center">
-                      <el-table-column label="初读数A" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph'">
-                            <!-- PH行显示PH值输入 -->
-                            <el-input-number 
-                              v-model="formData.phValue" 
-                              :disabled="!isEditing"
-                              :precision="2"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                          <template v-else-if="row.key === 'nh4'">
-                            <span class="special-label">A(吸光度)</span>
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'InitA']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="终读数A" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph'">
-                            <!-- PH行显示温度标签 -->
-                            <span class="special-label">温度℃</span>
-                          </template>
-                          <template v-else-if="row.key === 'nh4'">
-                            <el-input-number 
-                              v-model="formData.nh4Absorbance" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                              @change="onNh4AbsorbanceChange"
-                            />
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'FinalA']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                    </el-table-column>
-                    <el-table-column label="平行样B" align="center">
-                      <el-table-column label="初读数B" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph'">
-                            <!-- PH行输入温度 -->
-                            <el-input-number 
-                              v-model="formData.phTemperature" 
-                              :disabled="!isEditing"
-                              :precision="1"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                          <template v-else-if="row.key === 'nh4'">
-                            <span class="special-label">含量(mg/L)</span>
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'InitB']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="终读数B" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph'">
-                            <!-- PH行不显示 -->
-                          </template>
-                          <template v-else-if="row.key === 'nh4'">
-                            <!-- NH4+含量可编辑 -->
-                            <el-input-number 
-                              v-model="formData.nh4Content" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                              @change="onNh4ContentChange"
-                            />
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'FinalB']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                    </el-table-column>
-                    <el-table-column label="空白V₀" align="center">
-                      <el-table-column label="初读数" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph' || row.key === 'nh4'">
-                            <!-- PH/NH4行不显示 -->
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'BlankInit']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                      <el-table-column label="终读数" min-width="70" align="center">
-                        <template #default="{ row }">
-                          <template v-if="row.key === 'ph'">
-                            <!-- PH行显示取样Vml标签 -->
-                            <span class="special-label">取样Vml</span>
-                          </template>
-                          <template v-else-if="row.key === 'nh4'">
-                            <!-- NH4行不显示 -->
-                          </template>
-                          <template v-else>
-                            <el-input-number 
-                              v-model="formData[row.key + 'BlankFinal']" 
-                              :disabled="!isEditing"
-                              :precision="4"
-                              :controls="false"
-                              size="small"
-                              class="compact-input"
-                            />
-                          </template>
-                        </template>
-                      </el-table-column>
-                    </el-table-column>
-                    <!-- 计算列：差量 A ml -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>差量</div>
-                          <div>A</div>
-                          <div>ml</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <!-- PH行不显示 -->
-                        </template>
-                        <template v-else-if="row.key === 'nh4' || row.key === 'hco3Phenol' || row.key === 'mg'">
-                          <!-- NH4/HCO3酚酞/Mg行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getDiffA(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：差量 B ml -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>差量</div>
-                          <div>B</div>
-                          <div>ml</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph' || row.key === 'nh4' || row.key === 'hco3Phenol' || row.key === 'mg'">
-                          <!-- PH/NH4/HCO3酚酞/Mg行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getDiffB(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：空白差量 V₂ ml -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>差量</div>
-                          <div>空白</div>
-                          <div>V₂ ml</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph' || row.key === 'nh4' || row.key === 'hco3Phenol' || row.key === 'mg'">
-                          <!-- PH/NH4/HCO3酚酉/Mg行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getBlankDiff(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：差量 VA ml -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>差量</div>
-                          <div>VA</div>
-                          <div>ml</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph' || row.key === 'nh4' || row.key === 'hco3Phenol' || row.key === 'mg'">
-                          <!-- PH/NH4/HCO3酚酉/Mg行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getDiffVA(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：(1/Z)B^Z+ 摩尔含量A mmol/L -->
-                    <el-table-column min-width="95" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>(1/Z)B<sup>Z+</sup></div>
-                          <div>摩尔</div>
-                          <div>含量A</div>
-                          <div>mmol/L</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <span class="formula-text">N*V*1000/50</span>
-                        </template>
-                        <template v-else-if="row.key === 'nh4' || row.key === 'hco3Phenol'">
-                          <!-- NH4/HCO3酚酞行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getMolarContentA(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：差量 V平均 ml -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>差量</div>
-                          <div>V平均</div>
-                          <div>ml</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph' || row.key === 'nh4' || row.key === 'hco3Phenol' || row.key === 'mg'">
-                          <!-- PH/NH4/HCO3酚酉/Mg行不显示 -->
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getDiffVAvg(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：(1/Z)B^Z+ 摩尔含量 mmol/L -->
-                    <el-table-column min-width="95" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>(1/Z)B<sup>Z+</sup></div>
-                          <div>摩尔</div>
-                          <div>含量</div>
-                          <div>mmol/L</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <span class="formula-text">N*V*1000/50</span>
-                        </template>
-                        <template v-else-if="row.key === 'hco3Phenol'">
-                          <!-- HCO3酚酞行可手动编辑 -->
-                          <el-input-number 
-                            v-model="formData.hco3PhenolMolarCalculate" 
-                            :disabled="!isEditing"
-                            :precision="6"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getMolarContent(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：含量 mg/L -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>含量</div>
-                          <div>mg/L</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <!-- PH行不显示 -->
-                        </template>
-                        <template v-else-if="row.key === 'hco3Phenol'">
-                          <!-- HCO3酚酞行可手动编辑 -->
-                          <el-input-number 
-                            v-model="formData.hco3PhenolEquivCalculate" 
-                            :disabled="!isEditing"
-                            :precision="6"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getContentMgL(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <!-- 计算列：硬度 ρ(CaCO₃) -->
-                    <el-table-column min-width="75" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>硬度</div>
-                          <div>ρ</div>
-                          <div>(CaCO₃)</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph' || row.key === 'nh4' || row.key === 'mg'">
-                          <!-- PH/NH4/Mg行不显示 -->
-                        </template>
-                        <template v-else-if="row.key === 'hco3Phenol'">
-                          <!-- HCO3酚酞行可手动编辑 -->
-                          <el-input-number 
-                            v-model="formData.hco3PhenolHardnessCalculate" 
-                            :disabled="!isEditing"
-                            :precision="6"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <span class="calc-value">{{ getHardness(row.key) }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <el-table-column label="计算公式" min-width="220" align="left">
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-
-                        </template>
-                        <template v-else-if="row.key === 'nh4'">
-                          <el-input-number 
-                            v-model="formData.nh4Content" 
-                            :disabled="!isEditing"
-                            :precision="4"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <span class="formula-text">{{ row.formula }}</span>
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <el-table-column min-width="70" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>(1/2)B²⁺</div>
-                          <div>摩尔浓度</div>
-                          <div>mol/L</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <span>N</span>
-                        </template>
-                        <template v-else-if="row.key === 'nh4'">
-                          <el-input-number 
-                            v-model="formData.nh4Molar" 
-                            :disabled="!isEditing"
-                            :precision="5"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <el-input-number 
-                            v-model="formData[row.key + 'Molar']" 
-                            :disabled="!isEditing"
-                            :precision="5"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                      </template>
-                    </el-table-column>
-                    <el-table-column min-width="70" align="center">
-                      <template #header>
-                        <div class="multi-line-header">
-                          <div>备注</div>
-                          <div>(1/2)B²⁺</div>
-                          <div>当量</div>
-                        </div>
-                      </template>
-                      <template #default="{ row }">
-                        <template v-if="row.key === 'ph'">
-                          <!-- PH行不显示 -->
-                        </template>
-                        <template v-else-if="row.key === 'nh4'">
-                          <el-input-number 
-                            v-model="formData.nh4Equiv" 
-                            :disabled="!isEditing"
-                            :precision="4"
-                            :controls="false"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                        <template v-else>
-                          <el-input 
-                            v-model="formData[row.key + 'Equiv']" 
-                            :disabled="!isEditing"
-                            size="small"
-                            class="compact-input"
-                          />
-                        </template>
-                      </template>
-                    </el-table-column>
-                  </el-table>
+                  <div class="hot-table-wrapper">
+                    <hot-table ref="hotRef" :key="tableKey" :settings="hotSettings" />
+                  </div>
                 </div>
-
-              </div>
 
                 <!-- 暂无数据 -->
                 <div v-else class="no-process-data">
@@ -615,13 +161,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
 import {
+  listWaterCorrosionProcess,
   getWaterCorrosionProcessBySampleId,
   getWaterCorrosionProcessBySamplingId,
   addWaterCorrosionProcess,
@@ -629,7 +176,14 @@ import {
   delWaterCorrosionProcess
 } from '@/api/project/soiltest/waterCorrosionProcess'
 import { getAllUserList } from '@/api/project/manage/member'
+import { HotTable } from '@handsontable/vue3'
+import 'handsontable/dist/handsontable.full.css'
+import { registerAllModules } from 'handsontable/registry'
+import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import useProjectStore from '@/store/modules/project'
+
+registerAllModules()
+registerLanguageDictionary(zhCN)
 
 const projectStore = useProjectStore()
 
@@ -664,38 +218,282 @@ const testerOptions = ref([])
 const reviewerLoading = ref(false)
 const reviewerOptions = ref([])
 
-// 测试项目配置（用于表格，包含PH和NH4+）
-const titrationTableData = ref([
+// Handsontable 相关
+const hotRef = ref(null)
+const tableKey = ref(0)
+
+// 行配置
+const rowConfigs = [
   { key: 'ph', label: 'PH', formula: '' },
-  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: '当V₁<V₂时，HCO₃⁻(mg/L)=C×(V₂-V₁)×61.02×10³/V' },
-  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: '当V₁=0时，HCO₃⁻(mg/L)=C×V₁×61.02×10³/V' },
+  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: '当V₁<V₂时，HCO₃⁻=C×(V₂-V₁)×61.02×10³/V' },
+  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: '当V₁=0时，HCO₃⁻=C×V₁×61.02×10³/V' },
   { key: 'co2Free', label: 'CO₂游', formula: '' },
-  { key: 'cl', label: 'Cl⁻', formula: 'Cl⁻(mg/L)=(T×(V₁-V₂)×1000)/V' },
-  { key: 'totalAlkali', label: '1/2总硬', formula: 'CaCO₃(mg/L)=(C×V₁×100.08×10³)/V' },
-  { key: 'ca', label: '1/2Ca²⁺', formula: 'Ca(mg/L)=(C×V₁×40.08×1000)/V' },
+  { key: 'cl', label: 'Cl⁻', formula: 'Cl⁻=(T×(V₁-V₂)×1000)/V' },
+  { key: 'totalAlkali', label: '1/2总硬', formula: 'CaCO₃=(C×V₁×100.08×10³)/V' },
+  { key: 'ca', label: '1/2Ca²⁺', formula: 'Ca=(C×V₁×40.08×1000)/V' },
   { key: 'mg', label: '1/2Mg²⁺', formula: '' },
-  { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻(mg/L)=(C×(V₁+V₂-V₃)×96.06×1000)/V' },
-  { key: 'co2Corr', label: 'CO₂侵', formula: '侵蚀性CO₂(mg/L)=(C×(V₁-V₂)×22.0×10³)/V' },
-  { key: 'oh', label: 'OH⁻', formula: '当V₁>V₂时，当V₁=0时，OH⁻(mg/L)=C×(V₁-V₂)×17.01×10³/V' },
-  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁>V₂时，当V₁=V₂时，CO₃²⁻(mg/L)=C×2V₁×30×10³/V 当V₁<V₃时，CO₃²⁻(mg/L)=C×2V₁×30×10³/V' },
-  { key: 'nh4', label: 'NH₄⁺', subLabel: 'A(吸光度)', formula: '' }
-])
+  { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V' },
+  { key: 'co2Corr', label: 'CO₂侵', formula: '侵蚀性CO₂=(C×(V₁-V₂)×22.0×10³)/V' },
+  { key: 'oh', label: 'OH⁻', formula: '当V₁>V₂时,OH⁻=C×(V₁-V₂)×17.01×10³/V' },
+  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁>V₂时,CO₃²⁻=C×2V₁×30×10³/V' },
+  { key: 'nh4', label: 'NH₄⁺', formula: '' }
+]
+const rowKeys = rowConfigs.map(r => r.key)
+
+// 列索引常量
+const COL = { LABEL: 0, INIT_A: 1, FINAL_A: 2, INIT_B: 3, FINAL_B: 4, BLANK_INIT: 5, BLANK_FINAL: 6, DIFF_A: 7, DIFF_B: 8, BLANK_DIFF: 9, DIFF_VA: 10, MOLAR_A: 11, DIFF_VAVG: 12, MOLAR: 13, CONTENT: 14, HARDNESS: 15, FORMULA: 16, MOLAR_CONC: 17, EQUIV: 18 }
+const TOTAL_COLS = 19
+
+// 构建表格数据（二维数组）
+function buildTableData() {
+  const data = []
+  for (let r = 0; r < rowConfigs.length; r++) {
+    const cfg = rowConfigs[r]
+    const key = cfg.key
+    const row = new Array(TOTAL_COLS).fill(null)
+    row[COL.LABEL] = cfg.label
+
+    if (key === 'ph') {
+      row[COL.INIT_A] = formData.value.phValue ?? null
+      row[COL.FINAL_A] = '温度℃'
+      row[COL.INIT_B] = formData.value.phTemperature ?? null
+      row[COL.MOLAR_A] = 'N*V*1000/50'
+      row[COL.MOLAR] = 'N*V*1000/50'
+      row[COL.MOLAR_CONC] = 'N'
+    } else if (key === 'nh4') {
+      row[COL.INIT_A] = 'A(吸光度)'
+      row[COL.FINAL_A] = formData.value.nh4Absorbance ?? null
+      row[COL.INIT_B] = '含量(mg/L)'
+      row[COL.FINAL_B] = formData.value.nh4Content ?? null
+      row[COL.MOLAR] = getMolarContent(key) || null
+      row[COL.FORMULA] = cfg.formula
+      row[COL.MOLAR_CONC] = formData.value.nh4Molar ?? null
+      row[COL.EQUIV] = formData.value.nh4Equiv ?? null
+    } else if (key === 'hco3Phenol') {
+      row[COL.MOLAR] = formData.value.hco3PhenolMolarCalculate ?? null
+      // HCO3-酚酞不计算含量和硬度
+      row[COL.FORMULA] = cfg.formula
+      row[COL.MOLAR_CONC] = formData.value.hco3PhenolMolar ?? null
+      row[COL.EQUIV] = formData.value.hco3PhenolEquiv ?? null
+    } else {
+      // 标准滴定行
+      row[COL.INIT_A] = formData.value[key + 'InitA'] ?? null
+      row[COL.FINAL_A] = formData.value[key + 'FinalA'] ?? null
+      row[COL.INIT_B] = formData.value[key + 'InitB'] ?? null
+      row[COL.FINAL_B] = formData.value[key + 'FinalB'] ?? null
+      row[COL.BLANK_INIT] = formData.value[key + 'BlankInit'] ?? null
+      row[COL.BLANK_FINAL] = formData.value[key + 'BlankFinal'] ?? null
+      // 自动计算列
+      const diffA = getDiffA(key); row[COL.DIFF_A] = diffA || null
+      const diffB = getDiffB(key); row[COL.DIFF_B] = diffB || null
+      const blankDiff = getBlankDiff(key); row[COL.BLANK_DIFF] = blankDiff || null
+      const diffVA = getDiffVA(key); row[COL.DIFF_VA] = diffVA || null
+      const molarA = getMolarContentA(key); row[COL.MOLAR_A] = molarA || null
+      const diffVAvg = getDiffVAvg(key); row[COL.DIFF_VAVG] = diffVAvg || null
+      const molarC = getMolarContent(key); row[COL.MOLAR] = molarC || null
+      const content = getContentMgL(key); row[COL.CONTENT] = content || null
+      const hardness = getHardness(key); row[COL.HARDNESS] = hardness || null
+      row[COL.FORMULA] = cfg.formula
+      row[COL.MOLAR_CONC] = formData.value[key + 'Molar'] ?? null
+      row[COL.EQUIV] = formData.value[key + 'Equiv'] ?? null
+
+      // Mg 特殊处理：无独立输入列
+      if (key === 'mg') {
+        row[COL.INIT_A] = null; row[COL.FINAL_A] = null
+        row[COL.INIT_B] = null; row[COL.FINAL_B] = null
+        row[COL.BLANK_INIT] = null; row[COL.BLANK_FINAL] = null
+        row[COL.DIFF_A] = null; row[COL.DIFF_B] = null
+        row[COL.BLANK_DIFF] = null; row[COL.DIFF_VA] = null
+        row[COL.DIFF_VAVG] = null
+      }
+    }
+    data.push(row)
+  }
+  return data
+}
+
+// formData → 表格二维数组同步
+const tableData = ref([])
+function refreshTableData() {
+  tableData.value = buildTableData()
+  tableKey.value++
+}
+
+// 获取 (row, col) 对应的 formData 字段名
+function getFormDataKey(rowIdx, colIdx) {
+  const key = rowKeys[rowIdx]
+  if (key === 'ph') {
+    if (colIdx === COL.INIT_A) return 'phValue'
+    if (colIdx === COL.INIT_B) return 'phTemperature'
+    return null
+  }
+  if (key === 'nh4') {
+    if (colIdx === COL.FINAL_A) return 'nh4Absorbance'
+    if (colIdx === COL.FINAL_B) return 'nh4Content'
+    if (colIdx === COL.MOLAR_CONC) return 'nh4Molar'
+    if (colIdx === COL.EQUIV) return 'nh4Equiv'
+    return null
+  }
+  if (key === 'hco3Phenol') {
+    if (colIdx === COL.MOLAR) return 'hco3PhenolMolarCalculate'
+    if (colIdx === COL.CONTENT) return 'hco3PhenolEquivCalculate'
+    if (colIdx === COL.HARDNESS) return 'hco3PhenolHardnessCalculate'
+    if (colIdx === COL.MOLAR_CONC) return 'hco3PhenolMolar'
+    if (colIdx === COL.EQUIV) return 'hco3PhenolEquiv'
+    return null
+  }
+  if (key === 'mg') {
+    if (colIdx === COL.MOLAR_CONC) return 'mgMolar'
+    if (colIdx === COL.EQUIV) return 'mgEquiv'
+    return null
+  }
+  const colMap = {
+    [COL.INIT_A]: key + 'InitA',
+    [COL.FINAL_A]: key + 'FinalA',
+    [COL.INIT_B]: key + 'InitB',
+    [COL.FINAL_B]: key + 'FinalB',
+    [COL.BLANK_INIT]: key + 'BlankInit',
+    [COL.BLANK_FINAL]: key + 'BlankFinal',
+    [COL.MOLAR_CONC]: key + 'Molar',
+    [COL.EQUIV]: key + 'Equiv'
+  }
+  return colMap[colIdx] || null
+}
+
+// afterChange 回调：同步编辑值到 formData，原地更新计算列（保留选区）
+function handleAfterChange(changes, source) {
+  if (!changes || source === 'loadData' || source === 'updateCalc') return
+  let needRecalc = false
+  for (const [row, col, oldVal, newVal] of changes) {
+    const fdKey = getFormDataKey(row, col)
+    if (fdKey) {
+      const parsed = (newVal != null && newVal !== '' && !isNaN(newVal)) ? parseFloat(newVal) : (typeof newVal === 'string' ? newVal : null)
+      formData.value[fdKey] = parsed
+      needRecalc = true
+    }
+  }
+  if (needRecalc) {
+    nextTick(() => {
+      const hot = hotRef.value?.hotInstance
+      if (!hot) return
+      const newData = buildTableData()
+      const cellUpdates = []
+      for (let r = 0; r < newData.length; r++) {
+        for (let c = 0; c < newData[r].length; c++) {
+          const cur = hot.getDataAtCell(r, c)
+          const nv = newData[r][c]
+          if (cur !== nv && !(cur == null && nv == null)) {
+            cellUpdates.push([r, c, nv])
+          }
+        }
+      }
+      if (cellUpdates.length > 0) {
+        hot.setDataAtCell(cellUpdates, 'updateCalc')
+      }
+    })
+  }
+}
+
+// 判断单元格是否可编辑
+function isCellEditable(rowIdx, colIdx) {
+  if (!isEditing.value) return false
+  const key = rowKeys[rowIdx]
+  // PH 行：只有 phValue(col1) 和 phTemperature(col3) 可编辑
+  if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
+  // NH4 行：吸光度(col2)、含量(col4)、摩尔浓度(col17)、当量(col18)
+  if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
+  // HCO3酚酞行：摩尔含量(col13)、含量(col14)、硬度(col15)、摩尔浓度(col17)、当量(col18)
+  if (key === 'hco3Phenol') return [COL.MOLAR, COL.CONTENT, COL.HARDNESS, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
+  // Mg 行：只有摩尔浓度和当量
+  if (key === 'mg') return colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV
+  // 标准行：输入列(1-6) + 摩尔浓度(17) + 当量(18)
+  if (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) return true
+  if (colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV) return true
+  return false
+}
+
+// Handsontable 设置
+const hotSettings = computed(() => ({
+  data: tableData.value,
+  language: 'zh-CN',
+  licenseKey: 'non-commercial-and-evaluation',
+  rowHeaders: false,
+  colHeaders: true,
+  height: 'auto',
+  width: '100%',
+  stretchH: 'all',
+  manualColumnResize: true,
+  contextMenu: false,
+  rowHeights: 32,
+  fixedColumnsStart: 1,
+  hiddenColumns: { columns: [COL.FORMULA], indicators: false },
+  nestedHeaders: [
+    [
+      '项目',
+      { label: '平行样A', colspan: 2 },
+      { label: '平行样B', colspan: 2 },
+      { label: '空白V₀', colspan: 2 },
+      '差量\nA ml',
+      '差量\nB ml',
+      '差量\n空白V₂\nml',
+      '差量\nVA ml',
+      '(1/Z)BZ+\n摩尔含量A\nmmol/L',
+      '差量\nV平均\nml',
+      '(1/Z)BZ+\n摩尔含量\nmmol/L',
+      '含量\nmg/L',
+      '硬度ρ\n(CaCO₃)',
+      '计算公式',
+      '(1/2)B²⁺\n摩尔浓度\nmol/L',
+      '备注\n(1/2)B²⁺\n当量'
+    ],
+    [
+      '', '初读数A\nml', '终读数A\nml', '初读数B\nml', '终读数B\nml', '初读数', '终读数',
+      '', '', '', '', '', '', '', '', '', '', ''
+    ]
+  ],
+  columns: [
+    { width: 90, type: 'text' },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'numeric' },
+    { width: 75, type: 'numeric', readOnly: true },
+    { width: 75, type: 'numeric', readOnly: true },
+    { width: 75, type: 'numeric', readOnly: true },
+    { width: 75, type: 'numeric', readOnly: true },
+    { width: 90, type: 'numeric', readOnly: true },
+    { width: 75, type: 'numeric', readOnly: true },
+    { width: 90, type: 'numeric' },
+    { width: 75, type: 'numeric' },
+    { width: 75, type: 'numeric' },
+    { width: 200, type: 'text', readOnly: true },
+    { width: 80, type: 'numeric' },
+    { width: 80, type: 'text' }
+  ],
+  cells(row, col) {
+    const cp = {}
+    // 标签列始终只读
+    if (col === COL.LABEL) { cp.readOnly = true; return cp }
+    // 计算列 (7-12) 始终只读，灰色背景
+    if (col >= COL.DIFF_A && col <= COL.DIFF_VAVG) { cp.readOnly = true; cp.className = 'htCalcCell'; return cp }
+    // 公式列隐藏且只读
+    if (col === COL.FORMULA) { cp.readOnly = true; return cp }
+    // 其他列根据 isCellEditable 决定
+    cp.readOnly = !isCellEditable(row, col)
+    // 只读计算值用灰色背景标识
+    if (cp.readOnly && col >= COL.DIFF_A && col <= COL.HARDNESS) {
+      cp.className = 'htCalcCell'
+    }
+    return cp
+  },
+  afterChange: handleAfterChange
+}))
 
 const treeProps = {
   children: 'children',
   label: 'label'
-}
-
-// 表格最大高度
-const windowHeight = ref(window.innerHeight)
-const tableMaxHeight = computed(() => {
-  // 根据窗口高度动态计算表格高度，减去头部、tab、底部信息等空间
-  return Math.max(400, windowHeight.value - 350)
-})
-
-// 监听窗口大小变化
-const handleResize = () => {
-  windowHeight.value = window.innerHeight
 }
 
 
@@ -725,12 +523,6 @@ const filteredTreeData = computed(() => {
 onMounted(() => {
   fetchEntrustList()
   fetchSampleData()
-  // 添加窗口大小监听
-  window.addEventListener('resize', handleResize)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
 })
 
 // 监听tab切换，加载过程数据
@@ -815,17 +607,15 @@ async function fetchSampleData() {
 async function fetchProcessData() {
   if (!selectedSample.value?.id) return
 
-  // 统一用 zk_sampling.id：有委托时取 sampingId，无委托时 id 本身就是 zk_sampling.id
-  const samplingId = selectedSample.value.sampingId || selectedSample.value.id
-
   processLoading.value = true
   try {
-    const res = await getWaterCorrosionProcessBySamplingId(samplingId)
+    const res = await getWaterCorrosionProcessBySamplingId(selectedSample.value.id)
     if (res.code === 200 && res.data) {
       processData.value = res.data
       formData.value = { ...res.data }
       // 初始化用户选项用于回显
       initUserOptions(res.data)
+      refreshTableData()
     } else {
       processData.value = null
       formData.value = {}
@@ -965,6 +755,7 @@ function handleNodeClick(nodeData) {
 function startEdit() {
   formData.value = { ...processData.value }
   isEditing.value = true
+  refreshTableData()
 }
 
 // 取消编辑
@@ -975,43 +766,48 @@ function cancelEdit() {
     formData.value = {}
   }
   isEditing.value = false
+  refreshTableData()
 }
 
-// 新增过程数据
-function createNewProcessData() {
+// 新增过程数据：查询项目已有数据复用浓度
+async function createNewProcessData() {
+  // 需要复用的浓度字段
+  const molarKeys = [
+    'hco3PhenolMolar', 'hco3MethylMolar', 'co2FreeMolar',
+    'clMolar', 'totalAlkaliMolar', 'caMolar',
+    'mgMolar', 'so4Molar', 'co2CorrMolar',
+    'ohMolar', 'co3Molar', 'nh4Molar'
+  ]
+  const equivKeys = [
+    'hco3PhenolEquiv', 'hco3MethylEquiv', 'co2FreeEquiv',
+    'clEquiv', 'totalAlkaliEquiv', 'caEquiv',
+    'mgEquiv', 'so4Equiv', 'co2CorrEquiv',
+    'ohEquiv', 'co3Equiv', 'nh4Equiv'
+  ]
+
+  // 查询当前项目已有的同类型过程数据，复用浓度
+  let concValues = {}
+  try {
+    const res = await listWaterCorrosionProcess({ projectId: projectStore.id, pageNum: 1, pageSize: 1 })
+    if (res.code === 200 && res.rows && res.rows.length > 0) {
+      const existing = res.rows[0]
+      for (const k of [...molarKeys, ...equivKeys]) {
+        if (existing[k] != null) concValues[k] = existing[k]
+      }
+    }
+  } catch (e) {
+    console.warn('查询已有过程数据失败', e)
+  }
+
   formData.value = {
     projectId: projectStore.id,
     entrustId: selectedSample.value.entrustId,
     sampleId: selectedSample.value.id,
     sampleNo: selectedSample.value.sampingCode,
-    // 自动赋值摩尔浓度常量 (1/2)B²⁺ mol/L
-    hco3PhenolMolar: 0.05155,
-    hco3MethylMolar: 0.05155,
-    co2FreeMolar: 0.05902,
-    clMolar: 0.02055,
-    totalAlkaliMolar: 0.01983,
-    caMolar: 0.01983,
-    mgMolar: 0.01983,
-    so4Molar: 0.01983,
-    co2CorrMolar: 0.05155,
-    ohMolar: 0.05155,
-    co3Molar: 0.05155,
-    nh4Molar: 18.04,
-    // 自动赋值当量常量 (1/2)B²⁺
-    hco3PhenolEquiv: '61.02',
-    hco3MethylEquiv: '61.02',
-    co2FreeEquiv: '44',
-    clEquiv: '35.46',
-    totalAlkaliEquiv: '50.05',
-    caEquiv: '40.08/2',
-    mgEquiv: '24.31/2',
-    so4Equiv: '96.06/2',
-    co2CorrEquiv: '22',
-    ohEquiv: '17',
-    co3Equiv: '30',
-    nh4Equiv: 18.04
+    ...concValues
   }
   isEditing.value = true
+  refreshTableData()
 }
 
 // 删除过程数据
@@ -1842,204 +1638,14 @@ watch(() => formData.value.nh4Absorbance, (newVal) => {
   min-height: 300px;
 }
 
-// 过程数据表格样式
+// Handsontable 表格容器样式
 .process-data-table {
-  .ph-section,
-  .nh4-section {
-    margin-bottom: 20px;
-  }
+  height: 100%;
 
-  .titration-section {
-    margin-bottom: 20px;
-    overflow-x: auto;
-    position: relative;
-    
-    // 添加滚动条美化
-    &::-webkit-scrollbar {
-      height: 8px;
-    }
-    &::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 4px;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: #c0c4cc;
-      border-radius: 4px;
-      &:hover {
-        background: #909399;
-      }
-    }
-  }
-
-  .section-header {
-    font-weight: 600;
-    font-size: 14px;
-    color: #303133;
-    background: #f5f7fa;
-    padding: 12px 15px;
-    margin-bottom: 15px;
-    border-radius: 4px;
-  }
-
-  .evaluation-section {
-    background: #fafafa;
-    padding: 15px;
-    border-radius: 4px;
-    margin-top: 20px;
-
-    .el-form-item {
-      margin-bottom: 15px;
-
-      :deep(.el-form-item__label) {
-        font-size: 13px;
-        color: #606266;
-      }
-    }
-  }
-}
-
-.ph-table,
-.nh4-table {
-  :deep(.el-input-number) {
-    width: 100px;
-  }
-
-  :deep(th) {
-    background: #f5f7fa;
-  }
-}
-
-.titration-table {
-  width: 100%;
-  
-  // 表格行悬停高亮 - 增强可读性
-  :deep(.el-table__body tr:hover > td) {
-    background-color: #ecf5ff !important;
-  }
-  
-  // 斑马纹效果
-  :deep(.el-table__body tr:nth-child(even) td) {
-    background-color: #fafafa;
-  }
-  
-  // 表格单元格样式
-  :deep(.el-table__cell) {
-    padding: 0;
-  }
-  
-  :deep(td.el-table__cell) {
-    padding: 0 !important;
-  }
-  
-  :deep(th) {
-    background: #f5f7fa;
-    white-space: nowrap;
-    font-size: 12px;
-    padding: 6px 4px;
-  }
-
-  // 输入框样式 - handsontable风格
-  :deep(.el-input-number),
-  :deep(.el-input) {
+  .hot-table-wrapper {
     width: 100%;
-    
-    .el-input__wrapper {
-      background: transparent;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 0 2px;
-      
-      &:hover {
-        box-shadow: none;
-      }
-      
-      &.is-focus {
-        box-shadow: inset 0 0 0 1px var(--el-color-primary);
-      }
-    }
-    
-    .el-input__inner {
-      text-align: center;
-      font-size: 12px;
-      height: 28px;
-      line-height: 28px;
-    }
+    overflow: auto;
   }
-  
-  // 禁用状态 - 保持简洁，只显示文本
-  :deep(.el-input-number.is-disabled),
-  :deep(.el-input.is-disabled) {
-    .el-input__wrapper {
-      background: transparent;
-      box-shadow: none;
-      cursor: default;
-    }
-    
-    .el-input__inner {
-      color: #303133;
-      -webkit-text-fill-color: #303133;
-      cursor: default;
-    }
-  }
-}
-
-.compact-input {
-  width: 100% !important;
-  
-  :deep(.el-input__wrapper) {
-    background: transparent;
-    box-shadow: none;
-    padding: 0 2px;
-    
-    &.is-focus {
-      box-shadow: inset 0 0 0 1px var(--el-color-primary);
-    }
-  }
-  
-  :deep(.el-input__inner) {
-    text-align: center;
-    font-size: 12px;
-  }
-}
-
-.inline-input {
-  display: inline-block;
-  margin-left: 4px;
-  width: 60px !important;
-}
-
-.formula-text {
-  font-size: 11px;
-  color: #606266;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-height: 2.8em;
-}
-
-.multi-line-header {
-  line-height: 1.2;
-  text-align: center;
-  
-  div {
-    font-size: 11px;
-  }
-}
-
-.special-label {
-  font-size: 10px;
-  color: #909399;
-}
-
-.calc-value {
-  font-size: 12px;
-  color: #303133;
-  display: block;
-  text-align: center;
-  padding: 6px 4px;
 }
 
 :deep(.el-tree-node__content) {
@@ -2048,5 +1654,22 @@ watch(() => formData.value.nh4Absorbance, (newVal) => {
 
 :deep(.el-tree-node.is-current > .el-tree-node__content) {
   background-color: var(--el-color-primary-light-9);
+}
+</style>
+
+<style>
+/* Handsontable 计算列全局样式（不加 scoped） */
+.htCalcCell {
+  background-color: #f5f7fa !important;
+  color: #606266;
+}
+
+/* Handsontable 表头换行样式 */
+.handsontable th {
+  white-space: pre-line !important;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.3;
+  font-size: 12px;
 }
 </style>
