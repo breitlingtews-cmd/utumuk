@@ -11,7 +11,7 @@ import usePermissionStore from '@/store/modules/permission'
 
 NProgress.configure({ showSpinner: false });
 
-const whiteList = ['/login', '/register','/cropWechatLogin',"/cropWeChatLoginSuccess","/cropWechatBinding","/cropWeChatBindingSuccess"];
+const whiteList = ['/login', '/register','/cropWechatLogin',"/cropWeChatLoginSuccess","/cropWechatBinding","/cropWeChatBindingSuccess","/wxwork/approval"];
 
 /**
  * 路由检测菜单变化

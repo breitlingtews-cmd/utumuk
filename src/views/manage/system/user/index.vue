@@ -173,7 +173,7 @@
                      <span v-else>-</span>
                   </template>
                </el-table-column>
-               <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
+               <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
                   <template #default="scope">
                      <el-tooltip content="修改" placement="top" >
                         <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:user:edit']"></el-button>
@@ -186,6 +186,9 @@
                      </el-tooltip>
                      <el-tooltip content="分配角色" placement="top" v-if="scope.row.userId !== 1">
                         <el-button link type="primary" icon="CircleCheck" @click="handleAuthRole(scope.row)" v-hasPermi="['system:user:edit']"></el-button>
+                     </el-tooltip>
+                     <el-tooltip content="修改电子签名" placement="top">
+                        <el-button link type="primary" icon="EditPen" @click="handleEditSign(scope.row)" v-hasPermi="['system:user:edit']"></el-button>
                      </el-tooltip>
                   </template>
                </el-table-column>
@@ -382,12 +385,44 @@
             </div>
          </template>
       </el-dialog>
+
+      <!-- 修改电子签名对话框 -->
+      <el-dialog title="修改电子签名" v-model="signDialog.open" width="400px" append-to-body>
+         <div class="sign-dialog-content">
+            <div v-if="signDialog.currentSign" class="sign-preview">
+               <p class="sign-preview-label">当前签名：</p>
+               <img :src="signDialog.currentSign" class="sign-preview-img" />
+            </div>
+            <el-upload
+               class="sign-upload"
+               :action="uploadImgUrl"
+               :headers="uploadHeaders"
+               :show-file-list="false"
+               :on-success="handleSignUploadSuccess"
+               :before-upload="beforeSignUpload"
+               accept="image/*"
+            >
+               <el-button type="primary">{{ signDialog.currentSign ? '重新上传' : '上传签名图片' }}</el-button>
+               <template #tip>
+                  <div class="el-upload__tip">支持 jpg/png 格式，建议使用白底黑字签名图片</div>
+               </template>
+            </el-upload>
+            <div v-if="signDialog.newSign" class="sign-preview" style="margin-top:12px">
+               <p class="sign-preview-label">新签名预览：</p>
+               <img :src="signDialog.newSign" class="sign-preview-img" />
+            </div>
+         </div>
+         <template #footer>
+            <el-button @click="signDialog.open = false">取 消</el-button>
+            <el-button type="primary" :disabled="!signDialog.newSign" @click="submitSignDialog">确 定</el-button>
+         </template>
+      </el-dialog>
    </div>
 </template>
 
 <script setup name="User">
 import { getToken } from "@/utils/auth";
-import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect } from "@/api/manage/system/user";
+import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect, updateUserSign } from "@/api/manage/system/user";
 import { encrypt } from "@/utils/jsencrypt";
 
 const router = useRouter();
@@ -793,4 +828,76 @@ function submitForm() {
 
 getDeptTree();
 getList();
+
+/** 电子签名弹窗状态 */
+const signDialog = reactive({
+  open: false,
+  userId: undefined,
+  currentSign: '',
+  newSign: ''
+});
+const uploadImgUrl = import.meta.env.VITE_APP_BASE_API + '/common/upload';
+const uploadHeaders = computed(() => ({ Authorization: 'Bearer ' + getToken() }));
+
+/** 打开修改电子签名弹窗 */
+function handleEditSign(row) {
+  signDialog.userId = row.userId;
+  signDialog.currentSign = row.userSign || '';
+  signDialog.newSign = '';
+  signDialog.open = true;
+}
+
+/** 签名图片上传前校验 */
+function beforeSignUpload(file) {
+  const isImage = file.type.startsWith('image/');
+  if (!isImage) {
+    proxy.$modal.msgError('只能上传图片文件');
+  }
+  return isImage;
+}
+
+/** 签名图片上传成功 */
+function handleSignUploadSuccess(response) {
+  if (response.code === 200) {
+    signDialog.newSign = response.fileName;
+  } else {
+    proxy.$modal.msgError('上传失败：' + response.msg);
+  }
+}
+
+/** 提交签名修改 */
+function submitSignDialog() {
+  updateUserSign(signDialog.userId, signDialog.newSign).then(() => {
+    proxy.$modal.msgSuccess('电子签名修改成功');
+    signDialog.open = false;
+    getList();
+  });
+}
 </script>
+
+<style scoped>
+.sign-dialog-content {
+  padding: 0 10px;
+}
+.sign-preview {
+  margin-bottom: 12px;
+}
+.sign-preview-label {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 6px;
+}
+.sign-preview-img {
+  max-width: 100%;
+  max-height: 120px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  padding: 4px;
+  background: #fff;
+}
+.sign-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+</style>

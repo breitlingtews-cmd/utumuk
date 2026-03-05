@@ -154,20 +154,20 @@ const tableSettings = computed(() => ({
   columns: [
     { data: 'sampleNo', width: 120 },
     { data: 'drillHoleNo', width: 140 },
-    { data: 'sampleDepth', width: 100 },
+    { data: 'sampleDepth', width: 100, type: 'numeric', numericFormat: { pattern: '0.000' } },
     { data: 'fieldName', width: 120 },
     { data: 'rockColor', width: 80 },
     { data: 'testType', width: 100 },
     { data: 'testState', width: 80 },
-    { data: 'failureHeight', width: 100 },
-    { data: 'failureWidth', width: 100 },
-    { data: 'mass', width: 80 },
-    { data: 'de', width: 70 },
-    { data: 'failureLoad', width: 100 },
-    { data: 'uncorrectedStrength', width: 80 },
-    { data: 'pointLoadIndex', width: 90 },
-    { data: 'anisotropyIndex', width: 70 },
-    { data: 'uniaxialStrength', width: 110 }
+    { data: 'failureHeight', width: 100, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'failureWidth', width: 100, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'mass', width: 80, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'de', width: 70, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'failureLoad', width: 100, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'uncorrectedStrength', width: 80, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'pointLoadIndex', width: 90, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'anisotropyIndex', width: 70, type: 'numeric', numericFormat: { pattern: '0.000' } },
+    { data: 'uniaxialStrength', width: 110, type: 'numeric', numericFormat: { pattern: '0.000' } }
   ]
 }))
 

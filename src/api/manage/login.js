@@ -171,6 +171,19 @@ export function unbindCropWechat(data) {
   })
 }
 
+// 企业微信审批页静默登录（snsapi_base code换token）
+export function wxworkApprovalLogin(code) {
+  return request({
+    url: '/wxwork/approvalLogin',
+    headers: {
+      isToken: false,
+      repeatSubmit: false
+    },
+    method: 'post',
+    data: { code }
+  })
+}
+
 
 
 

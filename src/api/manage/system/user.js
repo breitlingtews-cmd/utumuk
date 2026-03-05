@@ -133,3 +133,12 @@ export function deptTreeSelect() {
     method: 'get'
   })
 }
+
+// 修改用户电子签名
+export function updateUserSign(userId, userSign) {
+  return request({
+    url: '/system/user/updateSign',
+    method: 'put',
+    data: { userId, userSign }
+  })
+}

@@ -129,6 +129,12 @@ export const constantRoutes = [
     component: () => import('@/views/login/cropWeChatBindingSuccess'),
     hidden: true
   },
+  {
+    path: '/wxwork/approval',
+    component: () => import('@/views/wxwork/ApprovalPage.vue'),
+    hidden: true,
+    meta: { title: '成果审批' }
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

@@ -210,13 +210,20 @@
                 </span>
               </el-tooltip>
               <el-button type="info" link size="small" @click="handleDetail(scope.row)">详情</el-button>
-              <el-button 
-                v-if="canCancel(scope.row)" 
-                type="danger" 
-                link 
-                size="small" 
+              <el-button
+                v-if="canCancel(scope.row)"
+                type="danger"
+                link
+                size="small"
                 @click="handleCancel(scope.row)"
               >取消</el-button>
+              <el-button
+                v-if="canDelete(scope.row)"
+                type="danger"
+                link
+                size="small"
+                @click="handleDelete(scope.row)"
+              >删除</el-button>
             </div>
           </template>
         </el-table-column>
@@ -304,8 +311,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="createDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitCreate">确认提交</el-button>
+        <el-button @click="createDialogVisible = false" :disabled="submitLoading">取消</el-button>
+        <el-button type="primary" @click="submitCreate" :loading="submitLoading">确认提交</el-button>
       </template>
     </el-dialog>
 
@@ -369,7 +376,7 @@
             <div class="detail-single-file">
               <template v-if="getDetailFilePath(bt)">
                 <el-icon class="leaf-icon"><Document /></el-icon>
-                <span class="leaf-label">{{ getBusinessNameByValue(bt) }}.xls</span>
+                <span class="leaf-label">{{ getBusinessNameByValue(bt) }}.{{ getDetailGenerateType(bt) === 'manual' ? 'pdf' : 'xls' }}</span>
                 <div class="leaf-actions">
                   <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFile(bt)">预览</el-button>
                   <el-button type="success" link size="small" :icon="Download" @click="downloadDetailFile(bt)">下载</el-button>
@@ -495,6 +502,7 @@ const createForm = ref({
 // 审批弹窗
 const approvalDialogVisible = ref(false)
 const currentApproval = ref(null)
+const submitLoading = ref(false)
 
 // 预览弹窗
 const previewDialogVisible = ref(false)
@@ -981,11 +989,15 @@ function handleApproveRoleConfirm(row) {
   ElMessageBox.confirm('确定要进行批准确认吗？', '提示', {
     confirmButtonText: '确定', cancelButtonText: '取消', type: 'info'
   }).then(() => {
+    loading.value = true
+    ElMessage.info('成果生成中，请稍后...')
     updateResultApproval({
       id: row.id, auditStatus: 3,
       approverId: userStore.id, approverTime: formatDateTime(new Date())
     }).then(res => {
       if (res.code === 200) { ElMessage.success('批准确认成功'); getList() }
+    }).finally(() => {
+      loading.value = false
     })
   }).catch(() => {})
 }
@@ -999,6 +1011,24 @@ function formatDateTime(date) {
 // 取消审批
 function canCancel(row) {
   return row.submitterId == userStore.id && row.auditStatus !== 4
+}
+
+// 删除审批（仅已完成，且当前用户是该审批涉及的角色之一）
+function canDelete(row) {
+  if (row.auditStatus !== 4) return false
+  const uid = userStore.id
+  return [row.submitterId, row.testerId, row.checkerId, row.auditorId,
+          row.reviewerId, row.authorizeId, row.approverId].some(id => id == uid)
+}
+
+function handleDelete(row) {
+  ElMessageBox.confirm('确定要删除该审批记录吗？此操作不可恢复。', '提示', {
+    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
+  }).then(() => {
+    delResultApproval(row.id).then(res => {
+      if (res.code === 200) { ElMessage.success('删除成功'); getList() }
+    })
+  }).catch(() => {})
 }
 
 function handleCancel(row) {
@@ -1120,6 +1150,7 @@ function submitCreate() {
     ElMessage.warning('请至少选择一个业务类型')
     return
   }
+  submitLoading.value = true
   
   const nowStr = formatDateTime(new Date())
   
@@ -1146,17 +1177,15 @@ function submitCreate() {
     auditStatus: 1
   }
   
-  // 自动标记提交人所拥有的角色为已确认
+  // 自动标记提交人所拥有的第一个角色为已确认（逐一处理，不同时通过）
   const userRoles = userStore.roles || []
   if (userRoles.includes('tester')) {
     data.testerId = userStore.id
     data.testerTime = nowStr
-  }
-  if (userRoles.includes('verification')) {
+  } else if (userRoles.includes('verification')) {
     data.checkerId = userStore.id
     data.checkerTime = nowStr
-  }
-  if (userRoles.includes('checker')) {
+  } else if (userRoles.includes('checker')) {
     data.auditorId = userStore.id
     data.auditorTime = nowStr
   }
@@ -1164,9 +1193,12 @@ function submitCreate() {
   addResultApproval(data).then(res => {
     if (res.code === 200) {
       ElMessage.success('提交成功')
+      ElMessage.info('成果生成中，请稍后刷新查看...')
       createDialogVisible.value = false
       getList()
     }
+  }).finally(() => {
+    submitLoading.value = false
   })
 }
 
