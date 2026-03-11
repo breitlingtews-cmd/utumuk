@@ -361,6 +361,8 @@
                     <div class="leaf-actions">
                       <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFilePath(samp.path)">预览</el-button>
                       <el-button type="success" link size="small" :icon="Download" @click="downloadFilePath(samp.path)">下载</el-button>
+                      <el-button type="warning" link size="small" :icon="Edit" @click="openRevisionUpload(bt, zkNode.zkCode, samp.sampCode)">修订</el-button>
+                      <el-button type="info" link size="small" :icon="Clock" @click="openRevisionHistory(bt, zkNode.zkCode, samp.sampCode)">修订历史</el-button>
                     </div>
                   </div>
                 </div>
@@ -380,6 +382,8 @@
                 <div class="leaf-actions">
                   <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFile(bt)">预览</el-button>
                   <el-button type="success" link size="small" :icon="Download" @click="downloadDetailFile(bt)">下载</el-button>
+                  <el-button type="warning" link size="small" :icon="Edit" @click="openRevisionUpload(bt)">修订</el-button>
+                  <el-button type="info" link size="small" :icon="Clock" @click="openRevisionHistory(bt)">修订历史</el-button>
                 </div>
               </template>
               <el-tag v-else type="info" size="small">暂无文件</el-tag>
@@ -387,6 +391,59 @@
           </template>
         </div>
       </div>
+    </el-dialog>
+
+    <!-- 修订上传弹窗 -->
+    <el-dialog v-model="revisionUploadVisible" title="上传修订文件" width="480px" :close-on-click-modal="false" append-to-body destroy-on-close>
+      <el-form label-width="80px">
+        <el-form-item label="业务类型">
+          <el-tag :type="getBusinessTagType(revisionForm.businessType)" size="small">{{ getBusinessNameByValue(revisionForm.businessType) }}</el-tag>
+          <el-tag v-if="revisionForm.zkCode" type="info" size="small" style="margin-left: 6px;">{{ revisionForm.zkCode }} / {{ revisionForm.sampCode }}</el-tag>
+        </el-form-item>
+        <el-form-item label="修订文件" required>
+          <el-upload
+            :auto-upload="false"
+            :show-file-list="true"
+            :limit="1"
+            :on-change="handleRevisionFileChange"
+            :on-remove="handleRevisionFileRemove"
+            accept=".xls,.xlsx"
+          >
+            <el-button size="small" type="primary" :icon="UploadIcon">选择Excel文件</el-button>
+          </el-upload>
+        </el-form-item>
+        <el-form-item label="修订说明">
+          <el-input v-model="revisionForm.remark" type="textarea" :rows="2" placeholder="请输入修订说明（可选）" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="revisionUploadVisible = false" :disabled="revisionUploading">取消</el-button>
+        <el-button type="primary" @click="submitRevision" :loading="revisionUploading" :disabled="!revisionForm.file">确认上传</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 修订历史弹窗 -->
+    <el-dialog v-model="revisionHistoryVisible" :title="'修订历史 - ' + getBusinessNameByValue(revisionHistoryBt)" width="900px" :close-on-click-modal="false" append-to-body>
+      <el-table :data="revisionHistoryList" stripe border v-loading="revisionHistoryLoading" style="width: 100%;" max-height="400">
+        <el-table-column prop="version" label="版本" width="65" align="center">
+          <template #default="scope">
+            <el-tag :type="scope.$index === 0 ? 'success' : 'info'" size="small">V{{ scope.row.version }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="fileName" label="文件名" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="uploaderName" label="上传人" width="100" />
+        <el-table-column prop="createTime" label="上传时间" width="180" />
+        <el-table-column prop="remark" label="说明" min-width="100" show-overflow-tooltip />
+        <el-table-column label="操作" width="140" fixed="right">
+          <template #default="scope">
+            <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFilePath(scope.row.filePath)">预览</el-button>
+            <el-button type="success" link size="small" :icon="Download" @click="downloadFilePath(scope.row.filePath)">下载</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button @click="revisionHistoryVisible = false">关闭</el-button>
+      </template>
     </el-dialog>
 
     <!-- 全屏预览组件（单一实例挂载在根级，等配置加载后再挂载，避免 iframe 用默认地址初始化） -->
@@ -409,9 +466,10 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue'
-import { Plus, Refresh, Document, Close, ArrowDown, View, Download, CircleClose, Folder } from '@element-plus/icons-vue'
+import { Plus, Refresh, Document, Close, ArrowDown, View, Download, CircleClose, Folder, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
+import { uploadRevision, listRevisions } from '@/api/project/soiltest/resultRevision'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -1199,6 +1257,131 @@ function submitCreate() {
     }
   }).finally(() => {
     submitLoading.value = false
+  })
+}
+
+// ========== 修订功能 ==========
+// 修订上传弹窗
+const revisionUploadVisible = ref(false)
+const revisionUploading = ref(false)
+const revisionForm = ref({
+  businessType: '',
+  zkCode: '',
+  sampCode: '',
+  file: null,
+  remark: ''
+})
+
+// 修订历史弹窗
+const revisionHistoryVisible = ref(false)
+const revisionHistoryLoading = ref(false)
+const revisionHistoryList = ref([])
+const revisionHistoryBt = ref('')
+
+// 打开修订上传弹窗
+function openRevisionUpload(bt, zkCode, sampCode) {
+  revisionForm.value = {
+    businessType: bt,
+    zkCode: zkCode || '',
+    sampCode: sampCode || '',
+    file: null,
+    remark: ''
+  }
+  revisionUploadVisible.value = true
+}
+
+// 文件选择变化
+function handleRevisionFileChange(file) {
+  const name = file.name || ''
+  const ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase()
+  if (ext !== 'xls' && ext !== 'xlsx') {
+    ElMessage.error('只支持上传Excel文件（.xls/.xlsx）')
+    revisionForm.value.file = null
+    return false
+  }
+  revisionForm.value.file = file.raw
+}
+
+// 文件移除
+function handleRevisionFileRemove() {
+  revisionForm.value.file = null
+}
+
+// 提交修订上传
+function submitRevision() {
+  if (!revisionForm.value.file) {
+    ElMessage.warning('请选择修订文件')
+    return
+  }
+  if (!detailRow.value) {
+    ElMessage.error('审批记录不存在')
+    return
+  }
+
+  revisionUploading.value = true
+  const formData = new FormData()
+  formData.append('approvalId', detailRow.value.id)
+  formData.append('businessType', revisionForm.value.businessType)
+  if (revisionForm.value.zkCode) formData.append('zkCode', revisionForm.value.zkCode)
+  if (revisionForm.value.sampCode) formData.append('sampCode', revisionForm.value.sampCode)
+  formData.append('file', revisionForm.value.file)
+  if (revisionForm.value.remark) formData.append('remark', revisionForm.value.remark)
+
+  uploadRevision(formData).then(res => {
+    if (res.code === 200) {
+      ElMessage.success(`修订上传成功，当前版本: V${res.version}`)
+      revisionUploadVisible.value = false
+      // 刷新详情数据
+      refreshDetailRow()
+    } else {
+      ElMessage.error(res.msg || '修订上传失败')
+    }
+  }).catch(err => {
+    ElMessage.error('修订上传失败: ' + (err.message || '未知错误'))
+  }).finally(() => {
+    revisionUploading.value = false
+  })
+}
+
+// 刷新当前详情行的数据
+function refreshDetailRow() {
+  if (!detailRow.value) return
+  const id = detailRow.value.id
+  // 从列表中重新查询获取最新数据
+  listResultApproval({ ...queryParams.value, pageNum: 1, pageSize: 999 }).then(res => {
+    const rows = res.rows || []
+    const updated = rows.find(r => r.id === id)
+    if (updated) {
+      detailRow.value = updated
+    }
+  })
+}
+
+// 打开修订历史弹窗
+function openRevisionHistory(bt, zkCode, sampCode) {
+  if (!detailRow.value) return
+  revisionHistoryBt.value = bt
+  revisionHistoryLoading.value = true
+  revisionHistoryVisible.value = true
+
+  const query = {
+    approvalId: detailRow.value.id,
+    businessType: bt
+  }
+  if (zkCode) query.zkCode = zkCode
+  if (sampCode) query.sampCode = sampCode
+
+  listRevisions(query).then(res => {
+    if (res.code === 200) {
+      revisionHistoryList.value = res.data || []
+      if (revisionHistoryList.value.length === 0) {
+        ElMessage.info('暂无修订历史记录')
+      }
+    }
+  }).catch(() => {
+    revisionHistoryList.value = []
+  }).finally(() => {
+    revisionHistoryLoading.value = false
   })
 }
 

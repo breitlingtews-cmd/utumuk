@@ -206,7 +206,7 @@
         </div>
 
         <div v-if="currentItem !== null" class="content">
-          <hot-table :settings="currentSettings"></hot-table>
+          <hot-table :key="tableKey" :settings="currentSettings"></hot-table>
         </div>
 
         <el-empty v-if="currentItem === null" description="请选择或添加委托表"></el-empty>
@@ -390,6 +390,7 @@ const currentSettings = ref(null);
 
 //当前表格中数据
 const cuurentHotData = ref([]);
+const tableKey = ref(0);
 //同步对象数据与表格数据
 watch(cuurentHotData, () => {
   // 使用 find 方法查找匹配的项
@@ -427,6 +428,7 @@ watch(cuurentHotData, () => {
       console.log('保存后的表格行数据',row)
       currentSettings.value.data.push(row);
     });
+    tableKey.value++;
   }
 });
 

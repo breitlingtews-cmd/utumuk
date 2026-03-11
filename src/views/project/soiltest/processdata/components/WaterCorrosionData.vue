@@ -234,9 +234,9 @@ const rowConfigs = [
   { key: 'mg', label: '1/2Mg²⁺', formula: '' },
   { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V' },
   { key: 'co2Corr', label: 'CO₂侵', formula: '侵蚀性CO₂=(C×(V₁-V₂)×22.0×10³)/V' },
+  { key: 'nh4', label: 'NH₄⁺', formula: '' },
   { key: 'oh', label: 'OH⁻', formula: '当V₁>V₂时,OH⁻=C×(V₁-V₂)×17.01×10³/V' },
-  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁>V₂时,CO₃²⁻=C×2V₁×30×10³/V' },
-  { key: 'nh4', label: 'NH₄⁺', formula: '' }
+  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁>V₂时,CO₃²⁻=C×2V₁×30×10³/V' }
 ]
 const rowKeys = rowConfigs.map(r => r.key)
 
@@ -265,16 +265,14 @@ function buildTableData() {
       row[COL.FINAL_A] = formData.value.nh4Absorbance ?? null
       row[COL.INIT_B] = '含量(mg/L)'
       row[COL.FINAL_B] = formData.value.nh4Content ?? null
+      row[COL.BLANK_INIT] = formData.value.nh4BlankInit ?? null
+      row[COL.BLANK_FINAL] = formData.value.nh4BlankFinal ?? null
+      const blankDiff = getBlankDiff('nh4'); row[COL.BLANK_DIFF] = blankDiff || null
+      row[COL.CONTENT] = formData.value.nh4Content ?? null
       row[COL.MOLAR] = getMolarContent(key) || null
       row[COL.FORMULA] = cfg.formula
       row[COL.MOLAR_CONC] = formData.value.nh4Molar ?? null
       row[COL.EQUIV] = formData.value.nh4Equiv ?? null
-    } else if (key === 'hco3Phenol') {
-      row[COL.MOLAR] = formData.value.hco3PhenolMolarCalculate ?? null
-      // HCO3-酚酞不计算含量和硬度
-      row[COL.FORMULA] = cfg.formula
-      row[COL.MOLAR_CONC] = formData.value.hco3PhenolMolar ?? null
-      row[COL.EQUIV] = formData.value.hco3PhenolEquiv ?? null
     } else {
       // 标准滴定行
       row[COL.INIT_A] = formData.value[key + 'InitA'] ?? null
@@ -330,22 +328,21 @@ function getFormDataKey(rowIdx, colIdx) {
   if (key === 'nh4') {
     if (colIdx === COL.FINAL_A) return 'nh4Absorbance'
     if (colIdx === COL.FINAL_B) return 'nh4Content'
+    if (colIdx === COL.BLANK_INIT) return 'nh4BlankInit'
+    if (colIdx === COL.BLANK_FINAL) return 'nh4BlankFinal'
     if (colIdx === COL.MOLAR_CONC) return 'nh4Molar'
     if (colIdx === COL.EQUIV) return 'nh4Equiv'
     return null
   }
-  if (key === 'hco3Phenol') {
-    if (colIdx === COL.MOLAR) return 'hco3PhenolMolarCalculate'
-    if (colIdx === COL.CONTENT) return 'hco3PhenolEquivCalculate'
-    if (colIdx === COL.HARDNESS) return 'hco3PhenolHardnessCalculate'
-    if (colIdx === COL.MOLAR_CONC) return 'hco3PhenolMolar'
-    if (colIdx === COL.EQUIV) return 'hco3PhenolEquiv'
-    return null
-  }
+  // hco3Phenol 走标准行逻辑，和 hco3Methyl 一致
   if (key === 'mg') {
     if (colIdx === COL.MOLAR_CONC) return 'mgMolar'
     if (colIdx === COL.EQUIV) return 'mgEquiv'
     return null
+  }
+  // OH- 和 1/2CO32- 的差量V平均支持手动录入
+  if ((key === 'oh' || key === 'co3') && colIdx === COL.DIFF_VAVG) {
+    return key + 'DiffVAvg'
   }
   const colMap = {
     [COL.INIT_A]: key + 'InitA',
@@ -354,6 +351,7 @@ function getFormDataKey(rowIdx, colIdx) {
     [COL.FINAL_B]: key + 'FinalB',
     [COL.BLANK_INIT]: key + 'BlankInit',
     [COL.BLANK_FINAL]: key + 'BlankFinal',
+    [COL.DIFF_VAVG]: key + 'DiffVAvg',
     [COL.MOLAR_CONC]: key + 'Molar',
     [COL.EQUIV]: key + 'Equiv'
   }
@@ -370,6 +368,24 @@ function handleAfterChange(changes, source) {
       const parsed = (newVal != null && newVal !== '' && !isNaN(newVal)) ? parseFloat(newVal) : (typeof newVal === 'string' ? newVal : null)
       formData.value[fdKey] = parsed
       needRecalc = true
+      // NH4+ 空白V₂差量
+      const nh4BlankV2 = getBlankDiffValue('nh4')
+      // NH4+ 含量变化时反算吸光度: A = 0.3934 * content - 0.0034 + 空白V₂
+      if (fdKey === 'nh4Content' && parsed != null && typeof parsed === 'number') {
+        const rawA = 0.3934 * parsed - 0.0034
+        formData.value.nh4Absorbance = parseFloat((rawA + (nh4BlankV2 ?? 0)).toFixed(4))
+      }
+      // NH4+ 吸光度变化时正算含量: content = (A - 空白V₂ + 0.0034) / 0.3934
+      if (fdKey === 'nh4Absorbance' && parsed != null && typeof parsed === 'number') {
+        const adjustedA = parsed - (nh4BlankV2 ?? 0)
+        formData.value.nh4Content = parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+      }
+      // NH4+ 空白值变化时重算含量
+      if ((fdKey === 'nh4BlankInit' || fdKey === 'nh4BlankFinal') && formData.value.nh4Absorbance != null) {
+        const newBlankV2 = getBlankDiffValue('nh4')
+        const adjustedA = formData.value.nh4Absorbance - (newBlankV2 ?? 0)
+        formData.value.nh4Content = parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+      }
     }
   }
   if (needRecalc) {
@@ -400,14 +416,16 @@ function isCellEditable(rowIdx, colIdx) {
   const key = rowKeys[rowIdx]
   // PH 行：只有 phValue(col1) 和 phTemperature(col3) 可编辑
   if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
-  // NH4 行：吸光度(col2)、含量(col4)、摩尔浓度(col17)、当量(col18)
-  if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
-  // HCO3酚酞行：摩尔含量(col13)、含量(col14)、硬度(col15)、摩尔浓度(col17)、当量(col18)
-  if (key === 'hco3Phenol') return [COL.MOLAR, COL.CONTENT, COL.HARDNESS, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
+  // NH4 行：吸光度(col2)、含量(col4)、空白初读数(col5)、空白终读数(col6)、摩尔浓度(col17)、当量(col18)
+  if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.BLANK_INIT, COL.BLANK_FINAL, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
+  // HCO3酚酞行：和标准行一致，输入列(1-6) + 摩尔浓度(17) + 当量(18)
   // Mg 行：只有摩尔浓度和当量
   if (key === 'mg') return colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV
-  // 标准行：输入列(1-6) + 摩尔浓度(17) + 当量(18)
+  // OH- 和 1/2CO32-：额外允许编辑差量V平均
+  if ((key === 'oh' || key === 'co3') && colIdx === COL.DIFF_VAVG) return true
+  // 标准行：输入列(1-6) + 差量V平均(12) + 摩尔浓度(17) + 当量(18)
   if (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) return true
+  if (colIdx === COL.DIFF_VAVG) return true
   if (colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV) return true
   return false
 }
@@ -476,8 +494,8 @@ const hotSettings = computed(() => ({
     const cp = {}
     // 标签列始终只读
     if (col === COL.LABEL) { cp.readOnly = true; return cp }
-    // 计算列 (7-12) 始终只读，灰色背景
-    if (col >= COL.DIFF_A && col <= COL.DIFF_VAVG) { cp.readOnly = true; cp.className = 'htCalcCell'; return cp }
+    // 计算列 (7-11) 始终只读，灰色背景，差量V平均(12)允许手动录入
+    if (col >= COL.DIFF_A && col <= COL.MOLAR_A) { cp.readOnly = true; cp.className = 'htCalcCell'; return cp }
     // 公式列隐藏且只读
     if (col === COL.FORMULA) { cp.readOnly = true; return cp }
     // 其他列根据 isCellEditable 决定
@@ -784,14 +802,29 @@ async function createNewProcessData() {
     'mgEquiv', 'so4Equiv', 'co2CorrEquiv',
     'ohEquiv', 'co3Equiv', 'nh4Equiv'
   ]
+  // 需要复用的空白初终读数字段
+  const blankKeys = [
+    'hco3PhenolBlankInit', 'hco3PhenolBlankFinal',
+    'hco3MethylBlankInit', 'hco3MethylBlankFinal',
+    'co2FreeBlankInit', 'co2FreeBlankFinal',
+    'clBlankInit', 'clBlankFinal',
+    'totalAlkaliBlankInit', 'totalAlkaliBlankFinal',
+    'caBlankInit', 'caBlankFinal',
+    'mgBlankInit', 'mgBlankFinal',
+    'so4BlankInit', 'so4BlankFinal',
+    'co2CorrBlankInit', 'co2CorrBlankFinal',
+    'ohBlankInit', 'ohBlankFinal',
+    'co3BlankInit', 'co3BlankFinal',
+    'nh4BlankInit', 'nh4BlankFinal'
+  ]
 
-  // 查询当前项目已有的同类型过程数据，复用浓度
+  // 查询当前项目已有的同类型过程数据，复用浓度和空白值
   let concValues = {}
   try {
     const res = await listWaterCorrosionProcess({ projectId: projectStore.id, pageNum: 1, pageSize: 1 })
     if (res.code === 200 && res.rows && res.rows.length > 0) {
       const existing = res.rows[0]
-      for (const k of [...molarKeys, ...equivKeys]) {
+      for (const k of [...molarKeys, ...equivKeys, ...blankKeys]) {
         if (existing[k] != null) concValues[k] = existing[k]
       }
     }
@@ -934,9 +967,9 @@ function getContentMgLValue(key) {
       return parseFloat((50.05 * molarContent).toFixed(6))
     
     case 'nh4':
-      const absorbance = formData.value.nh4Absorbance
-      if (absorbance == null) return null
-      return parseFloat(((absorbance + 0.0034) / 0.3934).toFixed(6))
+      const nh4ContentVal = formData.value.nh4Content
+      if (nh4ContentVal == null || nh4ContentVal === '') return null
+      return parseFloat(parseFloat(nh4ContentVal).toFixed(6))
     
     default:
       return null
@@ -944,47 +977,26 @@ function getContentMgLValue(key) {
 }
 
 // 获取摩尔含量的数值（用于保存）
+// 通用公式: 20 * 差量V平均 * 摩尔浓度(mol/L)
 function getMolarContentValueForSave(key) {
-  const diffVAvg = getDiffVAvgValue(key)
-  
-  switch (key) {
-    case 'hco3Phenol':
-    case 'hco3Methyl':
-    case 'co2Corr':
-    case 'oh':
-    case 'co3':
-      if (diffVAvg === null) return null
-      return parseFloat((0.8672 * diffVAvg).toFixed(6))
-    
-    case 'co2Free':
-      if (diffVAvg === null) return null
-      return parseFloat((0.3448 * diffVAvg).toFixed(6))
-    
-    case 'cl':
-      if (diffVAvg === null) return null
-      return parseFloat((0.3922 * diffVAvg).toFixed(6))
-    
-    case 'totalAlkali':
-    case 'ca':
-    case 'so4':
-      if (diffVAvg === null) return null
-      return parseFloat((0.373 * diffVAvg).toFixed(6))
-    
-    case 'mg':
-      const totalAlkaliMolar = getMolarContentValue('totalAlkali')
-      const caMolar = getMolarContentValue('ca')
-      if (totalAlkaliMolar === null || caMolar === null) return null
-      return parseFloat((totalAlkaliMolar - caMolar).toFixed(6))
-    
-    case 'nh4':
-      const absorbance = formData.value.nh4Absorbance
-      if (absorbance == null) return null
-      const nh4Content = (absorbance + 0.0034) / 0.3934
-      return parseFloat((nh4Content / 18.04).toFixed(6))
-    
-    default:
-      return null
+  if (key === 'mg') {
+    const totalAlkaliMolar = getMolarContentValue('totalAlkali')
+    const caMolar = getMolarContentValue('ca')
+    if (totalAlkaliMolar === null || caMolar === null) return null
+    return parseFloat((totalAlkaliMolar - caMolar).toFixed(6))
   }
+  
+  if (key === 'nh4') {
+    const nh4ContentForMolar = formData.value.nh4Content
+    if (nh4ContentForMolar == null || nh4ContentForMolar === '') return null
+    return parseFloat((parseFloat(nh4ContentForMolar) / 18.04).toFixed(6))
+  }
+  
+  const diffVAvg = getDiffVAvgValue(key)
+  if (diffVAvg === null) return null
+  const molarConc = formData.value[key + 'Molar']
+  if (molarConc == null || molarConc === '') return null
+  return parseFloat((20 * diffVAvg * molarConc).toFixed(6))
 }
 
 // 保存过程数据
@@ -1065,6 +1077,7 @@ function getDiffVA(key) {
   
   // 根据不同项目使用不同公式
   switch (key) {
+    case 'hco3Phenol':  // HCO3-酚酞
     case 'hco3Methyl':  // HCO3-甲基橙
     case 'co2Free':     // CO2游
     case 'totalAlkali': // 1/2总硬
@@ -1078,11 +1091,11 @@ function getDiffVA(key) {
       return (diffA - blankDiff).toFixed(4)
     
     case 'so4':         // 1/2SO42-
-      // VA = 差量A - 差量空白V2 + 1/2总硬的差量A
+      // VA = 差量空白V₂ + 1/2总硬的差量A - 差量A
       if (blankDiff === null) return ''
       const totalAlkaliDiffA = getDiffAValue('totalAlkali')
       if (totalAlkaliDiffA === null) return ''
-      return (diffA - blankDiff + totalAlkaliDiffA).toFixed(4)
+      return (blankDiff + totalAlkaliDiffA - diffA).toFixed(4)
     
     case 'co2Corr': // CO2侵
       // VA = 当前差量A - HCO3-甲基橙的差量A
@@ -1117,41 +1130,22 @@ function getBlankDiffValue(key) {
   return null
 }
 
-// (1/Z)B^Z+ 摩尔含量A mmol/L - 根据项目类型有不同计算公式
+// (1/Z)B^Z+ 摩尔含量A mmol/L = 20 * 差量VA * 摩尔浓度
 function getMolarContentA(key) {
-  // 获取差量VA的数值
-  const diffVA = getDiffVAValue(key)
-  
-  switch (key) {
-    case 'hco3Methyl':  // HCO3-甲基橙
-    case 'co2Corr':     // CO2侵
-      if (diffVA === null) return ''
-      return (0.8672 * diffVA).toFixed(4)
-    
-    case 'co2Free':     // CO2游
-      if (diffVA === null) return ''
-      return (0.3448 * diffVA).toFixed(4)
-    
-    case 'cl':          // Cl-
-      if (diffVA === null) return ''
-      return (0.3922 * diffVA).toFixed(4)
-    
-    case 'totalAlkali': // 1/2总硬
-    case 'ca':          // 1/2Ca2+
-    case 'so4':         // 1/2SO42-
-      if (diffVA === null) return ''
-      return (0.373 * diffVA).toFixed(4)
-    
-    case 'mg':          // 1/2Mg2+
-      // 1/2Mg2+的摩尔含量A = 1/2总硬的摩尔含量A - 1/2Ca2+的摩尔含量A
-      const totalAlkaliMolarA = getMolarContentAValue('totalAlkali')
-      const caMolarA = getMolarContentAValue('ca')
-      if (totalAlkaliMolarA === null || caMolarA === null) return ''
-      return (totalAlkaliMolarA - caMolarA).toFixed(4)
-    
-    default:
-      return ''
+  if (key === 'mg') {
+    // 1/2Mg2+的摩尔含量A = 1/2总硬的摩尔含量A - 1/2Ca2+的摩尔含量A
+    const totalAlkaliMolarA = getMolarContentAValue('totalAlkali')
+    const caMolarA = getMolarContentAValue('ca')
+    if (totalAlkaliMolarA === null || caMolarA === null) return ''
+    return (totalAlkaliMolarA - caMolarA).toFixed(4)
   }
+  
+  // 通用公式: 20 * 差量VA * 摩尔浓度(mol/L)
+  const diffVA = getDiffVAValue(key)
+  if (diffVA === null) return ''
+  const molarConc = formData.value[key + 'Molar']
+  if (molarConc == null || molarConc === '') return ''
+  return (20 * diffVA * molarConc).toFixed(4)
 }
 
 // 获取差量VA的数值（用于其他计算）
@@ -1162,6 +1156,7 @@ function getDiffVAValue(key) {
   const blankDiff = getBlankDiffValue(key)
   
   switch (key) {
+    case 'hco3Phenol':
     case 'hco3Methyl':
     case 'co2Free':
     case 'totalAlkali':
@@ -1176,7 +1171,7 @@ function getDiffVAValue(key) {
       if (blankDiff === null) return null
       const totalAlkaliDiffA = getDiffAValue('totalAlkali')
       if (totalAlkaliDiffA === null) return null
-      return diffA - blankDiff + totalAlkaliDiffA
+      return blankDiff + totalAlkaliDiffA - diffA
     
     case 'co2Corr':
       const hco3MethylDiffA = getDiffAValue('hco3Methyl')
@@ -1190,61 +1185,49 @@ function getDiffVAValue(key) {
 }
 
 // 获取摩尔含量A的数值（用于其他计算如Mg）
+// 通用公式: 20 * 差量VA * 摩尔浓度(mol/L)
 function getMolarContentAValue(key) {
   const diffVA = getDiffVAValue(key)
   if (diffVA === null) return null
-  
-  switch (key) {
-    case 'hco3Methyl':
-    case 'co2Corr':
-      return 0.8672 * diffVA
-    case 'co2Free':
-      return 0.3448 * diffVA
-    case 'cl':
-      return 0.3922 * diffVA
-    case 'totalAlkali':
-    case 'ca':
-    case 'so4':
-      return 0.373 * diffVA
-    default:
-      return null
-  }
+  const molarConc = formData.value[key + 'Molar']
+  if (molarConc == null || molarConc === '') return null
+  return 20 * diffVA * molarConc
 }
 
-// 差量 V平均 - 根据项目类型有不同计算公式
+// 差量 V平均 - 支持手动录入（优先）和自动计算
 function getDiffVAvg(key) {
-  // 获取差量A和差量B的平均数
+  // 所有行先检查手动录入值
+  const manualVal = formData.value[key + 'DiffVAvg']
+  if (manualVal != null && manualVal !== '') {
+    return parseFloat(manualVal).toFixed(4)
+  }
+  
+  // 无手动值时自动计算
   const avgAB = getAvgAB(key)
   if (avgAB === null) return ''
   
-  // 获取空白差量
   const blankDiff = getBlankDiffValue(key)
   
   switch (key) {
-    case 'hco3Methyl':  // HCO3-甲基橙
-    case 'co2Free':     // CO2游
-    case 'totalAlkali': // 1/2总硬
-    case 'ca':          // 1/2Ca2+
-      // V平均 = (差量A + 差量B) / 2
+    case 'hco3Phenol':
+    case 'hco3Methyl':
+    case 'co2Free':
+    case 'totalAlkali':
+    case 'ca':
+    case 'co2Corr':
+    case 'oh':
+    case 'co3':
       return avgAB.toFixed(4)
     
-    case 'cl':          // Cl-
-      // V平均 = (差量A + 差量B) / 2 - 差量空白
+    case 'cl':
       if (blankDiff === null) return ''
       return (avgAB - blankDiff).toFixed(4)
     
-    case 'so4':         // 1/2SO42-
-      // V平均 = 差量空白 + 1/2总硬的差量V平均 - (差量A + 差量B) / 2
+    case 'so4':
       if (blankDiff === null) return ''
       const totalAlkaliVAvg = getDiffVAvgValue('totalAlkali')
       if (totalAlkaliVAvg === null) return ''
       return (blankDiff + totalAlkaliVAvg - avgAB).toFixed(4)
-    
-    case 'co2Corr':     // CO2侵
-      // V平均 = 当前(差量A + 差量B) / 2 - HCO3-甲基橙的差量V平均
-      const hco3MethylVAvg = getDiffVAvgValue('hco3Methyl')
-      if (hco3MethylVAvg === null) return ''
-      return (avgAB - hco3MethylVAvg).toFixed(4)
     
     default:
       return ''
@@ -1269,18 +1252,28 @@ function getDiffBValue(key) {
   return null
 }
 
-// 获取差量V平均的数值（用于其他计算）
+// 获取差量V平均的数值（用于其他计算）- 支持手动录入优先
 function getDiffVAvgValue(key) {
+  // 所有行先检查手动录入值
+  const manualVAvg = formData.value[key + 'DiffVAvg']
+  if (manualVAvg != null && manualVAvg !== '') {
+    return parseFloat(manualVAvg)
+  }
+  
+  // 无手动值时自动计算
   const avgAB = getAvgAB(key)
   if (avgAB === null) return null
   
   const blankDiff = getBlankDiffValue(key)
   
   switch (key) {
+    case 'hco3Phenol':
     case 'hco3Methyl':
     case 'co2Free':
     case 'totalAlkali':
     case 'ca':
+    case 'oh':
+    case 'co3':
       return avgAB
     
     case 'cl':
@@ -1303,74 +1296,39 @@ function getDiffVAvgValue(key) {
   }
 }
 
-// (1/Z)B^Z+ 摩尔含量 mmol/L - 根据项目类型有不同计算公式
+// (1/Z)B^Z+ 摩尔含量 mmol/L = 20 * 差量V平均 * 摩尔浓度
 function getMolarContent(key) {
-  // 获取差量V平均的数值
-  const diffVAvg = getDiffVAvgValue(key)
-  
-  switch (key) {
-    case 'hco3Methyl':  // HCO3-甲基橙
-    case 'co2Corr':     // CO2侵
-    case 'oh':          // OH-
-    case 'co3':         // 1/2CO32-
-      if (diffVAvg === null) return ''
-      return (0.8672 * diffVAvg).toFixed(4)
-    
-    case 'co2Free':     // CO2游
-      if (diffVAvg === null) return ''
-      return (0.3448 * diffVAvg).toFixed(4)
-    
-    case 'cl':          // Cl-
-      if (diffVAvg === null) return ''
-      return (0.3922 * diffVAvg).toFixed(4)
-    
-    case 'totalAlkali': // 1/2总硬
-    case 'ca':          // 1/2Ca2+
-    case 'so4':         // 1/2SO42-
-      if (diffVAvg === null) return ''
-      return (0.373 * diffVAvg).toFixed(4)
-    
-    case 'mg':          // 1/2Mg2+
-      // 1/2Mg2+的摩尔含量 = 1/2总硬的摩尔含量 - 1/2Ca2+的摩尔含量
-      const totalAlkaliMolar = getMolarContentValue('totalAlkali')
-      const caMolar = getMolarContentValue('ca')
-      if (totalAlkaliMolar === null || caMolar === null) return ''
-      return (totalAlkaliMolar - caMolar).toFixed(4)
-    
-    case 'nh4':         // NH4+
-      // 摩尔含量 = 含量 / 18.04，含量 = (吸光度 + 0.0034) / 0.3934
-      const absorbance = formData.value.nh4Absorbance
-      if (absorbance == null) return ''
-      const nh4Content = (absorbance + 0.0034) / 0.3934
-      return (nh4Content / 18.04).toFixed(4)
-    
-    default:
-      return ''
+  if (key === 'mg') {
+    // 1/2Mg2+的摩尔含量 = 1/2总硬的摩尔含量 - 1/2Ca2+的摩尔含量
+    const totalAlkaliMolar = getMolarContentValue('totalAlkali')
+    const caMolar = getMolarContentValue('ca')
+    if (totalAlkaliMolar === null || caMolar === null) return ''
+    return (totalAlkaliMolar - caMolar).toFixed(4)
   }
+  
+  if (key === 'nh4') {
+    // 摩尔含量 = 含量mg/L / 18.04
+    const nh4Content = formData.value.nh4Content
+    if (nh4Content == null || nh4Content === '') return ''
+    return (parseFloat(nh4Content) / 18.04).toFixed(4)
+  }
+  
+  // 通用公式: 20 * 差量V平均 * 摩尔浓度(mol/L)
+  const diffVAvg = getDiffVAvgValue(key)
+  if (diffVAvg === null) return ''
+  const molarConc = formData.value[key + 'Molar']
+  if (molarConc == null || molarConc === '') return ''
+  return (20 * diffVAvg * molarConc).toFixed(4)
 }
 
 // 获取摩尔含量的数值（用于其他计算如Mg）
+// 通用公式: 20 * 差量V平均 * 摩尔浓度(mol/L)
 function getMolarContentValue(key) {
   const diffVAvg = getDiffVAvgValue(key)
   if (diffVAvg === null) return null
-  
-  switch (key) {
-    case 'hco3Methyl':
-    case 'co2Corr':
-    case 'oh':
-    case 'co3':
-      return 0.8672 * diffVAvg
-    case 'co2Free':
-      return 0.3448 * diffVAvg
-    case 'cl':
-      return 0.3922 * diffVAvg
-    case 'totalAlkali':
-    case 'ca':
-    case 'so4':
-      return 0.373 * diffVAvg
-    default:
-      return null
-  }
+  const molarConc = formData.value[key + 'Molar']
+  if (molarConc == null || molarConc === '') return null
+  return 20 * diffVAvg * molarConc
 }
 
 // 含量 ρ mg/L - 根据项目类型有不同计算公式
@@ -1379,6 +1337,7 @@ function getContentMgL(key) {
   const molarContent = getMolarContentValue(key)
   
   switch (key) {
+    case 'hco3Phenol':  // HCO3-酚酞
     case 'hco3Methyl':  // HCO3-甲基橙
       if (molarContent === null) return ''
       return (61.02 * molarContent).toFixed(4)
@@ -1386,6 +1345,10 @@ function getContentMgL(key) {
     case 'co2Free':     // CO2游
       if (molarContent === null) return ''
       return (44 * molarContent).toFixed(4)
+    
+    case 'cl':          // Cl-
+      if (molarContent === null) return ''
+      return (35.46 * molarContent).toFixed(4)
     
     case 'ca':          // 1/2Ca2+
       if (molarContent === null) return ''
@@ -1432,6 +1395,7 @@ function getHardness(key) {
   const molarContent = getMolarContentValue(key)
   
   switch (key) {
+    case 'hco3Phenol':  // HCO3-酚酞
     case 'hco3Methyl':  // HCO3-甲基橙
     case 'totalAlkali': // 1/2总硬
       if (molarContent === null) return ''
