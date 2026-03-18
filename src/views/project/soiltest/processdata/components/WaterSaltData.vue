@@ -123,6 +123,14 @@
                     :icon="Delete"
                     @click="deleteProcessData"
                   >删除</el-button>
+                  <el-button 
+                    v-if="!isEditing && processData" 
+                    type="warning" 
+                    size="small"
+                    icon="View"
+                    :loading="previewing"
+                    @click="handlePreview"
+                  >预览成果表</el-button>
                   <template v-if="isEditing">
                     <el-button type="primary" size="small" :icon="Check" @click="saveProcessData" :loading="saving">保存</el-button>
                     <el-button size="small" :icon="Close" @click="cancelEdit">取消</el-button>
@@ -159,6 +167,10 @@
       </div>
     </div>
   </div>
+
+
+  <!-- 全屏预览组件 -->
+  <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
 </template>
 
 <script setup>
@@ -177,6 +189,9 @@ import {
   delSoilSolubleSaltProcess
 } from '@/api/project/soiltest/soilSolubleSaltProcess'
 import { getAllUserList } from '@/api/project/manage/member'
+import { previewSoilSolubleSaltReport } from '@/api/project/soiltest/reportPreview'
+import { getConfigKey } from '@/api/manage/system/config'
+import '@ranui/preview'
 import { HotTable } from '@handsontable/vue3'
 import 'handsontable/dist/handsontable.full.css'
 import { registerAllModules } from 'handsontable/registry'
@@ -218,6 +233,11 @@ const testerLoading = ref(false)
 const testerOptions = ref([])
 const reviewerLoading = ref(false)
 const reviewerOptions = ref([])
+
+// 预览相关
+const previewing = ref(false)
+const previewRef = ref(null)
+const documentServerUrl = ref('')
 
 // Handsontable 相关
 const hotRef = ref(null)
@@ -505,6 +525,9 @@ const filteredTreeData = computed(() => {
 onMounted(() => {
   fetchEntrustList()
   fetchSampleData()
+  getConfigKey('sys.document.server').then(res => {
+    if (res.msg) documentServerUrl.value = res.msg
+  }).catch(e => console.warn('获取文档服务地址失败:', e))
 })
 
 // 监听tab切换，加载过程数据
@@ -1150,6 +1173,54 @@ async function saveProcessData() {
     ElMessage.error('保存失败')
   } finally {
     saving.value = false
+  }
+}
+
+// 预览成果表
+async function handlePreview() {
+  if (!selectedSample.value?.id) {
+    ElMessage.warning('请先选择取样')
+    return
+  }
+  previewing.value = true
+  try {
+    const res = await previewSoilSolubleSaltReport(selectedSample.value.id)
+    if (res.code === 200 && res.data) {
+      await openRPreview(res.data)
+    } else {
+      ElMessage.error(res.msg || '预览失败')
+    }
+  } catch (error) {
+    console.error('预览失败:', error)
+    ElMessage.error('预览失败: ' + (error.message || '未知错误'))
+  } finally {
+    previewing.value = false
+  }
+}
+
+async function openRPreview(filePath) {
+  const el = previewRef.value
+  if (!el) { ElMessage.warning('预览组件未就绪'); return }
+  const url = filePath.startsWith('/profile') ? filePath : (import.meta.env.VITE_APP_BASE_API + filePath)
+  const fileName = decodeURIComponent(filePath.split('/').pop()) || '成果表.xls'
+  if (!el.preview) { el.setAttribute('src', ''); await new Promise(r => setTimeout(r, 80)) }
+  if (el.preview) {
+    el.preview.style.display = 'block'
+    if (el._loadingElement) { el.preview.appendChild(el._loadingElement); el._loadingElement.style.setProperty('display', 'block') }
+    if (el.previewContextPdf && el.previewContext && el.previewContext.contains(el.previewContextPdf)) { el.previewContext.removeChild(el.previewContextPdf) }
+    el.previewContextPdf = document.createElement('div')
+    el.previewContextPdf.setAttribute('class', 'r-preview-context-pdf')
+    el.previewContext?.appendChild(el.previewContextPdf)
+    if (el.previewIframe) { el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads') }
+  }
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const file = new File([blob], fileName, { type: blob.type })
+    el.handleFile(file)
+  } catch (e) {
+    console.error('预览文件加载失败:', e)
+    el.setAttribute('src', url)
   }
 }
 </script>

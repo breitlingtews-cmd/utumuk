@@ -61,6 +61,7 @@
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           <el-button type="success" icon="Upload" @click="handleUpload">上传数据</el-button>
           <el-button type="danger" icon="Delete" @click="handleDeleteAll">删除项目数据</el-button>
+          <el-button type="warning" icon="View" :loading="previewing" @click="handlePreview">预览成果表</el-button>
 
         </el-form-item>
       </el-form>
@@ -80,6 +81,10 @@
       />
     </div>
   </div>
+
+
+  <!-- 全屏预览组件 -->
+  <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
 </template>
 
 <script setup>
@@ -91,6 +96,9 @@ import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { listRockPointLoadOriginal, importRockPointLoadOriginal, delRockPointLoadOriginalByProject } from '@/api/project/soiltest/original'
+import { previewRockPointLoadReport } from '@/api/project/soiltest/reportPreview'
+import { getConfigKey } from '@/api/manage/system/config'
+import '@ranui/preview'
 import useProjectStore from '@/store/modules/project'
 
 registerAllModules()
@@ -108,6 +116,11 @@ const uploadDialogVisible = ref(false)
 const uploading = ref(false)
 const uploadRef = ref(null)
 const uploadFile = ref(null)
+
+// 预览相关
+const previewing = ref(false)
+const previewRef = ref(null)
+const documentServerUrl = ref('')
 
 
 const queryParams = ref({
@@ -173,6 +186,9 @@ const tableSettings = computed(() => ({
 
 onMounted(() => {
   getList()
+  getConfigKey('sys.document.server').then(res => {
+    if (res.msg) documentServerUrl.value = res.msg
+  }).catch(e => console.warn('获取文档服务地址失败:', e))
 })
 
 
@@ -301,6 +317,53 @@ async function handleDeleteAll() {
   }
 }
 
+// 预览成果表
+async function handlePreview() {
+  if (!projectStore.id) {
+    ElMessage.warning('请先选择项目')
+    return
+  }
+  previewing.value = true
+  try {
+    const res = await previewRockPointLoadReport(projectStore.id)
+    if (res.code === 200 && res.data) {
+      await openRPreview(res.data)
+    } else {
+      ElMessage.error(res.msg || '预览失败')
+    }
+  } catch (error) {
+    console.error('预览失败:', error)
+    ElMessage.error('预览失败: ' + (error.message || '未知错误'))
+  } finally {
+    previewing.value = false
+  }
+}
+
+async function openRPreview(filePath) {
+  const el = previewRef.value
+  if (!el) { ElMessage.warning('预览组件未就绪'); return }
+  const url = filePath.startsWith('/profile') ? filePath : (import.meta.env.VITE_APP_BASE_API + filePath)
+  const fileName = decodeURIComponent(filePath.split('/').pop()) || '成果表.xls'
+  if (!el.preview) { el.setAttribute('src', ''); await new Promise(r => setTimeout(r, 80)) }
+  if (el.preview) {
+    el.preview.style.display = 'block'
+    if (el._loadingElement) { el.preview.appendChild(el._loadingElement); el._loadingElement.style.setProperty('display', 'block') }
+    if (el.previewContextPdf && el.previewContext && el.previewContext.contains(el.previewContextPdf)) { el.previewContext.removeChild(el.previewContextPdf) }
+    el.previewContextPdf = document.createElement('div')
+    el.previewContextPdf.setAttribute('class', 'r-preview-context-pdf')
+    el.previewContext?.appendChild(el.previewContextPdf)
+    if (el.previewIframe) { el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads') }
+  }
+  try {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    const file = new File([blob], fileName, { type: blob.type })
+    el.handleFile(file)
+  } catch (e) {
+    console.error('预览文件加载失败:', e)
+    el.setAttribute('src', url)
+  }
+}
 
 </script>
 
