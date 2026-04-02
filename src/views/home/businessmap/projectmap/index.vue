@@ -38,7 +38,7 @@
               <el-icon :size="16">
                 <user-filled />
               </el-icon>
-              项目负责人
+              项目负责�?
             </template>
             {{ popupProjectInfo.professionalLeaderName }}
           </el-descriptions-item>
@@ -59,25 +59,25 @@
               <el-icon :size="16">
                 <tickets />
               </el-icon>
-              项目状态
+              项目状�?
             </template>
             <el-tag
                 type="info"
-                v-if="popupProjectInfo.projectStage == '未开始'"
-            >未开始</el-tag
+                v-if="popupProjectInfo.projectStage == '未开�?"
+            >未开�?/el-tag
             >
-            <el-tag  v-if="popupProjectInfo.projectStage == '进行中'"
-            >进行中</el-tag
+            <el-tag  v-if="popupProjectInfo.projectStage == '进行�?"
+            >进行�?/el-tag
             >
             <el-tag
                 type="warning"
-                v-if="popupProjectInfo.projectStage == '暂停中'"
-            >暂停中</el-tag
+                v-if="popupProjectInfo.projectStage == '暂停�?"
+            >暂停�?/el-tag
             >
             <el-tag
                 type="success"
-                v-if="popupProjectInfo.projectStage == '已完成'"
-            >已完成</el-tag
+                v-if="popupProjectInfo.projectStage == '已完�?"
+            >已完�?/el-tag
             >
           </el-descriptions-item>
           <el-descriptions-item>
@@ -86,7 +86,7 @@
               <el-icon :size="16">
                 <office-building />
               </el-icon>
-              项目开始时间
+              项目开始时�?
             </template>
             {{ popupProjectInfo.projectPlanStartTime? parseTime(popupProjectInfo.projectPlanStartTime) : '' }}
           </el-descriptions-item>
@@ -128,7 +128,7 @@
             'border-bottom': '1px RGBA(199, 199, 199, 1) solid',
           }"
         >
-          <el-table-column prop="measureBoreId" label="缩略图" width="80">
+          <el-table-column prop="measureBoreId" label="缩略�? width="80">
             <template #default="scope">
               <div style="text-align: center; width: 100%">
                 <el-image
@@ -162,12 +162,12 @@
 
     </div>
     
-    <!-- 顶部项目搜索框 -->
+    <!-- 顶部项目搜索�?-->
     <div class="project-search-container">
       <div class="search-box">
         <el-input
             v-model="searchKeyword"
-            placeholder="请输入项目名称搜索"
+            placeholder="请输入项目名称搜�?
             clearable
             @input="handleSearch"
             @clear="handleSearchClear"
@@ -179,7 +179,7 @@
       <!-- 搜索结果列表 -->
       <div v-if="searchResultList.length > 0 && searchKeyword" class="search-result-list">
         <div class="result-header">
-          <span>搜索结果（{{ searchResultList.length }}）</span>
+          <span>搜索结果（{{ searchResultList.length }}�?/span>
           <el-icon @click="handleSearchClear" class="close-icon"><Close /></el-icon>
         </div>
         <div class="result-items">
@@ -202,7 +202,7 @@
         </div>
       </div>
       
-      <!-- 无结果提示 -->
+      <!-- 无结果提�?-->
       <div v-if="searchKeyword && searchResultList.length === 0" class="search-no-result">
         <el-empty description="未找到匹配的项目" :image-size="80"></el-empty>
       </div>
@@ -242,7 +242,7 @@
         <div class="bore-list-tiltle" >项目列表</div>
         <div class="mapPjList">
           <div class="listItem">
-            <div class="itemimage">缩略图</div>
+            <div class="itemimage">缩略�?/div>
             <div class="itemPjName">项目名称</div>
           </div>
 
@@ -327,13 +327,13 @@ let annotateMapLayer
 let vectorSource
 // 矢量数据,
 let vectorLayer
-//矢量资源类
+//矢量资源�?
 //气泡
 let popup
 
 const popupType = ref('UNIQUE')
 
-// 聚合点列表
+// 聚合点列�?
 const cilikFeatureList = ref([])
 // 聚合气泡分页参数
 const clusterPageNum = ref(1)
@@ -346,7 +346,7 @@ const paginatedClusterList = computed(() => {
   return cilikFeatureList.value.slice(start, end)
 })
 
-// 气泡窗项目信息
+// 气泡窗项目信�?
 const popupProjectInfo = ref({
   projectId: -1,
   projectType: "",
@@ -384,15 +384,15 @@ onMounted(() => {
   })
 })
 
-// 初始化地图
+// 初始化地�?
 function initMap() {
   view = new View({
-    projection: "EPSG:4326", //使用这个坐标系
+    projection: "EPSG:4326", //使用这个坐标�?
     center: [114.280485, 30.280073],
     zoom: 5,
     maxZoom: 18,
     minZoom: 1,
-    //1.设置缩放级别为整数
+    //1.设置缩放级别为整�?
     constrainResolution: true,
     //2.关闭无级缩放地图
     smoothResolutionConstraint: false,
@@ -403,7 +403,7 @@ function initMap() {
   })
 
   //tdtxyz
-  let url = 'http://t{0-5}.tianditu.com/DataServer?x={x}&y={y}&l={z}'
+  let url = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
   url = `${url}&T=vec_c&tk=26d2e97bdbaa68c5a47117f95eff0d98`
   const source = new XYZ({
     url: url,
@@ -413,7 +413,7 @@ function initMap() {
     source: source
   })
 
-  let url2 = "http://t{0-5}.tianditu.com/DataServer?x={x}&y={y}&l={z}";
+  let url2 = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
   url2 = `${url2}&T=cva_c&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
   const sourceCVA = new XYZ({
     url: url2,
@@ -471,7 +471,7 @@ function initMap() {
   map.addLayer(vectorLayer)
 
   // map添加事件
-  //移入元素时触发事件
+  //移入元素时触发事�?
   map.on('pointermove', (evt) => {
     map.getTargetElement().style.cursor = map.hasFeatureAtPixel(evt.pixel)
         ? 'pointer'
@@ -489,7 +489,7 @@ function initMap() {
   map.addOverlay(popup);
 
   // 绑定点击事件
-  // 点击地图事件  返回数据点击处所包含的 要素
+  // 点击地图事件  返回数据点击处所包含�?要素
   map.on('click', (evt) => {
     const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature) {
       return feature;
@@ -511,7 +511,7 @@ function initMap() {
         popupShow.value = true;
 
         cilikFeatureList.value = features;
-        // 重置分页到第一页
+        // 重置分页到第一�?
         clusterPageNum.value = 1;
 
       }
@@ -565,7 +565,7 @@ function setPoint(projecInfo) {
  */
 function handleClusterPageChange(page) {
   clusterPageNum.value = page
-  // paginatedClusterList 会自动更新
+  // paginatedClusterList 会自动更�?
 }
 
 /**
@@ -593,7 +593,7 @@ function handleSearch() {
     return
   }
   
-  // 本地模糊检索
+  // 本地模糊检�?
   const keyword = searchKeyword.value.trim().toLowerCase()
   searchResultList.value = projectList.value.filter(project => {
     return project.projectName && project.projectName.toLowerCase().includes(keyword)
@@ -609,13 +609,13 @@ function handleSearchClear() {
 }
 
 /**
- * 点击搜索结果项
+ * 点击搜索结果�?
  */
 function handleSearchResultClick(project) {
   // 关闭搜索结果
   handleSearchClear()
   
-  // 飞向项目位置并显示气泡
+  // 飞向项目位置并显示气�?
   flyToByList(project)
 }
 
@@ -632,7 +632,7 @@ function flyToByList(projectInfo){
 }
 
 
-//巡航到项目项目
+//巡航到项目项�?
 function flyToByMap(value){
   console.log("value",value)
   flyTo(value.values_.geometry.extent_[0],value.values_.geometry.extent_[1])
@@ -651,11 +651,11 @@ function flyToByMap(value){
 // 飞向中心点x
 function flyTo(x,y){
   console.log("x",x,"y",y)
-  map.getView().animate({ // 只设置需要的属性即可
-    center: [x,y], // 中心点
+  map.getView().animate({ // 只设置需要的属性即�?
+    center: [x,y], // 中心�?
     zoom: 15, // 缩放级别
     rotation: undefined, // 缩放完成view视图旋转弧度
-    duration:2000 // 缩放持续时间，默认不需要设置
+    duration:2000 // 缩放持续时间，默认不需要设�?
   })
 
 }
@@ -719,12 +719,12 @@ p:hover {
   margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  /* 隐藏滚动条 - Webkit 浏览器（Chrome、Safari） */
+  /* 隐藏滚动�?- Webkit 浏览器（Chrome、Safari�?*/
   scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE 和 Edge */
+  -ms-overflow-style: none; /* IE �?Edge */
 }
 .mapPjList::-webkit-scrollbar {
-  display: none; /* Webkit 浏览器 */
+  display: none; /* Webkit 浏览�?*/
 }
 .poccesHandler :deep(.el-checkbox) {
   margin-right: 12px;
@@ -770,7 +770,7 @@ p:hover {
   right: 8px;
 }
 .ol-popup-closer:after {
-  content: "✖";
+  content: "�?;
 }
 .popup-pagination {
   margin-top: 10px;
@@ -957,7 +957,7 @@ p:hover {
 .result-items {
   overflow-y: auto;
   max-height: 340px;
-  /* 隐藏滚动条 */
+  /* 隐藏滚动�?*/
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
@@ -1016,7 +1016,7 @@ p:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 无结果提示 */
+/* 无结果提�?*/
 .search-no-result {
   margin-top: 10px;
   background: rgba(255, 255, 255, 0.98);

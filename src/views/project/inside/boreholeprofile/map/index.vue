@@ -56,14 +56,14 @@ let baseMapLayer;
 //中文标记
 let annotateMapLayer;
 
-// 绘画元素交互类
+// 绘画元素交互�?
 let drawColletion;
-// 绘画图展示图层
+// 绘画图展示图�?
 let drawLayer;
 //绘制的矢量资源类
 let drawVectorSource;
 
-//  气泡窗是否显示
+//  气泡窗是否显�?
 const popupShow = ref(false);
 
 //钻孔图层
@@ -85,17 +85,17 @@ onMounted(() => {
   });
 });
 
-// 监视 currentBoreholeId 的变化
+// 监视 currentBoreholeId 的变�?
 watch(
   () => props.currentBoreholeId,
   (newIds) => {
-    console.log("发生变化了", newIds);
+    console.log("发生变化�?, newIds);
     drawVectorSource.clear();
     if (newIds && newIds.length > 0) {
-      // 查找并排序钻孔
+      // 查找并排序钻�?
       const sortedPoints = newIds
         .map((id) => drillHolePointList.find((dh) => dh.id === id))
-        .filter((dh) => dh); // 过滤未找到的项
+        .filter((dh) => dh); // 过滤未找到的�?
 
       // 创建 LineString
       if (sortedPoints.length > 1) {
@@ -107,7 +107,7 @@ watch(
             }
             return null;
           })
-          .filter((coord) => coord !== null); // 过滤无效或无坐标的结果
+          .filter((coord) => coord !== null); // 过滤无效或无坐标的结�?
         const lineString = new LineString(coordinates);
         const feature = new Feature(lineString);
 
@@ -115,7 +115,7 @@ watch(
         feature.setStyle(
           new Style({
             stroke: new Stroke({
-              color: "green", // 线颜色
+              color: "green", // 线颜�?
               width: 3, // 线宽
             }),
           })
@@ -136,10 +136,10 @@ watch(
   }
 );
 
-// 初始化地图
+// 初始化地�?
 function initMap() {
   view = new View({
-    projection: "EPSG:3857", //使用这个坐标系
+    projection: "EPSG:3857", //使用这个坐标�?
     center: [11891522.70151938, 4188905.113274649],
     zoom: 5,
     maxZoom: 23,
@@ -151,7 +151,7 @@ function initMap() {
   });
 
   //tdtxyz
-  let url = "http://t{0-5}.tianditu.com/DataServer?x={x}&y={y}&l={z}";
+  let url = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
   url = `${url}&T=vec_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
   const source = new XYZ({
     url: url,
@@ -161,7 +161,7 @@ function initMap() {
     source: source,
   });
 
-  let url2 = "http://t{0-5}.tianditu.com/DataServer?x={x}&y={y}&l={z}";
+  let url2 = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
   url2 = `${url2}&T=cva_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
   const sourceCVA = new XYZ({
     url: url2,
@@ -181,7 +181,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: "#fd6c40",
-        lineCap: "round", // 设置线的两端为圆头
+        lineCap: "round", // 设置线的两端为圆�?
         width: 1,
       }),
 
@@ -207,7 +207,7 @@ function initMap() {
   });
   selectClickBydrillHole.on("select", cickDrillHole);
   map.addInteraction(selectClickBydrillHole);
-  //移入元素时触发事件 变手
+  //移入元素时触发事�?变手
   map.on("pointermove", (evt) => {
     map.getTargetElement().style.cursor = map.hasFeatureAtPixel(evt.pixel)
       ? "pointer"
@@ -219,11 +219,11 @@ function initMap() {
 function flyTo(x, y) {
   console.log("x", x, "y", y);
   map.getView().animate({
-    // 只设置需要的属性即可
-    center: [x, y], // 中心点
+    // 只设置需要的属性即�?
+    center: [x, y], // 中心�?
     zoom: 15, // 缩放级别
     rotation: undefined, // 缩放完成view视图旋转弧度
-    duration: 2000, // 缩放持续时间，默认不需要设置
+    duration: 2000, // 缩放持续时间，默认不需要设�?
   });
 }
 
@@ -305,7 +305,7 @@ function drillHoleClickStyle(feature) {
 function mergeDrillHoleList(resultList) {
   let newJson = drillHolePointList.concat(resultList);
 
-  // let newJson:object[] = []; //盛放去重后数据的新数组
+  // let newJson:object[] = []; //盛放去重后数据的新数�?
   drillHolePointList = [];
   newJson.forEach((element1) => {
     let flag = true; //建立标记，判断数据是否重复，true为不重复
@@ -317,7 +317,7 @@ function mergeDrillHoleList(resultList) {
     });
     if (flag) {
       //判断是否重复
-      drillHolePointList.push(element1); //不重复的放入新数组。  新数组的内容会继续进行上边的循环。
+      drillHolePointList.push(element1); //不重复的放入新数组�? 新数组的内容会继续进行上边的循环�?
     }
   });
   drillHoleLayerSetPoint();
@@ -487,7 +487,7 @@ function drillHoleLayerSetPoint() {
 }
 
 .ol-popup-closer:after {
-  content: "✖";
+  content: "�?;
 }
 
 .project_map {

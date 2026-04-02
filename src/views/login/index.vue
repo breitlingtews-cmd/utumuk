@@ -52,6 +52,10 @@
               <img :src="codeUrl" @click="getCode" class="login-code-img"/>
             </div>
           </el-form-item>
+          <div v-if="loginErrorMsg" class="login-error-tip">
+            <el-icon><WarningFilled /></el-icon>
+            <span>{{ loginErrorMsg }}</span>
+          </div>
           <div class="login-option">
             <div class="login-option-left">
               <el-checkbox v-model="userNameOrPhoneLoginForm.rememberMe" style="margin:0px 0px 25px 0px;">记住密码
@@ -150,6 +154,7 @@ import useUserStore from '@/store/modules/user'
 import Logo from '@/assets/logo/logo.png'
 import VueQrcode from 'vue-qrcode'
 import {ref} from "vue";
+import {WarningFilled} from '@element-plus/icons-vue'
 //企业微信登录
 import * as ww from "@wecom/jssdk";
 
@@ -222,6 +227,8 @@ const cropLogin = ref(false);
 const redirect = ref(undefined);
 // 密码可见性控制
 const passwordVisible = ref(false);
+// 登录错误提示信息
+const loginErrorMsg = ref('');
 
 // let wwLogin = null
 onMounted(() => {
@@ -356,6 +363,8 @@ function handleUserNameOrPhoneLogin() {
     if (valid) {
       console.log('用户名登录校验完成')
       loading.value = true;
+      // 清空之前的错误提示
+      loginErrorMsg.value = '';
       // 勾选了需要记住密码设置在 cookie 中设置记住用户名和密码
       if (userNameOrPhoneLoginForm.value.rememberMe) {
         Cookies.set("username", userNameOrPhoneLoginForm.value.username, {expires: 30});
@@ -396,8 +405,13 @@ function handleUserNameOrPhoneLogin() {
         //是否弱密码
         otherQueryParams.strongPassword = strongPassword
         router.push({path: redirect.value || "/", query: otherQueryParams});
-      }).catch(() => {
+      }).catch((error) => {
         loading.value = false;
+        // 提取后端返回的错误消息并展示在表单内
+        const errMsg = error?.message || error?.msg || (typeof error === 'string' ? error : '');
+        if (errMsg) {
+          loginErrorMsg.value = errMsg;
+        }
         // 重新获取验证码
         if (captchaEnabled.value) {
           getCode();
@@ -816,5 +830,36 @@ img {
   line-height: 140%;
   margin-top: 24px;
   text-align: center;
+}
+
+.login-error-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background-color: #fef0f0;
+  border: 1px solid #fde2e2;
+  border-radius: 4px;
+  color: #f56c6c;
+  font-size: 13px;
+  line-height: 1.4;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.login-error-tip .el-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
