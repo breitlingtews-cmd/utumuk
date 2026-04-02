@@ -94,15 +94,15 @@ let baseMapLayer
 let annotateMapLayer
 
 
-// 绘画元素交互�?
+// 绘画元素交互类
 let drawColletion
-// 绘画图展示图�?
+// 绘画图展示图层
 let drawLayer
 //绘制的矢量资源类
 let drawVectorSource
 //气泡
 let popup
-//  气泡窗是否显�?
+//  气泡窗是否显示
 const popupShow = ref(false);
 
 const kmlDialogVisible = ref(false)
@@ -113,9 +113,9 @@ const uploadKmlBtn = ref(false)
 
 const fileItem = ref(null)
 
-//缓冲区资�?
+//缓冲区资源
 let bufferSource;
-//缓冲区图�?
+//缓冲区图层
 let bufferLayer;
 
 
@@ -133,7 +133,7 @@ let drillHoleSource;
 let drillHoleLayer;
 
 
-//钻孔，设计钻�?图层
+//钻孔，设计钻孔 图层
 let drillDesignSource;
 let drillDesignLayer
 
@@ -163,7 +163,7 @@ onMounted(() => {
   })
   watchEffect(() => {
     if (props.boreholeId && props.extraAttr) {
-      // 飞到中心�?先判断是否有设计坐标 再判断是否有测量坐标
+      // 飞到中心点 先判断是否有设计坐标 再判断是否有测量坐标
       const designPoint = drillHolePointList.find(item => item.id === props.boreholeId);
       const measurePoint = zkMeasurePointList.find(item => item.boreholeId === props.boreholeId);
 
@@ -178,13 +178,13 @@ onMounted(() => {
         console.log('coordinates', coordinates)
         flyTo(coordinates[0], coordinates[1])
       } else {
-        ElMessage.warning('该钻孔没有坐标信�?)
+        ElMessage.warning('该钻孔没有坐标信息')
       }
     }
   })
 })
 
-// 监听showMeasure的变�?
+// 监听showMeasure的变化
 watch(showMeasure, (newValue, oldValue) => {
   if (newValue) {
     addMeasureFeatures();  // 当showMeasure为true时，添加特征
@@ -193,10 +193,10 @@ watch(showMeasure, (newValue, oldValue) => {
   }
 });
 
-// 初始化地�?
+// 初始化地图
 function initMap() {
   view = new View({
-    projection: "EPSG:3857", //使用这个坐标�?
+    projection: "EPSG:3857", //使用这个坐标系
     center: [11891522.70151938, 4188905.113274649],
     zoom: 5,
     maxZoom: 24,
@@ -239,7 +239,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fd6c40',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 1
       }),
 
@@ -251,14 +251,14 @@ function initMap() {
   map.addLayer(drawLayer)
 
 
-  // 缓冲区图�?
+  // 缓冲区图层
   bufferSource = new VectorSource();
   bufferLayer = new VectorLayer({
     source: bufferSource,
     style: new Style({
       stroke: new Stroke({
         color: 'red',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 2
       }),
 
@@ -278,7 +278,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: 'red',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 2
       }),
 
@@ -297,7 +297,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fff700',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 4
       }),
       fill: new Fill({
@@ -332,7 +332,7 @@ function initMap() {
   selectClickBymileage.on("select", cickMileage);
 
 
-  //移入元素时触发事�?变手
+  //移入元素时触发事件 变手
   map.on('pointermove', (evt) => {
     map.getTargetElement().style.cursor = map.hasFeatureAtPixel(evt.pixel)
         ? 'pointer'
@@ -349,7 +349,7 @@ function initMap() {
     stopEvent: false,
   });
   map.addOverlay(popup);
-  // 点击地图事件  返回数据点击处所包含�?要素
+  // 点击地图事件  返回数据点击处所包含的 要素
   map.on('click', (evt) => {
     const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature) {
       return feature;
@@ -378,7 +378,7 @@ function initMap() {
 
   map.addLayer(drillHoleLayer)
 
-  // 去掉了点击时的样�?
+  // 去掉了点击时的样式
 
   // const selectClickBydrillHole = new Select({
   //   layers: [drillHoleLayer],
@@ -398,7 +398,7 @@ function initMap() {
   map.addLayer(drillDesignLayer)
 
 
-  // 查询所有钻�?画出钻孔
+  // 查询所有钻孔,画出钻孔
   getBoreHoleListWithGeom(projectStore.id).then((res) => {
     console.log('初始钻孔列表', res)
     if (res.code === 200) {
@@ -407,7 +407,7 @@ function initMap() {
     }
   })
 
-  // 查询所有钻孔测�?画出钻孔
+  // 查询所有钻孔测量,画出钻孔
   getZkMeasureListWithGeom(projectStore.id).then((res) => {
     console.log('初始钻孔测量列表', res)
     if (res.code === 200) {
@@ -424,7 +424,7 @@ function initMap() {
   baseMapLayer = new TileLayer({
     source: vecSource,
     visible: !isImageMap.value,
-    zIndex: 0  // 设置最低层�?
+    zIndex: 0  // 设置最低层级
   })
 
   let imgUrl = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=img_w'
@@ -435,7 +435,7 @@ function initMap() {
   const imgLayer = new TileLayer({
     source: imgSource,
     visible: isImageMap.value,
-    zIndex: 0  // 设置最低层�?
+    zIndex: 0  // 设置最低层级
   })
 
   let vecAnnoUrl = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cva_w"
@@ -466,7 +466,7 @@ function initMap() {
   map.addLayer(imgAnnoLayer)
   map.addLayer(annotateMapLayer)
 
-  // 其他矢量图层设置更高�?zIndex
+  // 其他矢量图层设置更高的 zIndex
   drawLayer.setZIndex(10);
   bufferLayer.setZIndex(11);
   kmlLayer.setZIndex(12);
@@ -487,11 +487,11 @@ function initMap() {
 // 飞向中心点x
 function flyTo(x, y) {
   console.log("x", x, "y", y)
-  map.getView().animate({ // 只设置需要的属性即�?
-    center: [x, y], // 中心�?
+  map.getView().animate({ // 只设置需要的属性即可
+    center: [x, y], // 中心点
     zoom: 15, // 缩放级别
     rotation: undefined, // 缩放完成view视图旋转弧度
-    duration: 2000 // 缩放持续时间，默认不需要设�?
+    duration: 2000 // 缩放持续时间，默认不需要设置
   })
 
 }
@@ -499,8 +499,8 @@ function flyTo(x, y) {
 // 点击桩号触发事件
 function cickMileage(e) {
 
-  // let coordinate = e.mapBrowserEvent.coordinate; //获取选择的坐�?
-  // let properties = e.selected[0].getProperties(); //获取当前要素的所有属�?
+  // let coordinate = e.mapBrowserEvent.coordinate; //获取选择的坐标
+  // let properties = e.selected[0].getProperties(); //获取当前要素的所有属性
   // console.log(e.selected[0].style)
   if (e.selected[0]) {
     mileagePoint = e.selected[0].getGeometry()
@@ -634,9 +634,9 @@ function drillHoleMeasureStyle(feature) {
 
 // 画图
 function draw(type) {
-  console.log('绘制�?)
+  console.log('绘制中')
   if (type == 'LineString') {
-    proxy.$message.info("绘制多段�?双击结束!")
+    proxy.$message.info("绘制多段线,双击结束!")
   }
   map.removeInteraction(drawColletion);
   drawVectorSource.clear();
@@ -659,13 +659,13 @@ function draw(type) {
 
   map.addInteraction(drawColletion);
 
-  //  绘制完成时触发事�?
+  //  绘制完成时触发事件
   drawColletion.addEventListener('drawend', e => {
     console.log('绘制完成')
     map.removeInteraction(drawColletion);
     let geGeometry = e.feature.getGeometry()
     console.log(e.feature.getGeometry() instanceof Circle)
-    // 圆查�?
+    // 圆查询
     if (geGeometry instanceof Circle) {
       console.log('圆形区域查询')
       let radius = geGeometry.getRadius();
@@ -680,22 +680,22 @@ function draw(type) {
           mergeDrillHoleList(res.pointList)
         }
       })
-      // 多边形查�?
+      // 多边形查询
     } else if (geGeometry instanceof Polygon) {
-      console.log('多边形区域查�?)
+      console.log('多边形区域查询')
 
       QueryBoreByPolygon({
         projectId: projectStore.id,
         polygon: geGeometry['flatCoordinates'],
       }).then((res) => {
-        console.log('多边形生成数�?, res)
+        console.log('多边形生成数据', res)
         if (res.code == 200) {
           mergeDrillHoleList(res.pointList)
         }
       })
     } else if (geGeometry instanceof LineString) {
       console.log('绘制线段完成')
-      proxy.$message.info("绘制多段�?双击结束!")
+      proxy.$message.info("绘制多段线,双击结束!")
       lineString = geGeometry;
       console.log(geGeometry);
       console.log(drawVectorSource)
@@ -727,11 +727,11 @@ function clearDraw(type) {
   }
 }
 
-// 绘制缓冲�?
+// 绘制缓冲区
 function drawLineBuffer() {
-  console.log('绘制缓冲�?)
+  console.log('绘制缓冲区')
   if (!lineString) {
-    proxy.$message.error("未选择线元�?)
+    proxy.$message.error("未选择线元素")
     return;
   }
 
@@ -756,7 +756,7 @@ function drawLineBuffer() {
         projectId: projectStore.id,
         polygon: new Polygon(polygon)['flatCoordinates'],
       }).then((res) => {
-        console.log('多边形生成数�?, res)
+        console.log('多边形生成数据', res)
         if (res.code == 200) {
           mergeDrillHoleList(res.pointList)
         }
@@ -767,11 +767,11 @@ function drawLineBuffer() {
 }
 
 
-// 生成�?
+// 生成桩
 function generateMileage() {
   console.log(map.getView().getCenter())
   if (!lineString) {
-    proxy.$message.error("未选择线元�?)
+    proxy.$message.error("未选择线元素")
     return;
   }
 
@@ -824,7 +824,7 @@ function generateMileage() {
   })
 }
 
-// 桩位缓冲�?
+// 桩位缓冲区
 function mileageBuufer() {
   if (!mileagePoint) {
     proxy.$message.error("未选择桩位")
@@ -856,7 +856,7 @@ function mileageBuufer() {
 function mergeDrillHoleList(resultList) {
   let newJson = drillHolePointList.concat(resultList);
 
-  // let newJson:object[] = []; //盛放去重后数据的新数�?
+  // let newJson:object[] = []; //盛放去重后数据的新数组
   drillHolePointList = [];
   newJson.forEach(element1 => {
     let flag = true;  //建立标记，判断数据是否重复，true为不重复
@@ -866,7 +866,7 @@ function mergeDrillHoleList(resultList) {
       }
     });
     if (flag) { //判断是否重复
-      drillHolePointList.push(element1); //不重复的放入新数组�? 新数组的内容会继续进行上边的循环�?
+      drillHolePointList.push(element1); //不重复的放入新数组。  新数组的内容会继续进行上边的循环。
     }
   });
   drillHoleLayerSetPoint()
@@ -877,7 +877,7 @@ function mergeDrillHoleList(resultList) {
 function mergeZkMeasureList(resultList) {
   let newJson = zkMeasurePointList.concat(resultList);
 
-  // let newJson:object[] = []; //盛放去重后数据的新数�?
+  // let newJson:object[] = []; //盛放去重后数据的新数组
   zkMeasurePointList = [];
   newJson.forEach(element1 => {
     let flag = true;  //建立标记，判断数据是否重复，true为不重复
@@ -887,7 +887,7 @@ function mergeZkMeasureList(resultList) {
       }
     });
     if (flag) { //判断是否重复
-      zkMeasurePointList.push(element1); //不重复的放入新数组�? 新数组的内容会继续进行上边的循环�?
+      zkMeasurePointList.push(element1); //不重复的放入新数组。  新数组的内容会继续进行上边的循环。
     }
   });
   zkMeasureLayerSetPoint()
@@ -938,7 +938,7 @@ function zkMeasureLayerSetPoint() {
 
 
 function addMeasureFeatures() {
-  // 查询所有钻孔测�?画出钻孔
+  // 查询所有钻孔测量,画出钻孔
   getZkMeasureListWithGeom(projectStore.id).then((res) => {
     console.log('初始钻孔测量列表', res)
     if (res.code === 200) {
@@ -949,18 +949,18 @@ function addMeasureFeatures() {
 }
 
 function removeAllMeasureTypeFeatures() {
-  // 获取所有特�?
+  // 获取所有特征
   const allFeatures = drillHoleSource.getFeatures();
 
-  // 过滤出类型为 'measure' 的特�?
+  // 过滤出类型为 'measure' 的特征
   const measureFeatures = allFeatures.filter(feature => feature.get('type') === 'measure');
 
-  // 从源中移除所�?'measure' 类型的特�?
+  // 从源中移除所有 'measure' 类型的特征
   measureFeatures.forEach(feature => {
     drillHoleSource.removeFeature(feature);
   });
 
-  console.log('所有测量点类型的特征已被移�?);
+  console.log('所有测量点类型的特征已被移除');
 }
 
 // kml文件变化
@@ -1150,7 +1150,7 @@ function readKml() {
 }
 
 .ol-popup-closer:after {
-  content: "�?;
+  content: "✖";
 }
 
 .project_map {

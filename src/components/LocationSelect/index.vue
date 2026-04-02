@@ -92,7 +92,7 @@ import {defaults, FullScreen, Rotate, Zoom, ZoomSlider} from "ol/control";
 
 //位置描述
 const projectLocation = ref('')
-// 经纬度坐�?
+// 经纬度坐标
 const projectCoordinates = ref('')
 const projectArea = ref('')
 let view = null
@@ -150,12 +150,12 @@ onMounted(() => {
 function initMap() {
   console.log('----------加载位置地图--------------')
   view = new View({
-    projection: 'EPSG:4326', // 使用这个坐标�?
+    projection: 'EPSG:4326', // 使用这个坐标系
     center: [114.280485, 30.280073],
     zoom: 5,
     maxZoom: 23,
     minZoom: 1,
-    // 1.设置缩放级别为整�?
+    // 1.设置缩放级别为整数
     // constrainResolution: true,
     // 2.关闭无级缩放地图
     // smoothResolutionConstraint: false
@@ -167,7 +167,7 @@ function initMap() {
     //   zoom:true,
     //   rotate:false,
     //   attribution:false,
-    // }).extend([//添加新控�?
+    // }).extend([//添加新控件
     //   new Rotate,
     //   new Zoom(),
     // ])
@@ -219,11 +219,11 @@ function initMap() {
 
   // 初始当前位置
   let rectangs = [114.280485, 30.280073]
-    map.getView().animate({ // 只设置需要的属性即�?
-    center: [rectangs[0], rectangs[1]], // 中心�?
+    map.getView().animate({ // 只设置需要的属性即可
+    center: [rectangs[0], rectangs[1]], // 中心点
     zoom: 12, // 缩放级别
     rotation: undefined, // 缩放完成view视图旋转弧度
-    duration: 1000 // 缩放持续时间，默认不需要设�?
+    duration: 1000 // 缩放持续时间，默认不需要设置
   })
   queryLoctionParms(rectangs[0], rectangs[1])
 
@@ -284,11 +284,11 @@ function flyToAddress(address){
     });
     chosePositionSource.addFeature(iconFeature)
 
-    map.getView().animate({ // 只设置需要的属性即�?
-      center: [Number(rectangs[0]), Number(rectangs[1])], // 中心�?
+    map.getView().animate({ // 只设置需要的属性即可
+      center: [Number(rectangs[0]), Number(rectangs[1])], // 中心点
       zoom: 12, // 缩放级别
       rotation: undefined, // 缩放完成view视图旋转弧度
-      duration: 1000 // 缩放持续时间，默认不需要设�?
+      duration: 1000 // 缩放持续时间，默认不需要设置
     })
     queryLoctionParms(Number(rectangs[0]), Number(rectangs[1]))
   }

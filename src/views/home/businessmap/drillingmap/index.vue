@@ -6,10 +6,10 @@
       <div id="popup-content"></div>
     </div>
 
-    <!-- 地图工具操作�?-->
+    <!-- 地图工具操作栏 -->
     <!--  -->
 
-    <!-- 地图工具操作�?-->
+    <!-- 地图工具操作栏 -->
     <div v-if="!drawTarget" class="mapHander">
       <img
           src="@/assets/images/ico/toolbox.png"
@@ -18,7 +18,7 @@
       <!-- <i class="el-icon-search" ></i> -->
     </div>
     <transition name="el-fade-in-linear">
-      <!-- 缓冲区分�?-->
+      <!-- 缓冲区分析 -->
       <div class="lineBuffer" v-if="drawTarget">
         <p>
           基本查询
@@ -34,7 +34,7 @@
           >矩形</el-button
           >
           <el-button type="success"  @click="draw('Polygon')"
-          >多边�?/el-button
+          >多边形</el-button
           >
           <el-button type="danger" @click="clearDraw('draw')"
           >清除</el-button
@@ -65,13 +65,13 @@
               :min="1"
               style="width: 60px"
 
-          ></el-input-number>�?
+          ></el-input-number>米
           <el-button
               v-hasPermi="['map:line:draw']"
               type="success"
               style="margin-left: 10px"
               @click="drawLineBuffer()"
-          >绘制缓冲�?/el-button
+          >绘制缓冲区</el-button
           ><el-button
 
             type="danger"
@@ -90,13 +90,13 @@
 <!--              :controls="false"-->
 <!--              style="width: 60px"-->
 
-<!--          ></el-input-number>�?->
+<!--          ></el-input-number>米-->
 <!--          <el-button-->
 
 <!--              type="success"-->
 <!--              style="margin-left: 10px"-->
 <!--              @click="generateMileage()"-->
-<!--          >生成路桩�?/el-button-->
+<!--          >生成路桩号</el-button-->
 <!--          ><el-button-->
 
 <!--            type="danger"-->
@@ -113,13 +113,13 @@
 <!--              :controls="false"-->
 <!--              style="width: 60px"-->
 
-<!--          ></el-input-number>�?->
+<!--          ></el-input-number>米-->
 <!--          <el-button-->
 
 <!--              type="success"-->
 <!--              style="margin-left: 10px"-->
 <!--              @click="mileageBuufer()"-->
-<!--          >桩位缓冲�?/el-button-->
+<!--          >桩位缓冲区</el-button-->
 <!--          ><el-button-->
 
 <!--            type="danger"-->
@@ -140,7 +140,7 @@
 
 
         <el-dialog
-            title="上传线数�?
+            title="上传线数据"
             class="kmlDialog"
             :show-close="true"
             :lock-scroll="false"
@@ -161,15 +161,15 @@
           >
             <i class="el-icon-upload"></i>
             <div class="el-upload__text">
-              将文件拖到此处，�?em>点击上传</em>
+              将文件拖到此处，或<em>点击上传</em>
             </div>
             <div slot="tip" class="el-upload__tip">
               只能上传kml/ulf文件,且只读取线数据！
             </div>
           </el-upload>
           <template #footer>
-            <el-button @click="kmlDialogVisible = false">�?�?/el-button>
-            <el-button type="primary" @click="readKml()" :loading="uploadKmlBtn">�?�?/el-button>
+            <el-button @click="kmlDialogVisible = false">取 消</el-button>
+            <el-button type="primary" @click="readKml()" :loading="uploadKmlBtn">确 定</el-button>
           </template>
 
         </el-dialog>
@@ -234,15 +234,15 @@ let baseMapLayer
 let annotateMapLayer
 
 
-// 绘画元素交互�?
+// 绘画元素交互类
 let drawColletion
-// 绘画图展示图�?
+// 绘画图展示图层
 let drawLayer
 //绘制的矢量资源类
 let drawVectorSource
 //气泡
 let popup
-//  气泡窗是否显�?
+//  气泡窗是否显示
 const popupShow = ref(false);
 
 const kmlDialogVisible = ref(false)
@@ -253,9 +253,9 @@ const kmlDialogVisible = ref(false)
 
  const fileItem = ref(null)
 
-//缓冲区资�?
+//缓冲区资源
 let bufferSource;
-//缓冲区图�?
+//缓冲区图层
 let bufferLayer;
 
 
@@ -273,7 +273,7 @@ let drillHoleSource;
 let drillHoleLayer;
 
 
-//钻孔，设计钻�?图层
+//钻孔，设计钻孔 图层
 let drillDesignSource;
 let drillDesignLayer
 
@@ -295,10 +295,10 @@ onMounted(() => {
 
 })
 
-// 初始化地�?
+// 初始化地图
 function initMap() {
   view = new View({
-    projection: "EPSG:3857", //使用这个坐标�?
+    projection: "EPSG:3857", //使用这个坐标系
     center: [11891522.70151938, 4188905.113274649],
     zoom: 5,
     maxZoom: 23,
@@ -340,7 +340,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fd6c40',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 1
       }),
 
@@ -357,7 +357,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fff700',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 4
       }),
       fill: new Fill({
@@ -375,14 +375,14 @@ function initMap() {
   });
 
 
-  // 缓冲区图�?
+  // 缓冲区图层
   bufferSource = new VectorSource();
   bufferLayer = new VectorLayer({
     source: bufferSource,
     style: new Style({
       stroke: new Stroke({
         color: 'red',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 2
       }),
       fill: new Fill({
@@ -398,7 +398,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fff700',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 4
       }),
       fill: new Fill({
@@ -423,7 +423,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: 'red',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 2
       }),
 
@@ -442,7 +442,7 @@ function initMap() {
     style: new Style({
       stroke: new Stroke({
         color: '#fff700',
-        lineCap: 'round',       // 设置线的两端为圆�?
+        lineCap: 'round',       // 设置线的两端为圆头
         width: 4
       }),
       fill: new Fill({
@@ -480,7 +480,7 @@ function initMap() {
 
 
 
-  //移入元素时触发事�?变手
+  //移入元素时触发事件 变手
   map.on('pointermove', (evt) => {
     map.getTargetElement().style.cursor = map.hasFeatureAtPixel(evt.pixel)
         ? 'pointer'
@@ -497,7 +497,7 @@ function initMap() {
     stopEvent: false,
   });
   map.addOverlay(popup);
-  // 点击地图事件  返回数据点击处所包含�?要素
+  // 点击地图事件  返回数据点击处所包含的 要素
   map.on('click', (evt) => {
     const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature) {
       return feature;
@@ -545,8 +545,8 @@ function initMap() {
 // 点击桩号触发事件
 function cickMileage(e) {
 
-  // let coordinate = e.mapBrowserEvent.coordinate; //获取选择的坐�?
-  // let properties = e.selected[0].getProperties(); //获取当前要素的所有属�?
+  // let coordinate = e.mapBrowserEvent.coordinate; //获取选择的坐标
+  // let properties = e.selected[0].getProperties(); //获取当前要素的所有属性
   // console.log(e.selected[0].style)
   if (e.selected[0]) {
     mileagePoint = e.selected[0].getGeometry()
@@ -647,9 +647,9 @@ function drillHoleStyle(feature) {
 
 // 画图
 function draw(type) {
-  console.log('绘制�?)
+  console.log('绘制中')
   if (type == 'LineString') {
-    proxy.$message.info("绘制多段�?双击结束!")
+    proxy.$message.info("绘制多段线,双击结束!")
   }
   map.removeInteraction(drawColletion);
   drawVectorSource.clear();
@@ -672,13 +672,13 @@ function draw(type) {
 
   map.addInteraction(drawColletion);
 
-  //  绘制完成时触发事�?
+  //  绘制完成时触发事件
   drawColletion.addEventListener('drawend', e => {
     console.log('绘制完成')
     map.removeInteraction(drawColletion);
     let geGeometry = e.feature.getGeometry()
     console.log(e.feature.getGeometry() instanceof Circle)
-    // 圆查�?
+    // 圆查询
     if (geGeometry instanceof Circle) {
       console.log('圆形区域查询')
       let radius = geGeometry.getRadius();
@@ -693,22 +693,22 @@ function draw(type) {
           mergeDrillHoleList(res.pointList)
         }
       })
-      // 多边形查�?
+      // 多边形查询
     } else if (geGeometry instanceof Polygon) {
-      console.log('多边形区域查�?)
+      console.log('多边形区域查询')
 
       QueryBoreByPolygon({
         projectId: projectStore.id,
         polygon: geGeometry['flatCoordinates'],
       }).then((res) => {
-        console.log('多边形生成数�?,res)
+        console.log('多边形生成数据',res)
         if(res.code == 200){
           mergeDrillHoleList(res.pointList)
         }
       })
     } else if (geGeometry instanceof LineString) {
       console.log('绘制线段完成')
-      proxy.$message.info("绘制多段�?双击结束!")
+      proxy.$message.info("绘制多段线,双击结束!")
       lineString = geGeometry;
       console.log(geGeometry);
       console.log(drawVectorSource)
@@ -740,11 +740,11 @@ function clearDraw(type) {
   }
 }
 
-// 绘制缓冲�?
+// 绘制缓冲区
 function drawLineBuffer() {
-  console.log('绘制缓冲�?)
+  console.log('绘制缓冲区')
   if (!lineString) {
-    proxy.$message.error("未选择线元�?)
+    proxy.$message.error("未选择线元素")
     return;
   }
 
@@ -769,7 +769,7 @@ function drawLineBuffer() {
         projectId: projectStore.id,
         polygon: new Polygon(polygon)['flatCoordinates'],
       }).then((res) => {
-        console.log('多边形生成数�?,res)
+        console.log('多边形生成数据',res)
         if(res.code == 200){
           mergeDrillHoleList(res.pointList)
         }
@@ -780,11 +780,11 @@ function drawLineBuffer() {
 }
 
 
-// 生成�?
+// 生成桩
 function generateMileage() {
   console.log(map.getView().getCenter())
   if (!lineString) {
-    proxy.$message.error("未选择线元�?)
+    proxy.$message.error("未选择线元素")
     return;
   }
 
@@ -837,7 +837,7 @@ function generateMileage() {
   })
 }
 
-// 桩位缓冲�?
+// 桩位缓冲区
 function mileageBuufer() {
   if (!mileagePoint) {
     proxy.$message.error("未选择桩位")
@@ -869,7 +869,7 @@ function mileageBuufer() {
 function mergeDrillHoleList(resultList) {
   let newJson = drillHolePointList.concat(resultList);
 
-  // let newJson:object[] = []; //盛放去重后数据的新数�?
+  // let newJson:object[] = []; //盛放去重后数据的新数组
   drillHolePointList = [];
   newJson.forEach(element1 => {
     let flag = true;  //建立标记，判断数据是否重复，true为不重复
@@ -879,7 +879,7 @@ function mergeDrillHoleList(resultList) {
       }
     });
     if (flag) { //判断是否重复
-      drillHolePointList.push(element1); //不重复的放入新数组�? 新数组的内容会继续进行上边的循环�?
+      drillHolePointList.push(element1); //不重复的放入新数组。  新数组的内容会继续进行上边的循环。
     }
   });
   drillHoleLayerSetPoint()
@@ -1056,7 +1056,7 @@ function readKml() {
   right: 8px;
 }
 .ol-popup-closer:after {
-  content: "�?;
+  content: "✖";
 }
 
 .project_map {
