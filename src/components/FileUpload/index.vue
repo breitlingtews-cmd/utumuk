@@ -28,7 +28,7 @@
     <transition-group class="upload-file-list el-upload-list el-upload-list--text" name="el-fade-in-linear" tag="ul">
       <li :key="file.uid" class="el-upload-list__item ele-upload-list__item-content" v-for="(file, index) in fileList">
         <el-link :href="`${baseUrl}${file.url}`" :underline="false" target="_blank">
-          <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
+          <span class="el-icon-document" :title="getFileName(file.name)"> {{ getDisplayFileName(file.name) }} </span>
         </el-link>
         <div class="ele-upload-list__item-content-action">
           <el-link :underline="false" @click="handleDelete(index)" type="danger">删除</el-link>
@@ -170,6 +170,25 @@ function getFileName(name) {
   } else {
     return name;
   }
+}
+
+// 文件名过长时使用省略显示，title保留原始全名
+function getDisplayFileName(name, maxLength = 32) {
+  const fileName = getFileName(name);
+  if (!fileName || fileName.length <= maxLength) {
+    return fileName;
+  }
+
+  const dotIndex = fileName.lastIndexOf(".");
+  if (dotIndex > 0 && dotIndex < fileName.length - 1) {
+    const ext = fileName.slice(dotIndex);
+    const headLength = maxLength - ext.length - 3;
+    if (headLength > 0) {
+      return `${fileName.slice(0, headLength)}...${ext}`;
+    }
+  }
+
+  return `${fileName.slice(0, maxLength - 3)}...`;
 }
 
 // 对象转成指定字符串分隔

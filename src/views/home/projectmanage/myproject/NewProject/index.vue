@@ -90,7 +90,7 @@
           <el-row>
             <el-col :span="12">
 
-              <el-form-item label="专业负责人" prop="professionalLeader">
+              <el-form-item label="项目负责人" prop="professionalLeader">
                 <!--                <el-input v-model="newProject.surveyCompany" ></el-input> -->
                 <el-select
                     v-model="newProject.professionalLeader"
@@ -98,7 +98,7 @@
                     remote
                     reserve-keyword
                     clearable
-                    placeholder="请选择专业负责人"
+                    placeholder="请选择项目负责人"
                     remote-show-suffix
                     :remote-method="remoteMethodProfessionalLeader"
                     :loading="professionalLeaderLoading"
@@ -123,14 +123,14 @@
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="第一负责人" prop="firstLeader">
+              <el-form-item label="内业负责人" prop="firstLeader">
                 <el-select
                     v-model="newProject.firstLeader"
                     filterable
                     remote
                     reserve-keyword
                     clearable
-                    placeholder="请选择第一负责人"
+                    placeholder="请选择内业负责人"
                     remote-show-suffix
                     :remote-method="remoteMethodFirstLeader"
                     :loading="firstLeaderLoading"
@@ -145,14 +145,14 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="第二负责人" prop="secondLeader">
+              <el-form-item label="外业负责人" prop="secondLeader">
                 <el-select
                     v-model="newProject.secondLeader"
                     filterable
                     remote
                     reserve-keyword
                     clearable
-                    placeholder="请选择第二负责人"
+                    placeholder="请选择外业负责人"
                     remote-show-suffix
                     :remote-method="remoteMethodSecondLeader"
                     :loading="secondLeaderLoading"
@@ -236,7 +236,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="业主单位">
+              <el-form-item label="业主单位" prop="ownerCompany">
 <!--                <el-input v-model="newProject.ownerCompany" ></el-input> -->
                 <el-select
                     v-model="newProject.ownerCompany"
@@ -433,13 +433,16 @@ const rules = ref({
     { pattern: RegularExpression.projectCode, message: '只能输入数字、字母，不能包含中文且长度在1~20个字符', trigger: 'blur' }
   ],
   professionalLeader: [
-    { required: true, message: '请选择专业负责人', trigger: 'blur' },
+    { required: true, message: '请选择项目负责人', trigger: 'blur' },
   ],
   firstLeader: [
-    { required: true, message: '请选择第一负责人', trigger: 'change' },
+    { required: true, message: '请选择内业负责人', trigger: 'change' },
   ],
   secondLeader: [
-    { required: true, message: '请选择第二负责人', trigger: 'change' },
+    { required: true, message: '请选择外业负责人', trigger: 'change' },
+  ],
+  ownerCompany: [
+    { required: true, message: '请输入业主单位', trigger: 'change' },
   ],
   projectPlanStartTime: [
     { required: true, message: '请选择开始时间', trigger: 'change' }

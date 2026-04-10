@@ -608,7 +608,7 @@ const form = ref({
   // 测试类型
   testType: null,
   // 委托单位
-  entrustingOrganization: null,
+  entrustingOrganization: projectStore.projectInfo?.ownerCompany || null,
   // 委托人
   entrustingPerson: null,
   // 委托人电话
@@ -622,6 +622,17 @@ const form = ref({
   // 备注
   remark: null,
 });
+
+const getDefaultEntrustingOrganization = () => {
+  return projectStore.projectInfo?.ownerCompany || null;
+};
+
+const resetAddEntrustForm = () => {
+  Object.keys(form.value).forEach((key) => {
+    form.value[key] = null;
+  });
+  form.value.entrustingOrganization = getDefaultEntrustingOrganization();
+};
 const rules = {
   // 委托日期：必填
   entrustDate: [{required: true, message: "请选择委托日期", trigger: "change"}],
@@ -673,9 +684,9 @@ const list = async () => {
 //
 const addOneEntrust = () => {
   if (title.value != "添加实验委托") {
-    Object.keys(form.value).forEach((key) => {
-      form.value[key] = null;
-    });
+    resetAddEntrustForm();
+  } else if (!form.value.entrustingOrganization) {
+    form.value.entrustingOrganization = getDefaultEntrustingOrganization();
   }
   console.log("addOneEntrust");
   fromvisable.value = true;
@@ -741,9 +752,7 @@ const submitForm = () => {
         if (res.code === 200) {
           ElMessage.success(res.msg);
           fromvisable.value = false;
-          Object.keys(form.value).forEach((key) => {
-            form.value[key] = null;
-          });
+          resetAddEntrustForm();
           list();
         }
       } else if (title.value === "编辑实验委托") {
@@ -783,9 +792,7 @@ const deleteOneEntrust = async (id) => {
 const resetFrom = () => {
   console.log(currentItem.value);
   if (title.value === "添加实验委托") {
-    Object.keys(form.value).forEach((key) => {
-      form.value[key] = null;
-    });
+    resetAddEntrustForm();
   } else if (title.value === "编辑实验委托") {
     form.value = JSON.parse(JSON.stringify(currentItem.value));
   }

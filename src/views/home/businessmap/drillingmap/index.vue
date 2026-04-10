@@ -310,7 +310,7 @@ function initMap() {
   })
 
   //tdtxyz
-  let url = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
+  let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
   url = `${url}&T=vec_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`
   const source = new XYZ({
     url: url,
@@ -320,7 +320,7 @@ function initMap() {
     source: source
   })
 
-  let url2 = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
+  let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
   url2 = `${url2}&T=cva_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
   const sourceCVA = new XYZ({
     url: url2,

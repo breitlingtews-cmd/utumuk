@@ -288,21 +288,42 @@ const rules = {
   entrustId: [{required: true, message: "请选择关联委托", trigger: "change"}],
 
 };
+
+function splitNumberWithPrefix(value) {
+  if (!value) {
+    return {prefix: "", suffix: ""};
+  }
+  const index = value.lastIndexOf("-");
+  if (index < 0) {
+    return {prefix: "", suffix: value};
+  }
+  return {
+    prefix: value.slice(0, index + 1),
+    suffix: value.slice(index + 1),
+  };
+}
+
+function applyBatchNumberParts(data) {
+  const testBatch = splitNumberWithPrefix(data?.testBatchNumber);
+  const test = splitNumberWithPrefix(data?.testNumber);
+  const sample = splitNumberWithPrefix(data?.sampleNumber);
+
+  preTestBatchNumber.value = testBatch.prefix;
+  preTestNumber.value = test.prefix;
+  preSampleNumber.value = sample.prefix;
+
+  form.value.testBatchNumber = testBatch.suffix;
+  form.value.testNumber = test.suffix;
+  form.value.sampleNumber = sample.suffix;
+}
+
 // 委托单类型改变
 function orderTypeChange(val){
   console.log('委托单类型改变:',val)
   getNextTestBatchInfo({orderType:val}).then((res)=>{
     console.log('自动生成批次号',res)
     if(res.code == 200){
-     let testNumber = res.data.testNumber.split('-')
-     let testBatchNumber = res.data.testBatchNumber.split('-')
-     let sampleNumber =  res.data.sampleNumber.split('-')
-     preTestBatchNumber.value = `${testBatchNumber[0]}-${testBatchNumber[1]}-`
-     preTestNumber.value = `${testNumber[0]}-${testNumber[1]}-`
-     preSampleNumber.value = `${sampleNumber[0]}-${sampleNumber[1]}-`
-     form.value.testNumber = testNumber[2]
-     form.value.testBatchNumber = testBatchNumber[2]
-     form.value.sampleNumber = sampleNumber[2]
+     applyBatchNumberParts(res.data)
     }
 
   })
@@ -694,15 +715,7 @@ const editOneBatch = (item) => {
   currentItem.value = item;
   form.value = JSON.parse(JSON.stringify(item));
 
-  let testNumber = item.testNumber.split('-')
-  let testBatchNumber =item.testBatchNumber.split('-')
-  let sampleNumber =  item.sampleNumber.split('-')
-  preTestBatchNumber.value = `${testBatchNumber[0]}-${testBatchNumber[1]}-`
-  preTestNumber.value = `${testNumber[0]}-${testNumber[1]}-`
-  preSampleNumber.value = `${sampleNumber[0]}-${sampleNumber[1]}-`
-  form.value.testNumber = testNumber[2]
-  form.value.testBatchNumber = testBatchNumber[2]
-  form.value.sampleNumber = sampleNumber[2]
+  applyBatchNumberParts(item)
 
 
     entrustListLoading.value = true

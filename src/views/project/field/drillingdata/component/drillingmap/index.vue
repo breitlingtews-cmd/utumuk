@@ -209,7 +209,7 @@ function initMap() {
   })
 
   //tdtxyz
-  let url = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
+  let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
   url = `${url}&T=vec_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`
   const source = new XYZ({
     url: url,
@@ -219,7 +219,7 @@ function initMap() {
     source: source
   })
 
-  let url2 = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
+  let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
   url2 = `${url2}&T=cva_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
   const sourceCVA = new XYZ({
     url: url2,
@@ -416,7 +416,7 @@ function initMap() {
   })
 
   // 先添加底图和注记图层
-  let vecUrl = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=vec_w'
+  let vecUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=vec_w'
   const vecSource = new XYZ({
     url: vecUrl,
     projection: "EPSG:3857",
@@ -427,7 +427,7 @@ function initMap() {
     zIndex: 0  // 设置最低层级
   })
 
-  let imgUrl = 'http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=img_w'
+  let imgUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=img_w'
   const imgSource = new XYZ({
     url: imgUrl,
     projection: "EPSG:3857",
@@ -438,7 +438,7 @@ function initMap() {
     zIndex: 0  // 设置最低层级
   })
 
-  let vecAnnoUrl = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cva_w"
+  let vecAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cva_w"
   const vecAnnoSource = new XYZ({
     url: vecAnnoUrl,
     projection: "EPSG:3857",
@@ -449,7 +449,7 @@ function initMap() {
     zIndex: 1  // 注记层级高于底图
   })
 
-  let imgAnnoUrl = "http://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cia_w"
+  let imgAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cia_w"
   const imgAnnoSource = new XYZ({
     url: imgAnnoUrl,
     projection: "EPSG:3857",
