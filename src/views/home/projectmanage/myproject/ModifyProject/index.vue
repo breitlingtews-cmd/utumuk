@@ -129,6 +129,30 @@
         </el-row>
         <el-row>
           <el-col :span="12">
+            <el-form-item label="检查人" prop="checker">
+              <el-select
+                  v-model="modifyProject.checker"
+                  filterable
+                  remote
+                  reserve-keyword
+                  clearable
+                  placeholder="请选择检查人"
+                  remote-show-suffix
+                  :remote-method="remoteMethodChecker"
+                  :loading="checkerLoading"
+              >
+                <el-option
+                    v-for="item in checkerOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
             <el-form-item label="内业负责人" prop="firstLeader">
               <el-select
                   v-model="modifyProject.firstLeader"
@@ -413,6 +437,7 @@ const  modifyProject = ref({
   isIterationRecordingRequired: true,
   projectAbbreviation:'',
   professionalLeader:null,
+  checker:null,
   firstLeader:null,
   secondLeader:null,
   extraParams: {
@@ -436,6 +461,9 @@ const rules = ref({
   ],
   professionalLeader: [
     { required: true, message: '请选择项目负责人', trigger: 'blur' },
+  ],
+  checker: [
+    { required: true, message: '请选择检查人', trigger: 'change' },
   ],
   firstLeader: [
     { required: true, message: '请选择内业负责人', trigger: 'change' },
@@ -490,6 +518,7 @@ onMounted(() => {
   console.log('组件挂载', props)
   // 远程数据加载
   remoteMethodProfessionalLeader()
+  remoteMethodChecker()
   remoteMethodFirstLeader()
   remoteMethodSecondLeader()
 })
@@ -656,6 +685,29 @@ function remoteMethodProfessionalLeader (query) {
       // professionalLeaderOptions.value = list.filter((item) => {
       //   return item.label.toLowerCase().includes(query.toLowerCase())
       // })
+    }
+  });
+}
+
+//检查人
+const checkerLoading = ref(false)
+const checkerOptions = ref([])
+function remoteMethodChecker (query) {
+  checkerLoading.value = true
+  getAllUserList({
+    searchText:query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    checkerLoading.value = false
+    if(response.rows){
+      let  list = response.rows.map(item => {
+        return {
+          label: item.nickName,
+          value: item.userId
+        }
+      })
+      checkerOptions.value = list
     }
   });
 }

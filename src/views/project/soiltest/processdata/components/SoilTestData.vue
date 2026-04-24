@@ -143,6 +143,71 @@ const queryParams = ref({
   isAsc: 'asc'
 })
 
+const TRIAXIAL_HEADER_MAP = {
+  UU: {
+    groupLabel: '三轴(UU)',
+    cohesionLabel: '凝聚力Cu(kPa)',
+    frictionLabel: '摩擦角Φu(°)'
+  },
+  CU: {
+    groupLabel: '三轴(CU)',
+    cohesionLabel: '凝聚力Ccu(kPa)',
+    frictionLabel: '摩擦角Φcu(°)'
+  },
+  CD: {
+    groupLabel: '三轴(CD)',
+    cohesionLabel: '凝聚力Cd(kPa)',
+    frictionLabel: '摩擦角Φd(°)'
+  },
+  MIXED: {
+    groupLabel: '三轴(多方法)',
+    cohesionLabel: '凝聚力C(kPa)',
+    frictionLabel: '摩擦角Φ(°)'
+  }
+}
+
+function normalizeTriaxialMethod(method) {
+  if (!method) {
+    return null
+  }
+  const normalized = String(method).trim().replace(/\s+/g, '').toUpperCase()
+  if (normalized.includes('不固结不排水')) {
+    return 'UU'
+  }
+  if (normalized.includes('固结不排水')) {
+    return 'CU'
+  }
+  if (normalized.includes('固结排水')) {
+    return 'CD'
+  }
+  if (normalized.includes('UU')) {
+    return 'UU'
+  }
+  if (normalized.includes('CU')) {
+    return 'CU'
+  }
+  if (normalized.includes('CD')) {
+    return 'CD'
+  }
+  return null
+}
+
+const triaxialHeaderConfig = computed(() => {
+  const methods = [...new Set(
+    tableData.value
+      .map(item => normalizeTriaxialMethod(item?.triaxialTestMethod))
+      .filter(Boolean)
+  )]
+
+  if (methods.length === 0) {
+    return TRIAXIAL_HEADER_MAP.UU
+  }
+  if (methods.length === 1) {
+    return TRIAXIAL_HEADER_MAP[methods[0]] || TRIAXIAL_HEADER_MAP.UU
+  }
+  return TRIAXIAL_HEADER_MAP.MIXED
+})
+
 // 土工试验数据表头配置（按模版2顺序）
 const tableSettings = computed(() => ({
   data: tableData.value,
@@ -166,7 +231,7 @@ const tableSettings = computed(() => ({
       { label: '土  的  物  理  性  质', colspan: 6 },
       { label: '界 限 含 水 率', colspan: 4 },
       { label: '剪切试验', colspan: 3 },
-      { label: '三轴(UU)', colspan: 2 },
+      { label: triaxialHeaderConfig.value.groupLabel, colspan: 2 },
       { label: '无侧限压缩', colspan: 3 },
       { label: '固结系数(时间平方根法)', colspan: 2 },
       { label: '压  缩  性', colspan: 2 },
@@ -187,7 +252,7 @@ const tableSettings = computed(() => ({
       '含水率W(%)', '土粒比重Gs', '湿密度ρ0(g/cm³)', '干密度ρd(g/cm³)', '饱和度Sr(%)', '孔隙比e',
       '液限Wl(%)', '塑限Wp(%)', '塑性指数Ip', '液性指数Il',
       '试验方法', '凝聚力C(kPa)', '摩擦角Φ(°)',
-      '凝聚力Cu(kPa)', '摩擦角Φu(°)',
+      triaxialHeaderConfig.value.cohesionLabel, triaxialHeaderConfig.value.frictionLabel,
       '原状qu(kPa)', '重塑qu\'(kPa)', '灵敏度St',
       '荷重100kPa(10⁻³cm²/s)', '荷重200kPa(10⁻³cm²/s)',
       '压缩系数av1-2(MPa⁻¹)', '压缩模量Es1-2(MPa)',

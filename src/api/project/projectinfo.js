@@ -17,34 +17,37 @@ export function getProjectExtInfo(projectId) {
 }
 
 // 获取取样信息
-export function getSamplingWithType(projectId) {
+export function getSamplingWithType(projectId, groupBy) {
     return request({
         url: '/borehole/sampling/getSamplingWithType',
         method: 'get',
         params: {
-            projectId
+            projectId,
+            groupBy
         }
     })
 }
 
 // 获取原位试验信息
-export function getTestWithType(projectId) {
+export function getTestWithType(projectId, groupBy) {
     return request({
         url: '/borehole/test/getTestWithType',
         method: 'get',
         params: {
-            projectId
+            projectId,
+            groupBy
         }
     })
 }
 
 // 获取钻孔按状态分类
-export function getDesignWithStatus(projectId) {
+export function getDesignWithStatus(projectId, groupBy) {
     return request({
         url: '/borehole-design/getDesignWithStatus',
         method: 'get',
         params: {
-            projectId
+            projectId,
+            groupBy
         }
     })
 }

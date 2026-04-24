@@ -224,26 +224,37 @@
             </div>
           </div>
         </div>
-        <div class="pie-chart">
-          <pie-chart
-            :data="samplingChartData"
-            name="取样条数"
-            title="取样信息统计"
-          ></pie-chart>
-        </div>
-        <div class="pie-chart">
-          <pie-chart
-            :data="testChartData"
-            name="试验次数"
-            title="原位试验统计"
-          ></pie-chart>
-        </div>
-        <div class="pie-chart">
-          <pie-chart
-            :data="designChartData"
-            name="钻孔个数"
-            title="钻孔状态统计"
-          ></pie-chart>
+        <div class="stat-panel">
+          <div class="stat-toolbar">
+            <span class="stat-toolbar-title">统计维度</span>
+            <el-radio-group v-model="statDimension" size="small">
+              <el-radio-button :label="STAT_DIMENSION_TYPE">类型/状态</el-radio-button>
+              <el-radio-button :label="STAT_DIMENSION_STRATUM">所属地层</el-radio-button>
+            </el-radio-group>
+          </div>
+          <div class="stat-chart-list">
+            <div class="pie-chart">
+              <pie-chart
+                :data="samplingChartData"
+                name="取样条数"
+                :title="samplingChartTitle"
+              ></pie-chart>
+            </div>
+            <div class="pie-chart">
+              <pie-chart
+                :data="testChartData"
+                name="试验次数"
+                :title="testChartTitle"
+              ></pie-chart>
+            </div>
+            <div class="pie-chart">
+              <pie-chart
+                :data="designChartData"
+                name="钻孔个数"
+                :title="designChartTitle"
+              ></pie-chart>
+            </div>
+          </div>
         </div>
       </div>
       <div class="content-bottom">
@@ -281,10 +292,13 @@ import LocationSelect from "@/components/LocationSelect/index.vue";
 import wellknown from "wellknown";
 
 const projectId = computed(() => useProjectStore().id);
+const STAT_DIMENSION_TYPE = "type";
+const STAT_DIMENSION_STRATUM = "stratum";
 // const projectId = ref(1)
 const samplingData = ref([]);
 const testData = ref([]);
 const designData = ref([]);
+const statDimension = ref(STAT_DIMENSION_TYPE);
 const projectInfo = ref({});
 const boreInfo = ref({});
 const dialogShow = ref(false);
@@ -329,6 +343,16 @@ const designChartData = computed(() => {
   }));
 });
 
+const isStratumStatistic = computed(() => statDimension.value === STAT_DIMENSION_STRATUM);
+
+const statisticGroupBy = computed(() => (isStratumStatistic.value ? STAT_DIMENSION_STRATUM : undefined));
+
+const samplingChartTitle = computed(() => (isStratumStatistic.value ? "取样所属地层统计" : "取样信息统计"));
+
+const testChartTitle = computed(() => (isStratumStatistic.value ? "原位试验所属地层统计" : "原位试验统计"));
+
+const designChartTitle = computed(() => (isStratumStatistic.value ? "钻孔涉及地层统计" : "钻孔状态统计"));
+
 const boreInfoChartData = computed(() => {
   return Object.keys(boreInfo.value).map((key) => ({
     name: key,
@@ -344,6 +368,14 @@ onMounted(() => {
     () => month.value,
     () => {
       fetchBoreInfo();
+    }
+  );
+  watch(
+    () => statDimension.value,
+    () => {
+      fetchSamplingData();
+      fetchTestData();
+      fetchDesignData();
     }
   );
 });
@@ -392,21 +424,21 @@ const fetchProjectInfo = () => {
 };
 
 const fetchSamplingData = () => {
-  getSamplingWithType(projectId.value).then((res) => {
+  getSamplingWithType(projectId.value, statisticGroupBy.value).then((res) => {
     console.log("取样记录：", res.data);
     samplingData.value = res.data;
   });
 };
 
 const fetchTestData = () => {
-  getTestWithType(projectId.value).then((res) => {
+  getTestWithType(projectId.value, statisticGroupBy.value).then((res) => {
     console.log("原位试验：", res.data);
     testData.value = res.data;
   });
 };
 
 const fetchDesignData = () => {
-  getDesignWithStatus(projectId.value).then((res) => {
+  getDesignWithStatus(projectId.value, statisticGroupBy.value).then((res) => {
     console.log("钻孔状态：", res.data);
     designData.value = res.data;
   });
@@ -515,13 +547,43 @@ const fetchBoreInfo = () => {
 .pie-chart {
   display: flex;
   flex-direction: column;
-  width: 260px;
+  flex: 1;
+  min-width: 0;
   //min-width: 280px;
   height: 100%;
   border-radius: 20px 20px 20px 20px;
   -webkit-box-shadow: 0 0 17px 0 rgba(0, 0, 0, 0.07);
   box-shadow: 0 0 17px 0 rgba(0, 0, 0, 0.07);
   padding: 15px;
+}
+
+.stat-panel {
+  width: 840px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.stat-toolbar-title {
+  color: #606266;
+  font-size: 13px;
+}
+
+.stat-chart-list {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
 }
 
 .content-bottom {
