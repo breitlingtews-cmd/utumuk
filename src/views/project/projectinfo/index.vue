@@ -225,34 +225,88 @@
           </div>
         </div>
         <div class="stat-panel">
-          <div class="stat-toolbar">
-            <span class="stat-toolbar-title">统计维度</span>
-            <el-radio-group v-model="statDimension" size="small">
-              <el-radio-button :label="STAT_DIMENSION_TYPE">类型/状态</el-radio-button>
-              <el-radio-button :label="STAT_DIMENSION_STRATUM">所属地层</el-radio-button>
-            </el-radio-group>
-          </div>
-          <div class="stat-chart-list">
-            <div class="pie-chart">
-              <pie-chart
-                :data="samplingChartData"
-                name="取样条数"
-                :title="samplingChartTitle"
-              ></pie-chart>
+          <div class="stat-content">
+            <div class="stat-chart-list">
+              <div class="stat-chart-card">
+                <pie-chart
+                  v-if="isPieChart"
+                  :data="samplingChartData"
+                  name="取样条数"
+                  :title="samplingChartTitle"
+                ></pie-chart>
+                <bar-chart
+                  v-else
+                  :data="samplingChartData"
+                  name="取样条数"
+                  :title="samplingChartTitle"
+                ></bar-chart>
+              </div>
+              <div class="stat-chart-card">
+                <pie-chart
+                  v-if="isPieChart"
+                  :data="testChartData"
+                  name="试验次数"
+                  :title="testChartTitle"
+                ></pie-chart>
+                <bar-chart
+                  v-else
+                  :data="testChartData"
+                  name="试验次数"
+                  :title="testChartTitle"
+                ></bar-chart>
+              </div>
+              <div class="stat-chart-card">
+                <pie-chart
+                  v-if="isPieChart"
+                  :data="designChartData"
+                  name="钻孔个数"
+                  :title="designChartTitle"
+                ></pie-chart>
+                <bar-chart
+                  v-else
+                  :data="designChartData"
+                  name="钻孔个数"
+                  :title="designChartTitle"
+                ></bar-chart>
+              </div>
             </div>
-            <div class="pie-chart">
-              <pie-chart
-                :data="testChartData"
-                name="试验次数"
-                :title="testChartTitle"
-              ></pie-chart>
-            </div>
-            <div class="pie-chart">
-              <pie-chart
-                :data="designChartData"
-                name="钻孔个数"
-                :title="designChartTitle"
-              ></pie-chart>
+            <div class="stat-toolbar">
+              <div class="stat-tab-group">
+                <button
+                  type="button"
+                  class="stat-tab"
+                  :class="{ 'is-active': statDimension === STAT_DIMENSION_TYPE }"
+                  @click="setStatDimension(STAT_DIMENSION_TYPE)"
+                >
+                  类型状态
+                </button>
+                <button
+                  type="button"
+                  class="stat-tab"
+                  :class="{ 'is-active': statDimension === STAT_DIMENSION_STRATUM }"
+                  @click="setStatDimension(STAT_DIMENSION_STRATUM)"
+                >
+                  所属地层
+                </button>
+              </div>
+              <div class="stat-tab-group">
+                <button
+                  type="button"
+                  class="stat-tab"
+                  :class="{ 'is-active': statChartType === STAT_CHART_PIE }"
+                  @click="setStatChartType(STAT_CHART_PIE)"
+                >
+                  饼状图
+                </button>
+                <button
+                  type="button"
+                  class="stat-tab"
+                  :class="{ 'is-active': statChartType === STAT_CHART_BAR }"
+                  @click="setStatChartType(STAT_CHART_BAR)"
+                >
+                  柱状图
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -286,6 +340,7 @@ import {
 } from "@/api/project/projectinfo.js";
 import { getProjectMemberList, deleteProjectMember } from "@/api/project/manage/member";
 import PieChart from "@/views/project/projectinfo/piechart";
+import BarChart from "@/views/project/projectinfo/barchart";
 import LineChart from "@/views/project/projectinfo/linechart";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 import LocationSelect from "@/components/LocationSelect/index.vue";
@@ -294,11 +349,14 @@ import wellknown from "wellknown";
 const projectId = computed(() => useProjectStore().id);
 const STAT_DIMENSION_TYPE = "type";
 const STAT_DIMENSION_STRATUM = "stratum";
+const STAT_CHART_PIE = "pie";
+const STAT_CHART_BAR = "bar";
 // const projectId = ref(1)
 const samplingData = ref([]);
 const testData = ref([]);
 const designData = ref([]);
 const statDimension = ref(STAT_DIMENSION_TYPE);
+const statChartType = ref(STAT_CHART_PIE);
 const projectInfo = ref({});
 const boreInfo = ref({});
 const dialogShow = ref(false);
@@ -344,6 +402,15 @@ const designChartData = computed(() => {
 });
 
 const isStratumStatistic = computed(() => statDimension.value === STAT_DIMENSION_STRATUM);
+const isPieChart = computed(() => statChartType.value === STAT_CHART_PIE);
+
+const setStatDimension = (dimension) => {
+  statDimension.value = dimension;
+};
+
+const setStatChartType = (chartType) => {
+  statChartType.value = chartType;
+};
 
 const statisticGroupBy = computed(() => (isStratumStatistic.value ? STAT_DIMENSION_STRATUM : undefined));
 
@@ -544,7 +611,7 @@ const fetchBoreInfo = () => {
   }
 }
 
-.pie-chart {
+.stat-chart-card {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -558,25 +625,62 @@ const fetchBoreInfo = () => {
 }
 
 .stat-panel {
-  width: 840px;
+  width: 920px;
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+}
+
+.stat-content {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
 }
 
 .stat-toolbar {
+  width: 34px;
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
-  gap: 10px;
-  height: 32px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
-.stat-toolbar-title {
+.stat-tab-group {
+  width: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.stat-tab {
+  min-height: 58px;
+  padding: 5px 2px;
+  border: 1px solid #f3d5bf;
+  border-radius: 4px;
+  background: #fff;
   color: #606266;
-  font-size: 13px;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 1px;
+}
+
+.stat-tab:hover {
+  color: #ff7800;
+  border-color: #ffb474;
+}
+
+.stat-tab.is-active {
+  color: #fff;
+  border-color: #ff7800;
+  background: #ff7800;
 }
 
 .stat-chart-list {
@@ -584,6 +688,7 @@ const fetchBoreInfo = () => {
   gap: 20px;
   flex: 1;
   min-height: 0;
+  min-width: 0;
 }
 
 .content-bottom {

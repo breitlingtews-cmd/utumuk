@@ -1,5 +1,7 @@
 import request from '@/utils/request'
 
+const RESULT_APPROVAL_TIMEOUT = 5 * 60 * 1000
+
 // 查询成果审批列表
 export function listResultApproval(query) {
     return request({
@@ -47,7 +49,9 @@ export function updateResultApproval(data) {
     return request({
         url: '/soil-test/result-approval',
         method: 'put',
-        data: data
+        data: data,
+        // 批准通过时后台会重新生成成果数据，单独延长等待时间。
+        timeout: RESULT_APPROVAL_TIMEOUT
     })
 }
 

@@ -58,7 +58,8 @@
         <div class="label-content-show">
           <el-card v-if="templateNum == 1" class="box-card-main">
             <div class="main-item-left-top" :style="{ backgroundImage: backgroundImage }">
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
 
               <div class="randomCode">{{ randomCode }}</div>
             </div>
@@ -66,104 +67,119 @@
               class="main-item-right-top"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-left"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-right"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-left"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-right"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-left-bottom"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-right-bottom"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-rock">{{ projectName }}</div>
+              <div class="projectName-rock">{{ rockProjectNameLine1 }}</div>
+              <div class="projectName-rock-sub">{{ rockProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
           </el-card>
           <el-card v-if="templateNum == 2" class="box-card-main">
             <div class="main-item-left-top" :style="{ backgroundImage: backgroundImage }">
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-right-top"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-left"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-right"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-left"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-inner-right"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-left-bottom"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
             <div
               class="main-item-right-bottom"
               :style="{ backgroundImage: backgroundImage }"
             >
-              <div class="projectName-water">{{ projectName }}</div>
+              <div :class="waterProjectNameClass">{{ waterProjectNameLine1 }}</div>
+              <div :class="waterProjectNameSubClass">{{ waterProjectNameLine2 }}</div>
               <div class="randomCode">{{ randomCode }}</div>
             </div>
           </el-card>
@@ -252,7 +268,44 @@ const backgroundImage = ref('url("' + wsUrl.value + 'rockOrSoil-barCode.png")');
 
 const projectStore = useProjectStore();
 
-const projectName = ref(projectStore.projectInfo.projectName);
+const projectName = computed(() => projectStore.projectInfo.projectName || "");
+
+const splitProjectName = (name, firstLineLength) => {
+  if (!name || name.length <= firstLineLength) {
+    return { first: name || "", second: "" };
+  }
+  return {
+    first: name.substring(0, firstLineLength),
+    second: name.substring(firstLineLength)
+  };
+};
+
+const rockProjectNameLines = computed(() => {
+  if (codeType.value === "BARCODE") {
+    return splitProjectName(projectName.value, 15);
+  }
+  return { first: projectName.value, second: "" };
+});
+
+const rockProjectNameLine1 = computed(() => rockProjectNameLines.value.first);
+const rockProjectNameLine2 = computed(() => rockProjectNameLines.value.second);
+
+const waterProjectNameLines = computed(() => {
+  return splitProjectName(projectName.value, codeType.value === "BARCODE" ? 15 : 10);
+});
+
+const waterProjectNameLine1 = computed(() => waterProjectNameLines.value.first);
+const waterProjectNameLine2 = computed(() => waterProjectNameLines.value.second);
+const waterProjectNameClass = computed(() =>
+  codeType.value === "BARCODE"
+    ? "projectName-water projectName-water-barcode"
+    : "projectName-water"
+);
+const waterProjectNameSubClass = computed(() =>
+  codeType.value === "BARCODE"
+    ? "projectName-water-sub projectName-water-barcode-sub"
+    : "projectName-water-sub"
+);
 
 const projectInfo = computed(() => {
   return projectStore.projectInfo
@@ -469,6 +522,7 @@ watch(codeType, () => {
         width: 340px;
         height: 240px;
         background-size: cover;
+        position: relative;
         /* background-image: url("http://192.168.31.25/images/water.png"); */
       }
 
@@ -501,23 +555,67 @@ watch(codeType, () => {
       }
 
       .projectName-rock {
-        width: 220px;
-        line-height: normal;
-        margin-left: 94px;
-        margin-top: 34px;
-        font-size: 14px;
+        width: 210px;
+        line-height: 14px;
+        position: absolute;
+        left: 94px;
+        top: 39px;
+        margin: 0;
+        font-size: 12px;
         text-align: left;
-        word-break: break-all;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .projectName-rock-sub {
+        width: 286px;
+        line-height: 14px;
+        position: absolute;
+        left: 22px;
+        top: 64px;
+        margin: 0;
+        font-size: 12px;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
       }
 
       .projectName-water {
         width: 145px;
-        margin-left: 94px;
-        margin-top: 71px;
-        font-size: 14px;
+        line-height: 14px;
+        position: absolute;
+        left: 94px;
+        top: 73px;
+        margin: 0;
+        font-size: 12px;
         text-align: left;
-        word-break: break-all;
-        float: left;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .projectName-water-sub {
+        width: 300px;
+        line-height: 14px;
+        position: absolute;
+        left: 12px;
+        top: 96px;
+        margin: 0;
+        font-size: 12px;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .projectName-water-barcode {
+        width: 220px;
+        left: 86px;
+        top: 40px;
+      }
+
+      .projectName-water-barcode-sub {
+        width: 305px;
+        left: 12px;
+        top: 68px;
       }
 
       .companyName-stratum {
