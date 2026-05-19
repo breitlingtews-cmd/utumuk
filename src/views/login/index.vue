@@ -63,6 +63,14 @@
             </div>
 
             <div class="login-option-right">
+              <div class="survey-assistant-download" v-if="surveyAssistantDownloadUrl">
+                <el-link
+                  type="primary"
+                  :href="surveyAssistantDownloadUrl"
+                  target="_blank"
+                  download
+                >勘察报告辅助软件下载</el-link>
+              </div>
               <div class="app-download">
                 <el-popover placement="top" :width="100" trigger="hover">
                   <div class="app-rqcode">
@@ -173,6 +181,7 @@ const currentIndex = ref('4');
 const userNameOrPhoneLoginRef = ref(null)
 const androidqr = ref("")
 const iosqr = ref("")
+const surveyAssistantDownloadUrl = ref("")
 const auth2Url = ref("")
 
 
@@ -186,16 +195,40 @@ const qrCodeColor = ref({ dark: '#363636', light: '#ffffffff' })
 let auth2Timer = null
 
 listConfig({configKey: 'system.app.android'}).then(res => {
-  if (res.code === 200) {
-    androidqr.value = window.location.origin + res.rows[0].configResource
+  const config = getFirstConfigRow(res)
+  if (config) {
+    androidqr.value = resolveConfigUrl(config)
   }
 })
 
 listConfig({configKey: 'system.app.ios'}).then(res => {
-  if (res.code === 200) {
-    iosqr.value = res.rows[0].configValue
+  const config = getFirstConfigRow(res)
+  if (config) {
+    iosqr.value = resolveConfigUrl(config)
   }
 })
+
+listConfig({configKey: 'system.survey.report.assistant'}).then(res => {
+  const config = getFirstConfigRow(res)
+  if (config) {
+    surveyAssistantDownloadUrl.value = resolveConfigUrl(config)
+  }
+})
+
+function getFirstConfigRow(res) {
+  return res?.code === 200 && res.rows && res.rows.length > 0 ? res.rows[0] : null
+}
+
+function resolveConfigUrl(config) {
+  const url = config?.configResource || config?.configValue || ""
+  if (!url) {
+    return ""
+  }
+  if (/^(https?:)?\/\//.test(url)) {
+    return url
+  }
+  return `${window.location.origin}${url.startsWith("/") ? "" : "/"}${url}`
+}
 
 
 //用户名登录表单
@@ -715,13 +748,19 @@ img {
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
   width: 75%;
   height: 100%;
 }
 
+.survey-assistant-download {
+  height: 100%;
+  white-space: nowrap;
+}
+
 .app-download {
   height: 100%;
-  margin-right: 5px;
 
 }
 

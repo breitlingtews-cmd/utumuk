@@ -30,10 +30,9 @@
       <div class="label-content">
         <div class="label-content-handle">
         <div class="print-all">
-          <!-- 土样标签和水样标签的码类型选择 -->
+          <!-- 土样标签和水样标签默认使用条形码 -->
           <span v-show="templateNum === 1 || templateNum === 2" style="margin-right: 10px;">码类型 </span>
           <el-radio-group v-show="templateNum === 1 || templateNum === 2" v-model="codeType" style="margin-right: 20px;">
-            <el-radio :label="'QR'">二维码</el-radio>
             <el-radio :label="'BARCODE'">条形码</el-radio>
           </el-radio-group>
           
@@ -327,12 +326,14 @@ const handleSelect = (key, keyPath) => {
 const rock = () => {
   console.log("rock");
   templateNum.value = 1;
+  codeType.value = 'BARCODE';
   updateBackgroundImage();
 };
 
 const water = () => {
   console.log("water");
   templateNum.value = 2;
+  codeType.value = 'BARCODE';
   updateBackgroundImage();
 };
 
@@ -374,7 +375,7 @@ const pageEndNum = ref(1);
 const sampleCodeStart = ref("")
 const sampleCodeEnd = ref("")
 
-// 码类型：QR(二维码)或BARCODE(条形码)，默认为二维码
+// 码类型：默认使用条形码
 const codeType = ref('BARCODE')
 
 // 获取项目代码后4位，不足4位补0，转大写

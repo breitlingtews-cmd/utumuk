@@ -207,7 +207,8 @@ import {exportFile, getExportFileUrl} from "@/utils/request.js";
 import {importData, exportData} from "../../../api/manage/datamanage.js";
 import {getBroeDesignWithEndingTime} from "@/api/project/prepare/drillingdesign.js";
 import useProjectStore from '@/store/modules/project';  // 引入Vuex store模块
-const belongProjectId = useProjectStore().id;
+const projectStore = useProjectStore();
+const belongProjectId = projectStore.id;
 // 使用响应式引用进行UI状态管理
 const activeIndex = ref('1'); // 当前活跃的菜单索引
 const currentChosed = ref('1'); // 当前选择的操作
@@ -381,8 +382,28 @@ function pgfDownload() {
   console.log('PGF下载开始');
 }
 
+function padTimeUnit(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatExportTime(date = new Date()) {
+  return `${date.getFullYear()}年${padTimeUnit(date.getMonth() + 1)}月${padTimeUnit(date.getDate())}日${padTimeUnit(date.getHours())}时${padTimeUnit(date.getMinutes())}分${padTimeUnit(date.getSeconds())}秒`;
+}
+
+function sanitizeFileName(value, fallback) {
+  const fileName = String(value || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+  return fileName || fallback;
+}
+
+function buildLizhengExportFileName(exportLabel, exportTime) {
+  const projectInfo = projectStore.projectInfo || {};
+  const projectCode = sanitizeFileName(projectInfo.projectCode, belongProjectId || '项目编号');
+  const projectName = sanitizeFileName(projectInfo.projectName, '项目名称');
+  return `${projectCode}_${projectName}_${exportTime}_${exportLabel}.txt`;
+}
+
 // 执行理正文本下载的函数
-function lizhengTxtDownload() {
+async function lizhengTxtDownload() {
   // 如果选择了自定义钻孔，打开钻孔选择弹窗
   if (lizhengContent.value === '自定义') {
     lizhengDialog.value = false;
@@ -394,14 +415,36 @@ function lizhengTxtDownload() {
   lizhengDialog.value = false;
   lizhengLoading.value = true;
 
-  const requestData = {
+  try {
+    await exportLizhengTxtFiles();
+    ElMessage.success('导出成功');
+  } catch (err) {
+    ElMessage.error('导出失败');
+  } finally {
+    lizhengLoading.value = false;
+  }
+}
+
+async function exportLizhengTxtFiles(boreholeIds) {
+  const exportTime = formatExportTime();
+  const baseRequestData = {
     projectId: belongProjectId,
-    type: versionId.value,
     lizhengContent: lizhengContent.value
   };
-  exportFile(`${versionId.value}_${new Date().getTime()}.txt`, requestData).then(res => {
-    lizhengLoading.value = false;
-  })
+  if (boreholeIds && boreholeIds.length > 0) {
+    baseRequestData.boreholeIds = boreholeIds;
+  }
+
+  await exportFile(buildLizhengExportFileName('标准接口', exportTime), {
+    ...baseRequestData,
+    type: versionId.value,
+    lizhengExportType: 'standard'
+  });
+  await exportFile(buildLizhengExportFileName('化学试验数据', exportTime), {
+    ...baseRequestData,
+    type: '理正9.0',
+    lizhengExportType: 'chemical'
+  });
 }
 
 // 加载钻孔列表
@@ -541,7 +584,7 @@ function resetEndingTimeFilter() {
 }
 
 // 确认钻孔选择并导出
-function confirmBoreSelection() {
+async function confirmBoreSelection() {
   if (selectedBoreIds.value.length === 0) {
     ElMessage.warning('请至少选择一个钻孔');
     return;
@@ -549,21 +592,16 @@ function confirmBoreSelection() {
   
   boreSelectDialogVisible.value = false;
   lizhengLoading.value = true;
-
-  const requestData = {
-    projectId: belongProjectId,
-    type: versionId.value,
-    lizhengContent: lizhengContent.value,
-    boreholeIds: selectedBoreIds.value
-  };
   
-  exportFile(`${versionId.value}_${new Date().getTime()}.txt`, requestData).then(res => {
-    lizhengLoading.value = false;
+  try {
+    await exportLizhengTxtFiles(selectedBoreIds.value);
     ElMessage.success('导出成功');
-  }).catch(err => {
+  } catch (err) {
     lizhengLoading.value = false;
     ElMessage.error('导出失败');
-  });
+  } finally {
+    lizhengLoading.value = false;
+  }
 }
 
 // 单选按钮变更处理函数

@@ -8,14 +8,18 @@ export function listMdbResults(query) {
   })
 }
 
-export function uploadMdbResult(data) {
+export function uploadMdbResultSync(data) {
   return request({
-    url: '/inside/mdbresult/upload',
+    url: '/inside/mdbresult/sync/upload',
     method: 'post',
-    data,
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+    data
+  })
+}
+
+export function exportMdbResultSync(id) {
+  return request({
+    url: `/inside/mdbresult/${id}/sync/export`,
+    method: 'get'
   })
 }
 
@@ -38,5 +42,21 @@ export function getMdbBoreholeDetail(id, boreholeCode) {
   return request({
     url: `/inside/mdbresult/${id}/boreholes/${encodeURIComponent(boreholeCode)}`,
     method: 'get'
+  })
+}
+
+export function getMdbStandardLayers(id, query) {
+  return request({
+    url: `/inside/mdbresult/${id}/standard-layers`,
+    method: 'get',
+    params: query
+  })
+}
+
+export function getMdbBoreholeTable(id, boreholeCode, query) {
+  return request({
+    url: `/inside/mdbresult/${id}/boreholes/${encodeURIComponent(boreholeCode)}/table`,
+    method: 'get',
+    params: query
   })
 }

@@ -51,12 +51,12 @@ const props = defineProps({
   // 大小限制(MB)
   fileSize: {
     type: Number,
-    default: 100,
+    default: 1024,
   },
   // 文件类型, 例如['png', 'jpg', 'jpeg']
   fileType: {
     type: Array,
-    default: () => ["doc", "xls", "ppt", "txt", "pdf","apk","jrxml"],
+    default: () => ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "pdf", "apk", "exe", "jrxml"],
   },
   // 是否显示提示
   isShowTip: {
@@ -101,7 +101,7 @@ function handleBeforeUpload(file) {
   // 校检文件类型
   if (props.fileType.length) {
     const fileName = file.name.split('.');
-    const fileExt = fileName[fileName.length - 1];
+    const fileExt = fileName[fileName.length - 1].toLowerCase();
     const isTypeOk = props.fileType.indexOf(fileExt) >= 0;
     if (!isTypeOk) {
       proxy.$modal.msgError(`文件格式不正确, 请上传${props.fileType.join("/")}格式文件!`);

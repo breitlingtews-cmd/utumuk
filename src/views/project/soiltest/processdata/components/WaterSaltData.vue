@@ -246,15 +246,15 @@ const tableKey = ref(0)
 // 行配置
 const rowConfigs = [
   { key: 'ph', label: 'PH', formula: '', equiv: '' },
-  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: '当V₁<V₂时，HCO₃⁻=C×(V₂-V₁)×61.02×10³/V', equiv: '61.02' },
-  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: '当V₁=0时，HCO₃⁻=C×V₂×61.02×10³/V', equiv: '61.02' },
+  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: 'V₁为酚酞平均差量', equiv: '61.02' },
+  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: '当V₁=0时，HCO₃⁻=C×V₂×61.02×10³/V；当V₁<V₂时，HCO₃⁻=C×(V₂-V₁)×61.02×10³/V', equiv: '61.02' },
   { key: 'co2Free', label: '', formula: '游离CO₂=(C×V₁×44.0×10³)/V', equiv: '44' },
   { key: 'cl', label: 'Cl⁻', formula: 'Cl⁻=(T×(V₁-V₃)×1000)/V', equiv: '35.46' },
   { key: 'totalAlkali', label: '1/2总硬', formula: 'CaCO₃=(C×V₁×100.08×10³)/V', equiv: '50.05' },
   { key: 'ca', label: '1/2Ca²⁺', formula: 'Ca=(C×V₁×40.08×1000)/V', equiv: '40.08' },
   { key: 'mg', label: '1/2Mg²⁺', formula: '', equiv: '24.31' },
   { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V', equiv: '96.06' },
-  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁≥V₂时，CO₃²⁻=C×2V₂×30×10³/V；当V₁<V₂时，CO₃²⁻=C×2V₁×30×10³/V', equiv: '60.00' }
+  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁=0时，CO₃²⁻=0；当V₁≥V₂时，CO₃²⁻=C×2V₂×30×10³/V；当V₁<V₂时，CO₃²⁻=C×2V₁×30×10³/V', equiv: '60.00' }
 ]
 const rowKeys = rowConfigs.map(r => r.key)
 
@@ -282,7 +282,12 @@ function buildTableData() {
       row[COL.FORMULA] = cfg.formula
       row[COL.EQUIV] = formData.value[key + 'Equiv'] ?? cfg.equiv ?? null
     } else if (key === 'hco3Phenol') {
-      // 酚酞行无输入列，但有部分计算列
+      row[COL.INIT_A] = formData.value[key + 'InitA'] ?? null
+      row[COL.FINAL_A] = formData.value[key + 'FinalA'] ?? null
+      row[COL.INIT_B] = formData.value[key + 'InitB'] ?? null
+      row[COL.FINAL_B] = formData.value[key + 'FinalB'] ?? null
+      row[COL.BLANK_INIT] = formData.value[key + 'BlankInit'] ?? null
+      row[COL.BLANK_FINAL] = formData.value[key + 'BlankFinal'] ?? null
       row[COL.DIFF_A] = getDiffA(key) || null
       row[COL.DIFF_B] = getDiffB(key) || null
       row[COL.BLANK_DIFF] = getBlankDiff(key) || null
@@ -349,8 +354,13 @@ function getFormDataKey(rowIdx, colIdx) {
   }
   if (key === 'co2Free' || key === 'mg') return null
   if (key === 'hco3Phenol') {
-    if (colIdx === COL.MOLAR_CONC) return 'hco3PhenolMolar'
-    return null
+    const colMap = {
+      [COL.INIT_A]: 'hco3PhenolInitA', [COL.FINAL_A]: 'hco3PhenolFinalA',
+      [COL.INIT_B]: 'hco3PhenolInitB', [COL.FINAL_B]: 'hco3PhenolFinalB',
+      [COL.BLANK_INIT]: 'hco3PhenolBlankInit', [COL.BLANK_FINAL]: 'hco3PhenolBlankFinal',
+      [COL.MOLAR_CONC]: 'hco3PhenolMolar'
+    }
+    return colMap[colIdx] || null
   }
   if (key === 'co3') {
     const colMap = {
@@ -411,7 +421,7 @@ function isCellEditable(rowIdx, colIdx) {
   const key = rowKeys[rowIdx]
   if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B || colIdx === COL.BLANK_INIT
   if (key === 'co2Free') return false
-  if (key === 'hco3Phenol') return colIdx === COL.MOLAR_CONC
+  if (key === 'hco3Phenol') return (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) || colIdx === COL.MOLAR_CONC
   if (key === 'mg') return false
   if (key === 'co3') return (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) || colIdx === COL.MOLAR_CONC
   // 标准行：输入列(1-6) + 摩尔浓度(18)
@@ -790,6 +800,7 @@ async function createNewProcessData() {
   ]
   // 需要复用的空白初终读数字段
   const blankKeys = [
+    'hco3PhenolBlankInit', 'hco3PhenolBlankFinal',
     'hco3MethylBlankInit', 'hco3MethylBlankFinal',
     'clBlankInit', 'clBlankFinal',
     'totalAlkaliBlankInit', 'totalAlkaliBlankFinal',
@@ -932,10 +943,13 @@ function getMolarContentAValue(key) {
 
 // 获取差量 V平均
 function getDiffVAvg(key) {
-  const diffA = getDiffAValue(key)
-  const diffB = getDiffBValue(key)
-  if (diffA === null || diffB === null) return ''
-  const avg = (diffA + diffB) / 2
+  const specialVal = getAlkalinityDiffVAvgValue(key)
+  if (specialVal !== undefined) {
+    return specialVal !== null ? specialVal.toFixed(4) : ''
+  }
+
+  const avg = getRawDiffVAvgValue(key)
+  if (avg === null) return ''
   if (key === 'cl') {
     const blankDiff = getBlankDiffValue(key)
     if (blankDiff === null) return ''
@@ -1072,6 +1086,30 @@ function getBlankDiffValue(key) {
   return (init != null && final != null) ? final - init : null
 }
 
+function getRawDiffVAvgValue(key) {
+  const diffA = getDiffAValue(key)
+  const diffB = getDiffBValue(key)
+  return (diffA !== null && diffB !== null) ? (diffA + diffB) / 2 : null
+}
+
+function getAlkalinityDiffVAvgValue(key) {
+  if (key !== 'hco3Methyl' && key !== 'co3') return undefined
+
+  const v2 = getRawDiffVAvgValue('hco3Methyl')
+  if (v2 === null) return null
+
+  const v1 = getRawDiffVAvgValue('hco3Phenol')
+  if (v1 === null || v1 === 0) {
+    return key === 'hco3Methyl' ? v2 : 0
+  }
+
+  if (key === 'hco3Methyl') {
+    return v1 < v2 ? v2 - v1 : 0
+  }
+
+  return v1 > v2 ? 2 * v2 : 2 * v1
+}
+
 // 差量VA = 差量A，SO4²⁻ = 空白V₂ + 总硬的差量A - 差量A
 function getDiffVAValue(key) {
   const diffA = getDiffAValue(key)
@@ -1086,10 +1124,11 @@ function getDiffVAValue(key) {
 }
 // V平均：Cl-需要减去空白V₂，SO4²⁻ = 1/2总硬的V平均 + 空白V₂ - avg
 function getDiffVAvgValue(key) {
-  const diffA = getDiffAValue(key)
-  const diffB = getDiffBValue(key)
-  if (diffA === null || diffB === null) return null
-  const avg = (diffA + diffB) / 2
+  const specialVal = getAlkalinityDiffVAvgValue(key)
+  if (specialVal !== undefined) return specialVal
+
+  const avg = getRawDiffVAvgValue(key)
+  if (avg === null) return null
   if (key === 'cl') {
     const blankDiff = getBlankDiffValue(key)
     return blankDiff !== null ? avg - blankDiff : null
