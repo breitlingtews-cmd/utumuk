@@ -8,20 +8,33 @@
         </div>
 
         <div class="toolbar-actions">
-          <el-select
-            v-model="currentResultId"
-            class="result-select"
-            placeholder="请选择同步批次"
-            clearable
-            @change="handleResultChange"
-          >
-            <el-option
-              v-for="item in resultList"
-              :key="item.id"
-              :label="buildResultLabel(item)"
-              :value="item.id"
-            />
-          </el-select>
+          <div class="batch-actions">
+            <el-select
+              v-model="currentResultId"
+              class="result-select"
+              placeholder="请选择同步批次"
+              clearable
+              @change="handleResultChange"
+            >
+              <el-option
+                v-for="item in resultList"
+                :key="item.id"
+                :label="buildResultLabel(item)"
+                :value="item.id"
+              />
+            </el-select>
+            <el-button
+              v-hasPermi="['inside:mdbresult:remove']"
+              type="danger"
+              plain
+              :icon="Delete"
+              :loading="deleteLoading"
+              :disabled="!currentResultId || deleteLoading"
+              @click="deleteCurrentResult"
+            >
+              删除批次
+            </el-button>
+          </div>
 
           <div class="toolbar-right">
             <el-input
@@ -102,7 +115,7 @@
           </el-scrollbar>
         </section>
 
-        <section class="right-panel panel" v-loading="tableLoading || detailLoading">
+        <section class="right-panel panel" v-loading="tableLoading">
           <div class="right-toolbar">
             <div>
               <div class="right-title">{{ rightTitle }}</div>
@@ -110,17 +123,27 @@
             </div>
           </div>
 
-          <template v-if="selectedView === 'standard-layers'">
+          <template v-if="selectedView === 'standard-layers' && currentResultIsLatest">
             <div class="table-area">
               <ResultTable
                 :columns="standardLayerColumns"
                 :rows="standardLayerData"
                 empty-text="暂无标准地层数据"
               />
+              <pagination
+                v-show="standardLayerQuery.total > 0"
+                class="table-pagination"
+                :total="standardLayerQuery.total"
+                v-model:page="standardLayerQuery.pageNum"
+                v-model:limit="standardLayerQuery.pageSize"
+                :page-sizes="[20, 50, 100, 200, 500]"
+                :auto-scroll="false"
+                @pagination="loadStandardLayers"
+              />
             </div>
           </template>
 
-          <template v-else-if="selectedView === 'hole' && selectedHole">
+          <template v-else-if="selectedView === 'hole' && selectedHole && currentResultIsLatest">
             <div class="hole-summary">
               <div class="summary-item">
                 <span>孔口高程</span>
@@ -136,10 +159,10 @@
               </div>
             </div>
 
-            <el-tabs v-model="mainTab" class="main-tabs" @tab-change="loadCurrentTable">
+            <el-tabs v-model="mainTab" class="main-tabs" @tab-change="handleCurrentTableChange">
               <el-tab-pane label="基本数据" name="basic">
                 <div class="sub-tab-row">
-                  <el-radio-group v-model="basicSubTab" size="small" @change="loadCurrentTable">
+                  <el-radio-group v-model="basicSubTab" size="small" @change="handleCurrentTableChange">
                     <el-radio-button label="stratum">地层</el-radio-button>
                     <el-radio-button label="coreRecovery">岩芯采取率、RQD</el-radio-button>
                     <el-radio-button label="groundwater">地下水位</el-radio-button>
@@ -157,7 +180,7 @@
                     <el-radio-button label="rock">岩石</el-radio-button>
                     <el-radio-button label="chemistry">化学分析</el-radio-button>
                   </el-radio-group>
-                  <el-radio-group v-model="indoorTestTab" size="small" @change="loadCurrentTable">
+                  <el-radio-group v-model="indoorTestTab" size="small" @change="handleCurrentTableChange">
                     <el-radio-button
                       v-for="item in currentIndoorTests"
                       :key="item.value"
@@ -174,7 +197,7 @@
 
               <el-tab-pane label="原位测试" name="field">
                 <div class="sub-tab-row">
-                  <el-radio-group v-model="fieldSubTab" size="small" @change="loadCurrentTable">
+                  <el-radio-group v-model="fieldSubTab" size="small" @change="handleCurrentTableChange">
                     <el-radio-button label="biaoguan">标贯</el-radio-button>
                     <el-radio-button label="dongtan">动探</el-radio-button>
                   </el-radio-group>
@@ -184,9 +207,19 @@
                 </div>
               </el-tab-pane>
             </el-tabs>
+            <pagination
+              v-show="currentTableQuery.total > 0"
+              class="table-pagination table-pagination--hole"
+              :total="currentTableQuery.total"
+              v-model:page="currentTableQuery.pageNum"
+              v-model:limit="currentTableQuery.pageSize"
+              :page-sizes="[20, 50, 100, 200, 500]"
+              :auto-scroll="false"
+              @pagination="loadCurrentTable"
+            />
           </template>
 
-          <el-empty v-else description="请选择左侧钻孔查看成果详情" />
+          <el-empty v-else :description="emptyDescription" />
         </section>
       </div>
     </div>
@@ -195,14 +228,13 @@
 
 <script setup>
 import { computed, defineComponent, h, nextTick, ref, watch } from 'vue'
-import { Refresh, Search } from '@element-plus/icons-vue'
-import { ElTable, ElTableColumn } from 'element-plus'
+import { Delete, Refresh, Search } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox, ElTable, ElTableColumn } from 'element-plus'
 import useProjectStore from '@/store/modules/project'
 import { parseTime } from '@/utils/ruoyi'
 import {
-  getMdbBoreholeDetail,
+  delMdbResultSync,
   getMdbBoreholeTable,
-  getMdbResultViewer,
   getMdbStandardLayers,
   listMdbBoreholes,
   listMdbResults
@@ -237,23 +269,23 @@ const ResultTable = defineComponent({
   }
 })
 
+const RESULT_BATCH_PAGE_SIZE = 200
+
 const projectStore = useProjectStore()
 const projectId = computed(() => projectStore.id)
 
 const resultList = ref([])
 const currentResultId = ref('')
-const viewerData = ref(createEmptyViewerData())
 const totalNum = ref(0)
 const boreholeList = ref([])
 const boreListFinished = ref(false)
 const selectedView = ref('standard-layers')
 const selectedHole = ref(null)
-const currentDetail = ref(null)
 const openedGroups = ref(['standard-layers', 'exploration-points', 'drilling-holes'])
 
 const listLoading = ref(false)
-const detailLoading = ref(false)
 const tableLoading = ref(false)
+const deleteLoading = ref(false)
 
 const queryParams = ref({
   pageNum: 1,
@@ -271,6 +303,17 @@ const standardLayerColumns = ref([])
 const standardLayerData = ref([])
 const currentColumns = ref([])
 const currentRows = ref([])
+const standardLayerQuery = ref({
+  pageNum: 1,
+  pageSize: 50,
+  total: 0,
+  loaded: false
+})
+const currentTableQuery = ref({
+  pageNum: 1,
+  pageSize: 50,
+  total: 0
+})
 
 const indoorTestGroups = {
   soil: [
@@ -312,8 +355,12 @@ const rightTitle = computed(() => {
 })
 
 const rightSubtitle = computed(() => {
-  if (selectedView.value === 'standard-layers') return `${standardLayerData.value.length} 条场地地层`
-  if (selectedHole.value) return `${displayHoleCode(selectedHole.value)} · ${selectedHole.value.layerCount || 0} 层`
+  if (selectedView.value === 'standard-layers') {
+    return `${buildPageRangeText(standardLayerQuery.value, standardLayerData.value.length)} 条场地地层`
+  }
+  if (selectedHole.value) {
+    return `${displayHoleCode(selectedHole.value)} · ${buildPageRangeText(currentTableQuery.value, currentRows.value.length)} 条${currentTableTitle.value}`
+  }
   return `已同步 ${totalNum.value || 0} 个钻孔`
 })
 
@@ -325,6 +372,15 @@ const currentTableTitle = computed(() => {
     return fieldSubTab.value === 'biaoguan' ? '标贯' : '动探'
   }
   return currentIndoorTests.value.find((item) => item.value === indoorTestTab.value)?.title || '室内试验'
+})
+
+const currentResult = computed(() => resultList.value.find((item) => item.id === currentResultId.value) || null)
+const currentResultIsLatest = computed(() => currentResult.value?.isLatest === 1)
+
+const emptyDescription = computed(() => {
+  if (!currentResultId.value) return '请选择同步批次'
+  if (!currentResultIsLatest.value) return '历史批次仅保留同步记录，成果明细以最新批次为准'
+  return '请选择左侧钻孔查看成果详情'
 })
 
 watch(projectId, (val) => {
@@ -339,64 +395,112 @@ watch(projectId, (val) => {
 function resetPage() {
   currentResultId.value = ''
   resultList.value = []
-  viewerData.value = createEmptyViewerData()
   totalNum.value = 0
   boreholeList.value = []
   boreListFinished.value = false
   selectedView.value = 'standard-layers'
   selectedHole.value = null
-  currentDetail.value = null
   standardLayerColumns.value = []
   standardLayerData.value = []
   currentColumns.value = []
   currentRows.value = []
   queryParams.value.pageNum = 1
+  resetStandardLayerQuery()
+  resetCurrentTableQuery()
 }
 
 async function loadResultList(selectId) {
   if (!projectId.value) return
-  const res = await listMdbResults({ projectId: projectId.value, isLatest: 1, pageNum: 1, pageSize: 1 })
+  const res = await listMdbResults({ projectId: projectId.value, pageNum: 1, pageSize: RESULT_BATCH_PAGE_SIZE })
   resultList.value = res.rows || []
-  const targetId = selectId || currentResultId.value || resultList.value[0]?.id
-  if (targetId) {
-    currentResultId.value = targetId
+  const preferredId = selectId || currentResultId.value
+  const target = resultList.value.find((item) => item.id === preferredId)
+    || resultList.value.find((item) => item.isLatest === 1)
+    || resultList.value[0]
+  if (target?.id) {
+    currentResultId.value = target.id
     await loadCurrentResult()
+  } else {
+    currentResultId.value = ''
+    clearCurrentDisplayData()
+  }
+}
+
+async function deleteCurrentResult() {
+  const target = currentResult.value
+  if (!target?.id) {
+    ElMessage.warning('请先选择要删除的同步批次')
+    return
+  }
+  const batchName = buildResultLabel(target)
+  const confirmMessage = target.isLatest === 1
+    ? `确认删除当前最新成果批次“${batchName}”？删除后会同时清空该项目当前成果数据。`
+    : `确认删除历史成果批次“${batchName}”？删除后不会影响当前成果数据。`
+  try {
+    await ElMessageBox.confirm(confirmMessage, '删除同步批次', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+  } catch (_) {
+    return
+  }
+
+  deleteLoading.value = true
+  try {
+    await delMdbResultSync(target.id, target.projectId || projectId.value)
+    ElMessage.success('同步批次已删除')
+    resetPage()
+    await loadResultList()
+  } finally {
+    deleteLoading.value = false
   }
 }
 
 async function handleResultChange() {
   selectedHole.value = null
-  currentDetail.value = null
+  selectedView.value = 'standard-layers'
   resetBoreholeQuery()
+  resetStandardLayerQuery()
+  resetCurrentTableQuery()
   await loadCurrentResult()
 }
 
 async function loadCurrentResult() {
   if (!currentResultId.value) return
-  await Promise.all([loadViewer(), loadBoreholes(), loadStandardLayers()])
   selectedView.value = 'standard-layers'
-}
-
-async function loadViewer() {
-  const res = await getMdbResultViewer(currentResultId.value)
-  viewerData.value = res.data || createEmptyViewerData()
+  resetStandardLayerQuery()
+  resetCurrentTableQuery()
+  if (!currentResultIsLatest.value) {
+    clearCurrentDisplayData()
+    return
+  }
+  await loadBoreholes()
+  await loadStandardLayers()
 }
 
 async function loadStandardLayers() {
-  if (!currentResultId.value) return
+  if (!currentResultId.value || !currentResultIsLatest.value) return
   tableLoading.value = true
   try {
-    const res = await getMdbStandardLayers(currentResultId.value, { pageNum: 1, pageSize: 1000000 })
+    const res = await getMdbStandardLayers(currentResultId.value, {
+      pageNum: standardLayerQuery.value.pageNum,
+      pageSize: standardLayerQuery.value.pageSize
+    })
     const payload = res.data || {}
     standardLayerColumns.value = normalizeColumns(payload.columns)
     standardLayerData.value = normalizeRows(payload.data)
+    standardLayerQuery.value.total = Number(payload.total || 0)
+    standardLayerQuery.value.pageNum = Number(payload.pageNum || standardLayerQuery.value.pageNum)
+    standardLayerQuery.value.pageSize = Number(payload.pageSize || standardLayerQuery.value.pageSize)
+    standardLayerQuery.value.loaded = true
   } finally {
     tableLoading.value = false
   }
 }
 
 async function loadBoreholes(append = false) {
-  if (!currentResultId.value) return
+  if (!currentResultId.value || !currentResultIsLatest.value) return
   if (append && boreListFinished.value) return
   if (!append) listLoading.value = true
   try {
@@ -418,35 +522,31 @@ async function loadMoreHoles() {
 async function selectStandardLayers() {
   selectedView.value = 'standard-layers'
   selectedHole.value = null
-  currentDetail.value = null
-  await loadStandardLayers()
+  if (currentResultIsLatest.value && !standardLayerQuery.value.loaded) await loadStandardLayers()
 }
 
 async function selectBorehole(item) {
-  if (!item?.holeCode) return
+  if (!item?.holeCode || !currentResultIsLatest.value) return
   selectedView.value = 'hole'
   selectedHole.value = item
-  detailLoading.value = true
-  try {
-    const res = await getMdbBoreholeDetail(currentResultId.value, item.holeCode)
-    currentDetail.value = res.data || null
-    mainTab.value = 'basic'
-    basicSubTab.value = 'stratum'
-    indoorGroupTab.value = 'soil'
-    indoorTestTab.value = 'soil-routine'
-    fieldSubTab.value = 'biaoguan'
-    await nextTick()
-    await loadCurrentTable()
-  } finally {
-    detailLoading.value = false
-  }
+  mainTab.value = 'basic'
+  basicSubTab.value = 'stratum'
+  indoorGroupTab.value = 'soil'
+  indoorTestTab.value = 'soil-routine'
+  fieldSubTab.value = 'biaoguan'
+  resetCurrentTableQuery()
+  await nextTick()
+  await loadCurrentTable()
 }
 
 async function loadCurrentTable() {
-  if (!selectedHole.value?.holeCode || selectedView.value !== 'hole') return
+  if (!currentResultIsLatest.value || !selectedHole.value?.holeCode || selectedView.value !== 'hole') return
   tableLoading.value = true
   try {
-    const query = { pageNum: 1, pageSize: 1000000 }
+    const query = {
+      pageNum: currentTableQuery.value.pageNum,
+      pageSize: currentTableQuery.value.pageSize
+    }
     if (mainTab.value === 'basic') {
       query.tableType = basicSubTab.value
     } else if (mainTab.value === 'field') {
@@ -459,6 +559,9 @@ async function loadCurrentTable() {
     const payload = res.data || {}
     currentColumns.value = normalizeColumns(payload.columns)
     currentRows.value = normalizeRows(payload.data)
+    currentTableQuery.value.total = Number(payload.total || 0)
+    currentTableQuery.value.pageNum = Number(payload.pageNum || currentTableQuery.value.pageNum)
+    currentTableQuery.value.pageSize = Number(payload.pageSize || currentTableQuery.value.pageSize)
   } finally {
     tableLoading.value = false
   }
@@ -466,6 +569,11 @@ async function loadCurrentTable() {
 
 function handleIndoorGroupChange() {
   indoorTestTab.value = currentIndoorTests.value[0]?.value || 'soil-routine'
+  handleCurrentTableChange()
+}
+
+function handleCurrentTableChange() {
+  resetCurrentTableQuery()
   loadCurrentTable()
 }
 
@@ -486,7 +594,23 @@ function resetBoreholeQuery() {
   boreListFinished.value = false
 }
 
+function resetStandardLayerQuery() {
+  standardLayerQuery.value.pageNum = 1
+  standardLayerQuery.value.total = 0
+  standardLayerQuery.value.loaded = false
+  standardLayerColumns.value = []
+  standardLayerData.value = []
+}
+
+function resetCurrentTableQuery() {
+  currentTableQuery.value.pageNum = 1
+  currentTableQuery.value.total = 0
+  currentColumns.value = []
+  currentRows.value = []
+}
+
 async function reloadCurrentView() {
+  if (!currentResultIsLatest.value) return
   if (selectedView.value === 'standard-layers') {
     await loadStandardLayers()
   } else if (selectedHole.value) {
@@ -505,7 +629,17 @@ function collapseAll() {
 
 function buildResultLabel(item) {
   const timeText = item.createTime ? parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') : ''
-  return `${item.originalFileName || '辅助软件同步成果'}${timeText ? ` (${timeText})` : ''}`
+  const statusText = item.isLatest === 1 ? '当前' : '历史'
+  return `${statusText} · ${item.originalFileName || '辅助软件同步成果'}${timeText ? ` (${timeText})` : ''}`
+}
+
+function clearCurrentDisplayData() {
+  totalNum.value = 0
+  boreholeList.value = []
+  boreListFinished.value = true
+  selectedHole.value = null
+  resetStandardLayerQuery()
+  resetCurrentTableQuery()
 }
 
 function displayHoleCode(hole) {
@@ -525,6 +659,16 @@ function displayCoordinatePair(hole) {
   const x = formatValue(hole?.coordinateX)
   const y = formatValue(hole?.coordinateY)
   return x !== '-' && y !== '-' ? `(${x}, ${y})` : '-'
+}
+
+function buildPageRangeText(query, loadedCount) {
+  const total = Number(query?.total || 0)
+  if (!total || !loadedCount) return `0 / ${total}`
+  const pageNum = Math.max(1, Number(query?.pageNum || 1))
+  const pageSize = Math.max(1, Number(query?.pageSize || loadedCount))
+  const start = (pageNum - 1) * pageSize + 1
+  const end = Math.min(start + loadedCount - 1, total)
+  return `${start}-${end} / ${total}`
 }
 
 function normalizeColumns(columns = []) {
@@ -554,16 +698,6 @@ function normalizeColumnWidth(col) {
   if (Number.isFinite(width)) return Math.max(96, Math.min(width, 260))
   const titleLength = String(col.title || col.key || '').length
   return Math.max(110, Math.min(titleLength * 16 + 42, 240))
-}
-
-function createEmptyViewerData() {
-  return {
-    record: {},
-    baseInfo: {},
-    siteStrata: [],
-    tableSummary: {},
-    boreholeCount: 0
-  }
 }
 
 const overflowTooltipOptions = {
@@ -608,6 +742,13 @@ const overflowTooltipOptions = {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .result-select {
@@ -800,6 +941,21 @@ const overflowTooltipOptions = {
   min-width: 100%;
 }
 
+.table-pagination {
+  flex-shrink: 0;
+  border: 1px solid #edf1f7;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.table-pagination :deep(.pagination-container) {
+  padding: 10px 12px;
+}
+
+.table-pagination--hole {
+  margin: 0 14px 12px;
+}
+
 .empty-table {
   flex: 1;
   min-height: 220px;
@@ -830,6 +986,7 @@ const overflowTooltipOptions = {
 
 @media (max-width: 720px) {
   .toolbar-actions,
+  .batch-actions,
   .toolbar-right {
     align-items: stretch;
     flex-direction: column;

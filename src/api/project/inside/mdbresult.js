@@ -16,6 +16,14 @@ export function uploadMdbResultSync(data) {
   })
 }
 
+export function delMdbResultSync(id, projectId) {
+  return request({
+    url: `/inside/mdbresult/${id}`,
+    method: 'delete',
+    headers: projectId ? { Projectid: projectId } : undefined
+  })
+}
+
 export function exportMdbResultSync(id) {
   return request({
     url: `/inside/mdbresult/${id}/sync/export`,

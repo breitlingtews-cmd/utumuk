@@ -7,6 +7,9 @@
           center align-center
           class="core-export-dialog"
           :lock-scroll="false"
+          :show-close="!coreExporting"
+          :close-on-click-modal="!coreExporting"
+          :close-on-press-escape="!coreExporting"
           width="500px"
           v-model="dialogFormVisible"
       >
@@ -59,11 +62,15 @@
               </el-option>
             </el-select>
           </el-form-item>
+          <div v-if="coreExportStatus.visible" class="core-export-status" :class="`is-${coreExportStatus.type}`">
+            <div class="core-export-status-title">{{ coreExportStatus.title }}</div>
+            <div class="core-export-status-desc">{{ coreExportStatus.desc }}</div>
+          </div>
         </el-form>
 
         <template #footer>
-          <el-button @click="dialogFormVisible = false">取 消</el-button>
-          <el-button type="primary" @click="downloadCorePhoto">确 定</el-button>
+          <el-button @click="dialogFormVisible = false" :disabled="coreExporting">取 消</el-button>
+          <el-button type="primary" @click="downloadCorePhoto" :loading="coreExporting">确 定</el-button>
         </template>
       </el-dialog>
       <div style="padding: 20px;">
@@ -116,15 +123,19 @@
         </div>
 
         <div class="uk_no_split__pagination_table">
-          <div class="main-pic">
+          <div class="main-pic" ref="imageListRef">
             <!-- 通过传递 index 来正确处理点击事件 -->
-            <el-card class="card-image" v-for="(item, index) in fileList" :key="index" @click="() => clickImage(index,item)">
-              <div class="image-div">
-                <el-image v-if="item.type === 1" :src="item.url"></el-image>
+            <el-card class="card-image" v-for="(item, index) in fileList" :key="item.lazyKey" @click="() => clickImage(index,item)">
+              <div class="image-div" :data-lazy-index="index">
+                <el-image v-if="item.type === 1 && item.visible" :src="item.url"></el-image>
+                <div v-else-if="item.type === 1" class="lazy-media-placeholder"></div>
                 <div  v-if="item.type === 2" class="video-thumb">
-                  <img class="video-thumb-true-img"  :src="item.videoFirst"/>
-                  <img class="video-thumb-bg"  src="@/assets/images/videobg.jpeg"/>
-
+                  <template v-if="item.visible">
+                    <img v-if="item.videoFirst" class="video-thumb-true-img"  :src="item.videoFirst"/>
+                    <div v-else class="lazy-media-placeholder video-placeholder"></div>
+                    <img class="video-thumb-bg"  src="@/assets/images/videobg.jpeg"/>
+                  </template>
+                  <div v-else class="lazy-media-placeholder video-placeholder"></div>
                 </div>
               </div>
               <div class="image-bottom-text">
@@ -172,7 +183,7 @@ import useProjectStore from '@/store/modules/project';  // 引入Vuex store模�
 import {selectImageByOptionsData} from "@/api/manage/imagemanage.js";
 import {Download} from "@element-plus/icons-vue";
 import {ElMessage} from 'element-plus'
-import {exportFile} from "@/utils/request.js";
+import {exportLargeFile} from "@/utils/request.js";
 import { listBoreFilterCorePhoto} from "@/api/project/drillinghistogram.js";
 import {getVideoBase64} from "@/utils/pub-use.js";
 
@@ -231,6 +242,17 @@ const showViewer = ref(false);  // 显示图像查看器的状态
 const videoPlay = ref(false)  //视频播放
 const videoPlayUrl = ref(null)
 const dialogFormVisible = ref(false)
+const imageListRef = ref(null)
+const coreExporting = ref(false)
+const coreExportStatus = ref({
+  visible: false,
+  type: 'info',
+  title: '',
+  desc: ''
+})
+let mediaObserver = null
+let coreExportTimer = null
+let coreExportStartTime = 0
 
 const boreId = ref('')
 //用于展示
@@ -266,6 +288,92 @@ function cleanImagePaths(images) {
   return cleanedPaths; // 只返回一个数组，包含所有清洗后的路径
 }
 
+function buildMediaList(paths) {
+  return paths.map((url, index) => {
+    const type = handleType(url)
+    return {
+      url,
+      type,
+      visible: false,
+      videoFirst: '',
+      thumbLoading: false,
+      lazyKey: `${index}-${url}`
+    }
+  })
+}
+
+function cleanupLazyObserver() {
+  if (mediaObserver) {
+    mediaObserver.disconnect()
+    mediaObserver = null
+  }
+}
+
+function activateMediaItem(item) {
+  if (!item || item.visible) {
+    return
+  }
+  item.visible = true
+
+  if (item.type === 2) {
+    loadVideoThumb(item)
+  }
+}
+
+function loadVideoThumb(item) {
+  if (!item || item.videoFirst || item.thumbLoading) {
+    return
+  }
+  item.thumbLoading = true
+  getVideoBase64(item.url)
+      .then((videoFirst) => {
+        item.videoFirst = videoFirst
+      })
+      .catch((error) => {
+        console.error('生成视频封面出错: ', error)
+      })
+      .finally(() => {
+        item.thumbLoading = false
+      })
+}
+
+function initLazyObserver() {
+  cleanupLazyObserver()
+  const root = imageListRef.value
+  if (!root) {
+    return
+  }
+
+  if (!window.IntersectionObserver) {
+    fileList.value.forEach(activateMediaItem)
+    return
+  }
+
+  mediaObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting && entry.intersectionRatio <= 0) {
+        return
+      }
+      const index = Number(entry.target.dataset.lazyIndex)
+      const item = fileList.value[index]
+      activateMediaItem(item)
+      mediaObserver?.unobserve(entry.target)
+    })
+  }, {
+    root,
+    rootMargin: '300px 0px',
+    threshold: 0.01
+  })
+
+  root.querySelectorAll('[data-lazy-index]').forEach((el) => {
+    const index = Number(el.dataset.lazyIndex)
+    const item = fileList.value[index]
+    if (item && !item.visible) {
+      mediaObserver.observe(el)
+    }
+  })
+}
+
 // 根据选定选项获取图像的函数
 function selectImage() {
   selectImageByOptionsData({
@@ -278,22 +386,9 @@ function selectImage() {
     stratum: stratum.value,
     corePhoto: corePhoto.value,
     roundTripImage: roundTripImage.value,
-  }).then(async (res) => {
+  }).then((res) => {
     let cleanedData = cleanImagePaths(res.data.images);
-    let arr = []
-    for (let i = 0; i < cleanedData.length; i++) {
-      let obj = {
-        url: cleanedData[i],
-      }
-      if (handleType(obj.url) === 2) {
-        obj.type = 2
-        obj.videoFirst = await getVideoBase64(obj.url)
-      } else {
-        obj.type = 1
-      }
-      arr.push(obj)
-    }
-    fileList.value = arr;
+    fileList.value = buildMediaList(cleanedData);
     titleList.value = res.data.titles;
     imageTypes.value = res.data.imageTypes;
     boreCodes.value = res.data.boreCodes;
@@ -312,22 +407,9 @@ function selectImageByOptions() {
     stratum: stratum.value,
     corePhoto: corePhoto.value,
     roundTripImage: roundTripImage.value,
-  }).then(async (res) => {
+  }).then((res) => {
     let cleanedData = cleanImagePaths(res.data.images);
-    let arr = []
-    for (let i = 0; i < cleanedData.length; i++) {
-      let obj = {
-        url: cleanedData[i],
-      }
-      if (handleType(obj.url) === 2) {
-        obj.type = 2
-        obj.videoFirst = await getVideoBase64(obj.url)
-      } else {
-        obj.type = 1
-      }
-      arr.push(obj)
-    }
-    fileList.value = arr;
+    fileList.value = buildMediaList(cleanedData);
 
     titleList.value = res.data.titles;
     imageTypes.value = res.data.imageTypes;
@@ -416,6 +498,9 @@ function downloadPic() {
 }
 
 function downloadCorePhoto() {
+  if (coreExporting.value) {
+    return
+  }
   if(boreIds.value.length===0){
     proxy.$modal.msgWarning("请选择钻孔")
     return
@@ -428,12 +513,35 @@ function downloadCorePhoto() {
     proxy.$modal.msgWarning("请选择页面尺寸")
     return
   }
-  exportFile(`岩芯照片_${new Date().getTime()}.pdf`, {
+
+  coreExporting.value = true
+  startCoreExportTimer()
+
+  exportLargeFile(`岩芯照片_${new Date().getTime()}.pdf`, {
     projectId: belongProjectId,
     type: '岩芯照片',
     exportType: exportType.value,
     pageFormat: pageFormat.value,
     boreholeIds: selectBoreIds.value
+  }, {
+    showLoading: false,
+    onStatus: ({status}) => {
+      if (status === 'downloading') {
+        stopCoreExportTimer()
+        setCoreExportStatus('success', '文件已生成', '正在打开浏览器下载，请在弹出的保存窗口中确认')
+      } else if (status === 'error') {
+        stopCoreExportTimer()
+        setCoreExportStatus('error', '导出失败', '请稍后重试，或联系管理员检查后台导出任务')
+      }
+    }
+  }).then(() => {
+    stopCoreExportTimer()
+    setCoreExportStatus('success', '文件已生成', '正在打开浏览器下载，请在弹出的保存窗口中确认')
+  }).catch(() => {
+    stopCoreExportTimer()
+    setCoreExportStatus('error', '导出失败', '请稍后重试，或联系管理员检查后台导出任务')
+  }).finally(() => {
+    coreExporting.value = false
   })
 }
 
@@ -452,11 +560,57 @@ function boreIdChange() {
   selectImage()
 }
 
+function formatElapsedTime(seconds) {
+  if (seconds < 60) {
+    return `${seconds}秒`
+  }
+  const minutes = Math.floor(seconds / 60)
+  const restSeconds = seconds % 60
+  return `${minutes}分${restSeconds}秒`
+}
+
+function setCoreExportStatus(type, title, desc) {
+  coreExportStatus.value = {
+    visible: true,
+    type,
+    title,
+    desc
+  }
+}
+
+function startCoreExportTimer() {
+  stopCoreExportTimer()
+  coreExportStartTime = Date.now()
+  setCoreExportStatus('info', '后台正在生成文件', '已提交导出任务，请保持当前页面打开')
+  coreExportTimer = window.setInterval(() => {
+    const elapsedSeconds = Math.floor((Date.now() - coreExportStartTime) / 1000)
+    setCoreExportStatus('info', '后台正在生成文件', `已等待 ${formatElapsedTime(elapsedSeconds)}，大文件导出可能需要较长时间`)
+  }, 1000)
+}
+
+function stopCoreExportTimer() {
+  if (coreExportTimer) {
+    window.clearInterval(coreExportTimer)
+    coreExportTimer = null
+  }
+}
+
 // 组件挂载时执行的函数
 onMounted(() => {
   selectImageByOptions();
   fetchBoreList()
 });
+
+watch(fileList, () => {
+  nextTick(() => {
+    initLazyObserver()
+  })
+}, {flush: 'post'})
+
+onBeforeUnmount(() => {
+  cleanupLazyObserver()
+  stopCoreExportTimer()
+})
 
 const fetchBoreList = () => {
   listBoreFilterCorePhoto(belongProjectId).then(res => {
@@ -542,6 +696,39 @@ function handleType(filepath){
   color: #353535;
   line-height: 9px;
 
+}
+
+.core-export-status {
+  margin: 8px 0 0 68px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f0f7ff;
+  border: 1px solid #b8dafb;
+  color: #2f6fab;
+}
+
+.core-export-status.is-success {
+  background: #f0f9eb;
+  border-color: #c2e7b0;
+  color: #529b2e;
+}
+
+.core-export-status.is-error {
+  background: #fef0f0;
+  border-color: #fbc4c4;
+  color: #c45656;
+}
+
+.core-export-status-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.core-export-status-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .imageManage {
@@ -666,6 +853,20 @@ function handleType(filepath){
   background: #ffffff;
   border-radius: 13px 13px 13px 13px;
   opacity: 1;
+}
+
+.lazy-media-placeholder {
+  width: calc(16vw - 20px);
+  height: calc(16vw - 20px);
+  margin: 0 auto;
+  background: #f2f4f7;
+  border-radius: 13px 13px 13px 13px;
+}
+
+.video-placeholder {
+  width: 100%;
+  height: 100%;
+  margin: 0;
 }
 
 .image-bottom-text {

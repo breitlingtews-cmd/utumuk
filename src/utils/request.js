@@ -228,5 +228,73 @@ export function getExportFileUrl(data) {
     })
 }
 
+// 通用大文件导出方法，先生成下载链接，再交给浏览器下载，避免大文件Blob占满内存
+export function exportLargeFile(filename, data, config) {
+    const {onStatus, showLoading = true, ...requestConfig} = config || {}
+    const notifyStatus = (status, message, extra) => {
+        if (typeof onStatus === 'function') {
+            onStatus({status, message, ...extra})
+        }
+    }
+    if (showLoading) {
+        downloadLoadingInstance = ElLoading.service({text: "正在生成文件，请稍候", background: "rgba(0, 0, 0, 0.7)",})
+    }
+    notifyStatus('generating', '后台正在生成文件，请稍候')
+    return service({
+        method: 'post',
+        url: '/transfer/export',
+        data: {
+            ...data,
+            returnDownloadLink: true
+        },
+        timeout: 3600000,
+        ...requestConfig
+    }).then((res) => {
+        const filePath = res?.data || res?.url
+        if (!filePath) {
+            const error = new Error('导出失败，未获取到下载链接')
+            error.exportHandled = true
+            notifyStatus('error', '导出失败，未获取到下载链接')
+            ElMessage.error('导出失败，未获取到下载链接')
+            return Promise.reject(error)
+        }
+        notifyStatus('downloading', '文件已生成，正在唤起浏览器下载', {filePath})
+        downloadByUrl(buildExportDownloadUrl(filePath, filename), filename)
+        ElMessage.success('文件已生成，正在下载')
+    }).catch((r) => {
+        console.error(r)
+        if (!r?.exportHandled) {
+            notifyStatus('error', '下载文件出现错误，请联系管理员！', {error: r})
+            ElMessage.error('下载文件出现错误，请联系管理员！')
+        }
+        return Promise.reject(r)
+    }).finally(() => {
+        if (showLoading && downloadLoadingInstance) {
+            downloadLoadingInstance.close();
+        }
+    })
+}
+
+export function buildExportDownloadUrl(filePath, filename) {
+    const baseApi = import.meta.env.VITE_APP_BASE_API || ''
+    const params = new URLSearchParams({
+        path: filePath,
+        filename: filename || ''
+    })
+    return `${baseApi}/transfer/export/download?${params.toString()}`
+}
+
+export function downloadByUrl(url, filename) {
+    const link = document.createElement('a')
+    link.href = url
+    if (filename) {
+        link.download = filename
+    }
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+}
+
 
 export default service
