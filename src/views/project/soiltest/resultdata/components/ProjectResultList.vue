@@ -16,7 +16,35 @@
         </el-tooltip>
       </div>
       <div class="right-actions">
-        <el-select v-model="queryParams.auditStatus" placeholder="审批状态" clearable style="width: 140px" @change="getList">
+        <el-select
+          v-model="selectedBusinessTypes"
+          placeholder="试验类型"
+          multiple
+          clearable
+          collapse-tags
+          collapse-tags-tooltip
+          style="width: 220px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in businessTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+        <el-date-picker
+          v-model="submitTimeRange"
+          type="daterange"
+          value-format="YYYY-MM-DD"
+          range-separator="至"
+          start-placeholder="提交开始"
+          end-placeholder="提交结束"
+          :shortcuts="submitTimeShortcuts"
+          style="width: 260px"
+          @change="handleQuery"
+        />
+        <el-select v-model="queryParams.auditStatus" placeholder="审批状态" clearable style="width: 140px" @change="handleQuery">
           <el-option label="待提交" :value="0" />
           <el-option label="同级审批中" :value="1" />
           <el-option label="待审定" :value="2" />
@@ -24,6 +52,7 @@
           <el-option label="已通过" :value="4" />
           <el-option label="已驳回" :value="5" />
         </el-select>
+        <el-button type="primary" :icon="Search" @click="handleQuery">查询</el-button>
         <el-button :icon="Refresh" @click="resetQuery">重置</el-button>
       </div>
     </div>
@@ -42,6 +71,34 @@
         </el-table-column>
         <el-table-column prop="submitterName" label="提交人" min-width="100" show-overflow-tooltip />
         <el-table-column prop="submitTime" label="提交时间" width="180" />
+        <el-table-column prop="businessType" label="试验类型" width="170">
+          <template #default="scope">
+            <el-tooltip
+              v-if="parseBusinessTypeList(scope.row.businessType).length"
+              :content="getBusinessTypeTooltip(scope.row.businessType)"
+              placement="top"
+            >
+              <div class="business-type-cell">
+                <el-tag
+                  v-for="bt in getVisibleBusinessTypes(scope.row.businessType)"
+                  :key="bt"
+                  :type="getBusinessTagType(bt)"
+                  size="small"
+                >
+                  {{ getBusinessNameByValue(bt) }}
+                </el-tag>
+                <el-tag
+                  v-if="getHiddenBusinessTypes(scope.row.businessType).length"
+                  type="info"
+                  size="small"
+                >
+                  +{{ getHiddenBusinessTypes(scope.row.businessType).length }}
+                </el-tag>
+              </div>
+            </el-tooltip>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="testerName" label="试验" min-width="100" show-overflow-tooltip>
           <template #default="scope">
             <template v-if="showRoleConfirmBtn(scope.row, 'tester')">
@@ -332,63 +389,20 @@
             </el-tag>
           </div>
 
-          <template v-if="isMultiFile(bt)">
-            <!-- 树状结构：按钻孔分组 -->
-            <div v-if="getDetailFileTree(bt).length > 0" class="file-tree">
-              <div
-                v-for="zkNode in getDetailFileTree(bt)"
-                :key="zkNode.zkCode"
-                class="tree-folder"
-              >
-                <!-- 钻孔节点（可折叠） -->
-                <div class="tree-folder-header" @click="toggleZkExpand(bt, zkNode.zkCode)">
-                  <el-icon class="folder-icon"><Folder /></el-icon>
-                  <span class="folder-label">{{ zkNode.zkCode }}</span>
-                  <span class="folder-count">{{ zkNode.samples.length }} 个文件</span>
-                  <el-icon class="expand-icon" :class="{ 'is-expanded': isZkExpanded(bt, zkNode.zkCode) }">
-                    <ArrowDown />
-                  </el-icon>
-                </div>
-                <!-- 取样子节点 -->
-                <div v-show="isZkExpanded(bt, zkNode.zkCode)" class="tree-children">
-                  <div
-                    v-for="samp in zkNode.samples"
-                    :key="samp.path"
-                    class="tree-leaf"
-                  >
-                    <el-icon class="leaf-icon"><Document /></el-icon>
-                    <span class="leaf-label">{{ samp.sampCode }}</span>
-                    <div class="leaf-actions">
-                      <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFilePath(samp.path)">预览</el-button>
-                      <el-button type="success" link size="small" :icon="Download" @click="downloadFilePath(samp.path)">下载</el-button>
-                      <el-button type="warning" link size="small" :icon="Edit" @click="openRevisionUpload(bt, zkNode.zkCode, samp.sampCode)">修订</el-button>
-                      <el-button type="info" link size="small" :icon="Clock" @click="openRevisionHistory(bt, zkNode.zkCode, samp.sampCode)">修订历史</el-button>
-                    </div>
-                  </div>
-                </div>
+          <div class="detail-single-file">
+            <template v-if="getDetailFilePath(bt)">
+              <el-icon class="leaf-icon"><Document /></el-icon>
+              <span class="leaf-label">{{ getBusinessNameByValue(bt) }}.{{ getDetailGenerateType(bt) === 'manual' ? 'pdf' : 'xls' }}</span>
+              <div class="leaf-actions">
+                <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFile(bt)">预览</el-button>
+                <el-button type="success" link size="small" :icon="Download" @click="downloadDetailFile(bt)">下载</el-button>
+                <el-button v-if="canExportPdf()" type="success" link size="small" :icon="Download" :loading="isExportingPdf(bt)" @click="exportPdfFile(bt)">导出PDF</el-button>
+                <el-button type="warning" link size="small" :icon="Edit" @click="openRevisionUpload(bt)">修订</el-button>
+                <el-button type="info" link size="small" :icon="Clock" @click="openRevisionHistory(bt)">修订历史</el-button>
               </div>
-            </div>
-            <div v-else class="no-file-tip">
-              <el-tag type="info" size="small">暂无文件</el-tag>
-            </div>
-          </template>
-
-          <template v-else>
-            <!-- 其他业务类型：单文件 -->
-            <div class="detail-single-file">
-              <template v-if="getDetailFilePath(bt)">
-                <el-icon class="leaf-icon"><Document /></el-icon>
-                <span class="leaf-label">{{ getBusinessNameByValue(bt) }}.{{ getDetailGenerateType(bt) === 'manual' ? 'pdf' : 'xls' }}</span>
-                <div class="leaf-actions">
-                  <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFile(bt)">预览</el-button>
-                  <el-button type="success" link size="small" :icon="Download" @click="downloadDetailFile(bt)">下载</el-button>
-                  <el-button type="warning" link size="small" :icon="Edit" @click="openRevisionUpload(bt)">修订</el-button>
-                  <el-button type="info" link size="small" :icon="Clock" @click="openRevisionHistory(bt)">修订历史</el-button>
-                </div>
-              </template>
-              <el-tag v-else type="info" size="small">暂无文件</el-tag>
-            </div>
-          </template>
+            </template>
+            <el-tag v-else type="info" size="small">暂无文件</el-tag>
+          </div>
         </div>
       </div>
     </el-dialog>
@@ -398,7 +412,6 @@
       <el-form label-width="80px">
         <el-form-item label="业务类型">
           <el-tag :type="getBusinessTagType(revisionForm.businessType)" size="small">{{ getBusinessNameByValue(revisionForm.businessType) }}</el-tag>
-          <el-tag v-if="revisionForm.zkCode" type="info" size="small" style="margin-left: 6px;">{{ revisionForm.zkCode }} / {{ revisionForm.sampCode }}</el-tag>
         </el-form-item>
         <el-form-item label="修订文件" required>
           <el-upload
@@ -434,10 +447,18 @@
         <el-table-column prop="uploaderName" label="上传人" width="100" />
         <el-table-column prop="createTime" label="上传时间" width="180" />
         <el-table-column prop="remark" label="说明" min-width="100" show-overflow-tooltip />
-        <el-table-column label="操作" width="140" fixed="right">
+        <el-table-column label="操作" width="210" fixed="right">
           <template #default="scope">
             <el-button type="primary" link size="small" :icon="View" @click="handlePreviewFilePath(scope.row.filePath)">预览</el-button>
             <el-button type="success" link size="small" :icon="Download" @click="downloadFilePath(scope.row.filePath)">下载</el-button>
+            <el-button
+              v-if="scope.$index > 0"
+              type="warning"
+              link
+              size="small"
+              :icon="Refresh"
+              @click="handleRestoreRevision(scope.row)"
+            >恢复</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -466,10 +487,10 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue'
-import { Plus, Refresh, Document, Close, ArrowDown, View, Download, CircleClose, Folder, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Document, Close, View, Download, CircleClose, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
-import { uploadRevision, listRevisions } from '@/api/project/soiltest/resultRevision'
+import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval, exportResultPdf } from '@/api/project/soiltest/resultApproval'
+import { uploadRevision, listRevisions, restoreRevision } from '@/api/project/soiltest/resultRevision'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -546,6 +567,50 @@ const queryParams = ref({
   projectId: projectStore.id,
   auditStatus: undefined
 })
+const selectedBusinessTypes = ref([])
+const submitTimeRange = ref([])
+
+const submitTimeShortcuts = [
+  {
+    text: '今天',
+    value: () => {
+      const today = new Date()
+      return [formatDateValue(today), formatDateValue(today)]
+    }
+  },
+  {
+    text: '昨天',
+    value: () => {
+      const yesterday = addDays(new Date(), -1)
+      return [formatDateValue(yesterday), formatDateValue(yesterday)]
+    }
+  },
+  {
+    text: '最近7天',
+    value: () => [formatDateValue(addDays(new Date(), -6)), formatDateValue(new Date())]
+  },
+  {
+    text: '最近30天',
+    value: () => [formatDateValue(addDays(new Date(), -29)), formatDateValue(new Date())]
+  },
+  {
+    text: '本月',
+    value: () => {
+      const now = new Date()
+      return [formatDateValue(new Date(now.getFullYear(), now.getMonth(), 1)), formatDateValue(now)]
+    }
+  },
+  {
+    text: '上月',
+    value: () => {
+      const now = new Date()
+      return [
+        formatDateValue(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+        formatDateValue(new Date(now.getFullYear(), now.getMonth(), 0))
+      ]
+    }
+  }
+]
 
 // 新建弹窗
 const createDialogVisible = ref(false)
@@ -602,7 +667,7 @@ onMounted(async () => {
 // 获取列表
 function getList() {
   loading.value = true
-  listResultApproval(queryParams.value).then(res => {
+  listResultApproval(buildListQueryParams()).then(res => {
     tableData.value = res.rows || []
     total.value = res.total || 0
     loading.value = false
@@ -611,8 +676,48 @@ function getList() {
   })
 }
 
+function buildListQueryParams() {
+  const params = { ...queryParams.value }
+  if (selectedBusinessTypes.value.length) {
+    params.businessType = selectedBusinessTypes.value.join(',')
+  } else {
+    delete params.businessType
+  }
+  if (submitTimeRange.value?.length === 2) {
+    params.params = {
+      ...(params.params || {}),
+      beginSubmitTime: `${submitTimeRange.value[0]} 00:00:00`,
+      endSubmitTime: `${submitTimeRange.value[1]} 23:59:59`
+    }
+  } else {
+    delete params.params
+  }
+  return params
+}
+
+function addDays(date, days) {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
+function formatDateValue(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function handleQuery() {
+  queryParams.value.pageNum = 1
+  getList()
+}
+
 function resetQuery() {
   queryParams.value.auditStatus = undefined
+  selectedBusinessTypes.value = []
+  submitTimeRange.value = []
+  queryParams.value.pageNum = 1
   getList()
 }
 
@@ -625,6 +730,18 @@ function getStatusType(status) {
 function getStatusText(status) {
   const texts = { 0: '待提交', 1: '同级审批中', 2: '待审定', 3: '待批准', 4: '已通过', 5: '已驳回' }
   return texts[status] || '未知'
+}
+
+function getVisibleBusinessTypes(businessType) {
+  return parseBusinessTypeList(businessType).slice(0, 2)
+}
+
+function getHiddenBusinessTypes(businessType) {
+  return parseBusinessTypeList(businessType).slice(2)
+}
+
+function getBusinessTypeTooltip(businessType) {
+  return parseBusinessTypeList(businessType).map(getBusinessNameByValue).join('、')
 }
 
 function getApprovalStatus(row, role) {
@@ -787,71 +904,6 @@ function getDetailFilePath(bt) {
   }
 }
 
-// 判断某业务类型是否使用多文件嵌套结构（水腐蚀性/土可溶盐）
-function isMultiFile(bt) {
-  return bt === '4' || bt === '5'
-}
-
-// 获取嵌套结构的所有文件列表（按钻孔->取样展开）
-// 返回 [{zkCode, sampCode, path}]
-function getDetailFileList(bt) {
-  if (!detailRow.value || !detailRow.value.resultFilePath) return []
-  try {
-    const paths = JSON.parse(detailRow.value.resultFilePath)
-    const val = paths[bt]
-    if (!val) return []
-    if (typeof val === 'string' && val.startsWith('{')) {
-      const zkMap = JSON.parse(val)
-      const result = []
-      for (const [zk, sampMap] of Object.entries(zkMap)) {
-        for (const [samp, path] of Object.entries(sampMap)) {
-          result.push({ zkCode: zk, sampCode: samp, path })
-        }
-      }
-      return result
-    }
-    return val ? [{ zkCode: '', sampCode: '', path: val }] : []
-  } catch (e) {
-    return []
-  }
-}
-
-// 获取树状结构数据：按钻孔分组
-// 返回 [{zkCode, samples: [{sampCode, path}]}]
-function getDetailFileTree(bt) {
-  if (!detailRow.value || !detailRow.value.resultFilePath) return []
-  try {
-    const paths = JSON.parse(detailRow.value.resultFilePath)
-    const val = paths[bt]
-    if (!val) return []
-    if (typeof val === 'string' && val.startsWith('{')) {
-      const zkMap = JSON.parse(val)
-      return Object.entries(zkMap).map(([zkCode, sampMap]) => ({
-        zkCode,
-        samples: Object.entries(sampMap).map(([sampCode, path]) => ({ sampCode, path }))
-      }))
-    }
-    // 兼容旧格式：单路径字符串，放入默认分组
-    return val ? [{ zkCode: '文件', samples: [{ sampCode: '成果文件', path: val }] }] : []
-  } catch (e) {
-    return []
-  }
-}
-
-// 钻孔节点展开状态：{ bt_zkCode: true/false }
-const zkExpandState = ref({})
-
-function toggleZkExpand(bt, zkCode) {
-  const key = `${bt}_${zkCode}`
-  zkExpandState.value[key] = !zkExpandState.value[key]
-}
-
-function isZkExpanded(bt, zkCode) {
-  const key = `${bt}_${zkCode}`
-  // 默认展开
-  return zkExpandState.value[key] !== false
-}
-
 // 按路径直接预览（用于多文件场景）
 async function handlePreviewFilePath(path) {
   if (!path) return
@@ -922,6 +974,75 @@ function downloadDetailFile(bt) {
   } else {
     ElMessage.warning('暂无文件可下载')
   }
+}
+
+const exportingPdfMap = ref({})
+
+function getExportPdfKey(bt) {
+  return `${detailRow.value?.id || ''}_${bt}`
+}
+
+function isExportingPdf(bt) {
+  return !!exportingPdfMap.value[getExportPdfKey(bt)]
+}
+
+function canExportPdf() {
+  return Number(detailRow.value?.auditStatus) === 4
+}
+
+async function exportPdfFile(bt) {
+  if (!detailRow.value?.id) {
+    ElMessage.warning('未找到审批记录')
+    return
+  }
+
+  const key = getExportPdfKey(bt)
+  if (exportingPdfMap.value[key]) return
+
+  exportingPdfMap.value[key] = true
+  ElMessage.info('正在导出PDF，请稍后...')
+  try {
+    const res = await exportResultPdf({
+      approvalId: detailRow.value.id,
+      businessType: bt,
+      _t: Date.now()
+    })
+    if (res.code === 200 && res.data) {
+      triggerBrowserDownload(appendNoCacheParam(resolveFileUrl(res.data)), getPdfDownloadName(bt, res.data))
+      ElMessage.success('PDF导出成功')
+    } else {
+      ElMessage.error(res.msg || 'PDF导出失败')
+    }
+  } catch (e) {
+    console.error('导出PDF失败:', e)
+    ElMessage.error(e?.msg || e?.message || 'PDF导出失败')
+  } finally {
+    exportingPdfMap.value[key] = false
+  }
+}
+
+function triggerBrowserDownload(url, filename) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename || decodeURIComponent(url.split('/').pop()) || '成果文件.pdf'
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function appendNoCacheParam(url) {
+  if (!url) return ''
+  const separator = url.includes('?') ? '&' : '?'
+  return `${url}${separator}_download=${Date.now()}`
+}
+
+function getPdfDownloadName(bt, path = '') {
+  const pathName = decodeURIComponent(path.split('/').pop() || '')
+  if (pathName && pathName.toLowerCase().endsWith('.pdf')) {
+    return pathName
+  }
+  return `${getBusinessNameByValue(bt)}.pdf`
 }
 
 // 下拉菜单命令处理
@@ -1266,8 +1387,6 @@ const revisionUploadVisible = ref(false)
 const revisionUploading = ref(false)
 const revisionForm = ref({
   businessType: '',
-  zkCode: '',
-  sampCode: '',
   file: null,
   remark: ''
 })
@@ -1279,11 +1398,9 @@ const revisionHistoryList = ref([])
 const revisionHistoryBt = ref('')
 
 // 打开修订上传弹窗
-function openRevisionUpload(bt, zkCode, sampCode) {
+function openRevisionUpload(bt) {
   revisionForm.value = {
     businessType: bt,
-    zkCode: zkCode || '',
-    sampCode: sampCode || '',
     file: null,
     remark: ''
   }
@@ -1322,8 +1439,6 @@ function submitRevision() {
   const formData = new FormData()
   formData.append('approvalId', detailRow.value.id)
   formData.append('businessType', revisionForm.value.businessType)
-  if (revisionForm.value.zkCode) formData.append('zkCode', revisionForm.value.zkCode)
-  if (revisionForm.value.sampCode) formData.append('sampCode', revisionForm.value.sampCode)
   formData.append('file', revisionForm.value.file)
   if (revisionForm.value.remark) formData.append('remark', revisionForm.value.remark)
 
@@ -1348,7 +1463,7 @@ function refreshDetailRow() {
   if (!detailRow.value) return
   const id = detailRow.value.id
   // 从列表中重新查询获取最新数据
-  listResultApproval({ ...queryParams.value, pageNum: 1, pageSize: 999 }).then(res => {
+  listResultApproval({ ...buildListQueryParams(), pageNum: 1, pageSize: 999 }).then(res => {
     const rows = res.rows || []
     const updated = rows.find(r => r.id === id)
     if (updated) {
@@ -1358,18 +1473,21 @@ function refreshDetailRow() {
 }
 
 // 打开修订历史弹窗
-function openRevisionHistory(bt, zkCode, sampCode) {
+function openRevisionHistory(bt) {
   if (!detailRow.value) return
   revisionHistoryBt.value = bt
-  revisionHistoryLoading.value = true
   revisionHistoryVisible.value = true
+  loadRevisionHistory()
+}
+
+function loadRevisionHistory() {
+  if (!detailRow.value || !revisionHistoryBt.value) return
+  revisionHistoryLoading.value = true
 
   const query = {
     approvalId: detailRow.value.id,
-    businessType: bt
+    businessType: revisionHistoryBt.value
   }
-  if (zkCode) query.zkCode = zkCode
-  if (sampCode) query.sampCode = sampCode
 
   listRevisions(query).then(res => {
     if (res.code === 200) {
@@ -1381,6 +1499,41 @@ function openRevisionHistory(bt, zkCode, sampCode) {
   }).catch(() => {
     revisionHistoryList.value = []
   }).finally(() => {
+    revisionHistoryLoading.value = false
+  })
+}
+
+function handleRestoreRevision(row) {
+  if (!detailRow.value || !row?.id) return
+  ElMessageBox.confirm(
+    `确定要恢复到 V${row.version} 吗？恢复后会新增一条最新修订记录，历史记录不会被覆盖。`,
+    '恢复版本',
+    {
+      confirmButtonText: '确认恢复',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(() => {
+    const formData = new FormData()
+    formData.append('approvalId', detailRow.value.id)
+    formData.append('businessType', revisionHistoryBt.value)
+    formData.append('revisionId', row.id)
+
+    revisionHistoryLoading.value = true
+    return restoreRevision(formData)
+  }).then(res => {
+    if (res?.code === 200) {
+      ElMessage.success(`恢复成功，当前版本: V${res.version}`)
+      refreshDetailRow()
+      loadRevisionHistory()
+    } else if (res) {
+      ElMessage.error(res.msg || '恢复失败')
+      revisionHistoryLoading.value = false
+    }
+  }).catch(err => {
+    if (err !== 'cancel' && err !== 'close') {
+      ElMessage.error('恢复失败: ' + (err?.message || '未知错误'))
+    }
     revisionHistoryLoading.value = false
   })
 }
@@ -1406,6 +1559,8 @@ onMounted(() => {
   
   .right-actions {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
   }
 
@@ -1457,6 +1612,14 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.business-type-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .selectable-tag {
@@ -1584,87 +1747,6 @@ onMounted(() => {
 
 .no-file-tip {
   padding: 10px 14px;
-}
-
-// 文件树容器
-.file-tree {
-  padding: 6px 0;
-}
-
-// 钻孔文件夹节点
-.tree-folder {
-  border-bottom: 1px solid #f5f5f5;
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.tree-folder-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s;
-
-  &:hover {
-    background: #f0f4ff;
-  }
-
-  .folder-icon {
-    color: #e6a23c;
-    font-size: 16px;
-    flex-shrink: 0;
-  }
-
-  .folder-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #303133;
-    flex: 1;
-  }
-
-  .folder-count {
-    font-size: 11px;
-    color: #909399;
-    flex-shrink: 0;
-  }
-
-  .expand-icon {
-    font-size: 12px;
-    color: #909399;
-    flex-shrink: 0;
-    transition: transform 0.2s;
-    transform: rotate(-90deg);
-
-    &.is-expanded {
-      transform: rotate(0deg);
-    }
-  }
-}
-
-// 取样子节点列表
-.tree-children {
-  background: #fafafa;
-}
-
-// 取样叶子节点
-.tree-leaf {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px 7px 32px;
-  border-top: 1px solid #f0f0f0;
-
-  &:first-child {
-    border-top: none;
-  }
-
-  &:hover {
-    background: #f5f7ff;
-  }
 }
 
 .leaf-icon {

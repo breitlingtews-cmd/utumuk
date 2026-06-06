@@ -387,23 +387,17 @@ function handleAfterChange(changes, source) {
       const parsed = (newVal != null && newVal !== '' && !isNaN(newVal)) ? parseFloat(newVal) : (typeof newVal === 'string' ? newVal : null)
       formData.value[fdKey] = parsed
       needRecalc = true
-      // NH4+ 空白V₂差量
-      const nh4BlankV2 = getBlankDiffValue('nh4')
       // NH4+ 含量变化时反算吸光度: A = 0.3934 * content - 0.0034 + 空白V₂
       if (fdKey === 'nh4Content' && parsed != null && typeof parsed === 'number') {
-        const rawA = 0.3934 * parsed - 0.0034
-        formData.value.nh4Absorbance = parseFloat((rawA + (nh4BlankV2 ?? 0)).toFixed(4))
+        syncNh4AbsorbanceByContent(parsed)
       }
       // NH4+ 吸光度变化时正算含量: content = (A - 空白V₂ + 0.0034) / 0.3934
       if (fdKey === 'nh4Absorbance' && parsed != null && typeof parsed === 'number') {
-        const adjustedA = parsed - (nh4BlankV2 ?? 0)
-        formData.value.nh4Content = parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+        formData.value.nh4Content = calcNh4ContentByAbsorbance(parsed)
       }
       // NH4+ 空白值变化时重算含量
       if ((fdKey === 'nh4BlankInit' || fdKey === 'nh4BlankFinal') && formData.value.nh4Absorbance != null) {
-        const newBlankV2 = getBlankDiffValue('nh4')
-        const adjustedA = formData.value.nh4Absorbance - (newBlankV2 ?? 0)
-        formData.value.nh4Content = parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+        formData.value.nh4Content = calcNh4ContentByAbsorbance(formData.value.nh4Absorbance)
       }
     }
   }
@@ -1152,6 +1146,32 @@ function getBlankDiffValue(key) {
   return null
 }
 
+function getNh4BlankV2() {
+  return getBlankDiffValue('nh4') ?? 0
+}
+
+function calcNh4ContentByAbsorbance(absorbance) {
+  if (absorbance == null || absorbance === '' || isNaN(absorbance)) {
+    return null
+  }
+  const adjustedA = parseFloat(absorbance) - getNh4BlankV2()
+  return parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+}
+
+function calcNh4AbsorbanceByContent(content) {
+  if (content == null || content === '' || isNaN(content)) {
+    return null
+  }
+  return parseFloat((0.3934 * parseFloat(content) - 0.0034 + getNh4BlankV2()).toFixed(4))
+}
+
+let skipNextNh4AbsorbanceWatch = false
+
+function syncNh4AbsorbanceByContent(content) {
+  skipNextNh4AbsorbanceWatch = true
+  formData.value.nh4Absorbance = calcNh4AbsorbanceByContent(content)
+}
+
 // (1/Z)B^Z+ 摩尔含量A mmol/L = 20 * 差量VA * 摩尔浓度
 function getMolarContentA(key) {
   if (key === 'mg') {
@@ -1401,10 +1421,10 @@ function getContentMgL(key) {
       return (30 * molarContent).toFixed(4)
     
     case 'nh4':         // NH4+
-      // 含量 = (吸光度 + 0.0034) / 0.3934
+      // 含量 = (吸光度 - 空白V₂ + 0.0034) / 0.3934
       const absorbance2 = formData.value.nh4Absorbance
       if (absorbance2 == null) return ''
-      return ((absorbance2 + 0.0034) / 0.3934).toFixed(4)
+      return calcNh4ContentByAbsorbance(absorbance2)?.toFixed(4) || ''
     
     default:
       return ''
@@ -1429,25 +1449,33 @@ function getHardness(key) {
 }
 
 // NH4+含量变化时同步更新吸光度
-// 公式：吸光度 = 0.3934 * 含量 - 0.0034
+// 公式：吸光度 = 0.3934 * 含量 - 0.0034 + 空白V₂
 function onNh4ContentChange(value) {
   if (value != null) {
-    formData.value.nh4Absorbance = parseFloat((0.3934 * value - 0.0034).toFixed(4))
+    syncNh4AbsorbanceByContent(value)
   }
 }
 
 // NH4+吸光度变化时同步更新含量
-// 公式：含量 = (吸光度 + 0.0034) / 0.3934
+// 公式：含量 = (吸光度 - 空白V₂ + 0.0034) / 0.3934
 function onNh4AbsorbanceChange(value) {
   if (value != null) {
-    formData.value.nh4Content = parseFloat(((value + 0.0034) / 0.3934).toFixed(4))
+    formData.value.nh4Content = calcNh4ContentByAbsorbance(value)
   }
 }
 
-// 实时监听吸光度变化，自动更新含量
-watch(() => formData.value.nh4Absorbance, (newVal) => {
+// 实时监听吸光度和空白值变化，自动更新含量
+watch(() => [
+  formData.value.nh4Absorbance,
+  formData.value.nh4BlankInit,
+  formData.value.nh4BlankFinal
+], ([newVal]) => {
+  if (skipNextNh4AbsorbanceWatch) {
+    skipNextNh4AbsorbanceWatch = false
+    return
+  }
   if (newVal != null && !isNaN(newVal)) {
-    formData.value.nh4Content = parseFloat(((newVal + 0.0034) / 0.3934).toFixed(4))
+    formData.value.nh4Content = calcNh4ContentByAbsorbance(newVal)
   }
 }, { immediate: true })
 

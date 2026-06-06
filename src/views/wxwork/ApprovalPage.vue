@@ -121,43 +121,25 @@
         <div class="section-title">成果文件</div>
         <div v-if="fileTree.length === 0" class="file-empty">暂无成果文件</div>
         <template v-else v-for="item in fileTree" :key="item.key">
-          <!-- 单文件（bt=1/2/3） -->
-          <div v-if="!item.children" class="file-item">
+          <div class="file-item">
             <div class="file-name">
               {{ item.label }}
               <el-tag v-if="item.genTag" size="small" :type="item.genTag === '自动生成' ? 'success' : 'warning'" style="margin-left:6px">{{ item.genTag }}</el-tag>
             </div>
             <div class="file-actions">
               <el-tag v-if="!item.path" size="small" type="info">暂无成果</el-tag>
-              <el-button v-else type="primary" link size="small" @click="downloadFile(item.path)">预览</el-button>
+              <template v-else>
+                <el-button type="primary" link size="small" @click="downloadFile(item.path)">预览</el-button>
+                <el-button
+                  v-if="canPreviewResultPdf"
+                  type="success"
+                  link
+                  size="small"
+                  :loading="isExportingPdf(item.key)"
+                  @click="previewResultPdf(item)"
+                >成果预览</el-button>
+              </template>
             </div>
-          </div>
-          <!-- 业务类型分组（bt=4/5，两级折叠：业务类型 → 钻孔 → 取样） -->
-          <div v-else class="file-group">
-            <el-collapse>
-              <el-collapse-item :name="item.key" :disabled="item.children.length === 0">
-                <template #title>
-                  <span class="group-title">
-                    {{ item.label }}
-                    <el-tag v-if="item.genTag" size="small" :type="item.genTag === '自动生成' ? 'success' : 'warning'" style="margin-left:6px">{{ item.genTag }}</el-tag>
-                    <el-tag v-if="item.children.length === 0" size="small" type="info" style="margin-left:6px">暂无成果</el-tag>
-                  </span>
-                </template>
-                <el-collapse v-for="sub in item.children" :key="sub.key" class="sub-collapse">
-                  <el-collapse-item :name="sub.key">
-                    <template #title>
-                      <span class="sub-title">{{ sub.label }}</span>
-                    </template>
-                    <div v-for="child in sub.children" :key="child.key" class="file-item indent">
-                      <span class="file-name">{{ child.label }}</span>
-                      <div class="file-actions">
-                        <el-button type="primary" link size="small" @click="downloadFile(child.path)">预览</el-button>
-                      </div>
-                    </div>
-                  </el-collapse-item>
-                </el-collapse>
-              </el-collapse-item>
-            </el-collapse>
           </div>
         </template>
       </div>
@@ -197,10 +179,10 @@
 import { ref, computed, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Loading, ArrowDown, ArrowUp } from '@element-plus/icons-vue'
+import { Loading } from '@element-plus/icons-vue'
 import { getToken, setToken } from '@/utils/auth'
 import { wxworkApprovalLogin } from '@/api/manage/login'
-import { getResultApproval, updateResultApproval } from '@/api/project/soiltest/resultApproval'
+import { getResultApproval, updateResultApproval, exportResultPdf } from '@/api/project/soiltest/resultApproval'
 import { getProjectInfo } from '@/api/project/projectinfo'
 import request from '@/utils/request'
 import useUserStore from '@/store/modules/user'
@@ -214,11 +196,13 @@ const error = ref('')
 const approvalData = ref(null)
 const submitting = ref(false)
 const approvalId = ref('')
+const exportingPdfMap = ref({})
 
 const actionForm = reactive({ action: 'approve', remark: '' })
 
-const expandedKeys = reactive({})
 const projectInfo = ref(null)
+
+const canPreviewResultPdf = computed(() => Number(approvalData.value?.auditStatus) === 4)
 
 // ---- 权限判断 ----
 const canOperate = computed(() => {
@@ -258,35 +242,11 @@ const fileTree = computed(() => {
     for (const [bt, value] of Object.entries(map)) {
       const genType = genTypeMap[bt]
       const genTag = genType === 'auto' ? '自动生成' : genType === 'manual' ? '手动上传' : ''
-      if (bt === '4' || bt === '5') {
-        if (!value) {
-          result.push({ key: bt, label: bizNames[bt] || bt, genTag, children: [] })
-          continue
-        }
-        try {
-          let parsed = typeof value === 'string' ? JSON.parse(value) : value
-          const zkChildren = []
-          for (const [zkCode, samples] of Object.entries(parsed)) {
-            const sampChildren = Object.entries(samples).map(([sampCode, filePath]) => ({
-              key: `${bt}-${zkCode}-${sampCode}`, label: sampCode, path: filePath
-            }))
-            zkChildren.push({ key: `${bt}-${zkCode}`, label: zkCode, children: sampChildren })
-          }
-          result.push({ key: bt, label: bizNames[bt] || bt, genTag, children: zkChildren })
-        } catch {
-          result.push({ key: bt, label: bizNames[bt] || bt, genTag, children: [] })
-        }
-      } else {
-        result.push({ key: bt, label: bizNames[bt] || bt, genTag, path: value })
-      }
+      result.push({ key: bt, label: bizNames[bt] || bt, genTag, path: value })
     }
     return result
   } catch { return [] }
 })
-
-function toggleExpand(key) {
-  expandedKeys[key] = !expandedKeys[key]
-}
 
 // ---- 工具函数 ----
 function getStatusText(status) {
@@ -325,6 +285,70 @@ function downloadFile(path) {
   a.href = url
   a.download = url.split('/').pop()
   a.click()
+}
+
+function getExportPdfKey(businessType) {
+  return `${approvalData.value?.id || ''}_${businessType}`
+}
+
+function isExportingPdf(businessType) {
+  return !!exportingPdfMap.value[getExportPdfKey(businessType)]
+}
+
+async function previewResultPdf(item) {
+  if (!approvalData.value?.id || !item?.key) {
+    ElMessage.warning('未找到成果记录')
+    return
+  }
+  if (!canPreviewResultPdf.value) {
+    ElMessage.warning('审批完成后才能预览成果PDF')
+    return
+  }
+
+  const key = getExportPdfKey(item.key)
+  if (exportingPdfMap.value[key]) return
+
+  exportingPdfMap.value[key] = true
+  ElMessage.info('正在生成成果PDF，请稍后...')
+
+  let previewWindow = null
+  try {
+    previewWindow = window.open('', '_blank')
+  } catch (e) {
+    previewWindow = null
+  }
+
+  try {
+    const res = await exportResultPdf({
+      approvalId: approvalData.value.id,
+      businessType: item.key,
+      _t: Date.now()
+    })
+    if (res.code === 200 && res.data) {
+      const pdfUrl = appendNoCacheParam(resolveFileUrl(res.data))
+      if (previewWindow) {
+        previewWindow.location.href = pdfUrl
+      } else {
+        window.location.href = pdfUrl
+      }
+      ElMessage.success('成果PDF生成成功')
+    } else {
+      if (previewWindow) previewWindow.close()
+      ElMessage.error(res.msg || '成果PDF生成失败')
+    }
+  } catch (e) {
+    if (previewWindow) previewWindow.close()
+    console.error('成果PDF预览失败:', e)
+    ElMessage.error(e?.msg || e?.message || '成果PDF预览失败')
+  } finally {
+    exportingPdfMap.value[key] = false
+  }
+}
+
+function appendNoCacheParam(url) {
+  if (!url) return ''
+  const separator = url.includes('?') ? '&' : '?'
+  return `${url}${separator}_preview=${Date.now()}`
 }
 
 // ---- 数据加载 ----
@@ -568,10 +592,6 @@ onMounted(async () => {
   margin-bottom: 8px;
 }
 
-.file-item.indent {
-  margin-left: 16px;
-}
-
 .file-name {
   flex: 1;
   font-size: 13px;
@@ -581,27 +601,11 @@ onMounted(async () => {
 
 .file-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
   flex-shrink: 0;
   margin-left: 8px;
 }
 
-.file-group {
-  margin-bottom: 8px;
-}
-
-.group-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #409eff;
-}
-
-.sub-title {
-  font-size: 13px;
-  color: #67c23a;
-}
-
-.sub-collapse {
-  margin-left: 12px;
-}
 </style>

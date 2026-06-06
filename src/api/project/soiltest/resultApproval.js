@@ -72,3 +72,13 @@ export function exportResultApproval(query) {
         responseType: 'blob'
     })
 }
+
+// 成果Excel导出PDF
+export function exportResultPdf(query) {
+    return request({
+        url: '/soil-test/result-approval/export-pdf',
+        method: 'get',
+        params: query,
+        timeout: RESULT_APPROVAL_TIMEOUT
+    })
+}

@@ -14,6 +14,18 @@ export function uploadRevision(data) {
 }
 
 /**
+ * 恢复到某个历史版本
+ */
+export function restoreRevision(data) {
+    return request({
+        url: '/soil-test/result-revision/restore',
+        method: 'post',
+        data: data,
+        headers: { 'Content-Type': 'multipart/form-data' }
+    })
+}
+
+/**
  * 查询修订历史列表
  */
 export function listRevisions(query) {
