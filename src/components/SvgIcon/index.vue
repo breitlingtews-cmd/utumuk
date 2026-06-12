@@ -1,5 +1,5 @@
 <template>
-  <svg :class="svgClass" aria-hidden="true">
+  <svg v-if="iconName" :class="svgClass" aria-hidden="true">
     <use :xlink:href="iconName" :fill="color" />
   </svg>
 </template>
@@ -9,7 +9,7 @@ export default defineComponent({
   props: {
     iconClass: {
       type: String,
-      required: true
+      default: ''
     },
     className: {
       type: String,
@@ -22,7 +22,10 @@ export default defineComponent({
   },
   setup(props) {
     return {
-      iconName: computed(() => `#icon-${props.iconClass}`),
+      iconName: computed(() => {
+        const iconClass = (props.iconClass || '').trim()
+        return iconClass && iconClass !== '#' ? `#icon-${iconClass}` : ''
+      }),
       svgClass: computed(() => {
         if (props.className) {
           return `svg-icon ${props.className}`

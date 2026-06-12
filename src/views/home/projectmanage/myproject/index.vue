@@ -72,6 +72,10 @@
                     </el-table-column>
                     <el-table-column align="center" prop="projectType" label="项目类型" width="200">
                     </el-table-column>
+                    <el-table-column align="center" prop="specialtyLeaderName" label="专业负责人" width="140">
+                    </el-table-column>
+                    <el-table-column align="center" prop="siteLeaderName" label="现场负责人" width="140">
+                    </el-table-column>
                     <!-- el-icon-position -->
                     <el-table-column align="center" label="操作" width="210">
 

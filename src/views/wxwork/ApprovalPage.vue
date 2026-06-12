@@ -50,8 +50,13 @@
             timestamp="第一级：同级审批"
           >
             <div class="approver-tags">
-              <el-tag size="small" :type="approvalData.testerId ? 'success' : 'info'">
-                试验：{{ approvalData.testerName || '待确认' }}
+              <el-tag
+                v-for="role in requiredTesterRoles"
+                :key="role.key"
+                size="small"
+                :type="approvalData[role.idField] ? 'success' : 'info'"
+              >
+                {{ role.label }}：{{ approvalData[role.nameField] || '待确认' }}
               </el-tag>
               <el-tag size="small" :type="approvalData.checkerId ? 'success' : 'info'">
                 校对：{{ approvalData.checkerName || '待确认' }}
@@ -66,11 +71,14 @@
           <el-timeline-item
             :type="getTimelineType(2)"
             :hollow="approvalData.auditStatus < 2"
-            timestamp="第二级：审定"
+            timestamp="第二级：负责人/审定"
           >
             <div class="approver-tags">
               <el-tag size="small" :type="approvalData.reviewerId ? 'success' : 'info'">
-                项目负责人：{{ approvalData.reviewerName || '待审批' }}
+                项目负责人：{{ getAutoProjectLeaderText(approvalData) }}
+              </el-tag>
+              <el-tag size="small" :type="approvalData.responsibleLeaderTime ? 'success' : 'info'">
+                {{ getResponsibleLeaderLabel(approvalData) }}：{{ approvalData.responsibleLeaderName || '待审批' }}
               </el-tag>
               <el-tag size="small" :type="approvalData.authorizeId ? 'success' : 'info'">
                 审定：{{ approvalData.authorizeName || '待审定' }}
@@ -86,7 +94,7 @@
           >
             <div class="approver-tags">
               <el-tag size="small" :type="approvalData.approverId ? 'success' : 'info'">
-                批准：{{ approvalData.approverName || '待批准' }}
+                批准：{{ getAutoApproverText(approvalData) }}
               </el-tag>
             </div>
           </el-timeline-item>
@@ -180,11 +188,12 @@ import { ref, computed, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
-import { getToken, setToken } from '@/utils/auth'
+import { getToken, setToken, removeToken } from '@/utils/auth'
 import { wxworkApprovalLogin } from '@/api/manage/login'
 import { getResultApproval, updateResultApproval, exportResultPdf } from '@/api/project/soiltest/resultApproval'
 import { getProjectInfo } from '@/api/project/projectinfo'
-import request from '@/utils/request'
+import request, { isRelogin } from '@/utils/request'
+import { getRequiredTesterRoles } from '@/utils/testerRole'
 import useUserStore from '@/store/modules/user'
 
 const route = useRoute()
@@ -201,10 +210,15 @@ const exportingPdfMap = ref({})
 const actionForm = reactive({ action: 'approve', remark: '' })
 
 const projectInfo = ref(null)
+const AUTH_SESSION_PREFIX = 'wxworkApprovalAuthed:'
+const OAUTH_RETRY_PREFIX = 'wxworkApprovalOAuthRetry:'
 
 const canPreviewResultPdf = computed(() => Number(approvalData.value?.auditStatus) === 4)
 
 // ---- 权限判断 ----
+// 当前审批按业务类型动态确定的试验角色集合（土工/岩石/水工）
+const requiredTesterRoles = computed(() => getRequiredTesterRoles(approvalData.value?.businessType))
+
 const canOperate = computed(() => {
   if (!approvalData.value) return false
   const status = approvalData.value.auditStatus
@@ -212,19 +226,20 @@ const canOperate = computed(() => {
   const userRoles = userStore.roles || []
   const userId = userStore.id
   if (status === 1) {
-    if (userRoles.includes('tester') && !approvalData.value.testerId) return true
+    for (const role of requiredTesterRoles.value) {
+      if (userRoles.includes(role.key) && !approvalData.value[role.idField]) return true
+    }
     if (userRoles.includes('verification') && !approvalData.value.checkerId) return true
     if (userRoles.includes('checker') && !approvalData.value.auditorId) return true
     return false
   }
   if (status === 2) {
-    const pInfo = projectInfo.value || {}
-    if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !approvalData.value.reviewerId) return true
+    if (userId == approvalData.value.responsibleLeaderId && !approvalData.value.responsibleLeaderTime) return true
     if (userRoles.includes('authorize') && !approvalData.value.authorizeId) return true
     return false
   }
   if (status === 3) {
-    return userRoles.includes('approve') && !approvalData.value.approverId
+    return false
   }
   return false
 })
@@ -250,7 +265,7 @@ const fileTree = computed(() => {
 
 // ---- 工具函数 ----
 function getStatusText(status) {
-  return { 0: '待提交', 1: '同级审批中', 2: '待审定', 3: '待批准', 4: '已通过', 5: '已驳回' }[status] ?? '未知'
+  return { 0: '待提交', 1: '同级审批中', 2: '负责人/审定中', 3: '系统自动批准中', 4: '已通过', 5: '已驳回' }[status] ?? '未知'
 }
 
 function getStatusTagType(status) {
@@ -267,9 +282,25 @@ function getTimelineType(level) {
 
 function getReturnFromText() {
   const from = approvalData.value?.returnFromStatus
-  if (from === 2) return '第二级（审定）'
+  if (from === 2) return '第二级（负责人/审定）'
   if (from === 3) return '第三级（批准）'
   return '上一级'
+}
+
+function getResponsibleLeaderLabel(row) {
+  return row?.responsibleLeaderType === 'site' ? '现场负责人' : '专业负责人'
+}
+
+function getAutoProjectLeaderText(row) {
+  if (!row?.reviewerId) return '待自动通过'
+  return row.reviewerName ? `${row.reviewerName}（系统自动审批通过）` : '系统自动审批通过'
+}
+
+function getAutoApproverText(row) {
+  if (!row?.approverId) {
+    return Number(row?.auditStatus) === 3 ? '待系统自动批准' : '待批准'
+  }
+  return row.approverName ? `${row.approverName}（系统自动批准通过）` : '系统自动批准通过'
 }
 
 function resolveFileUrl(path) {
@@ -352,7 +383,7 @@ function appendNoCacheParam(url) {
 }
 
 // ---- 数据加载 ----
-async function loadApproval() {
+async function loadApproval(options = {}) {
   try {
     const res = await getResultApproval(approvalId.value)
     if (res.code === 200) {
@@ -373,7 +404,10 @@ async function loadApproval() {
     } else {
       error.value = '加载审批数据失败：' + res.msg
     }
-  } catch { error.value = '加载审批数据异常' }
+  } catch (e) {
+    error.value = getErrorMessage(e, '加载审批数据异常')
+    if (options.throwOnError) throw e
+  }
 }
 
 // ---- 审批提交 ----
@@ -385,44 +419,157 @@ async function submitAction() {
   const nowStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
   const userRoles = userStore.roles || []
   const userId = userStore.id
+  const action = actionForm.action
   const data = { id: approvalData.value.id, remark: actionForm.remark }
 
-  if (actionForm.action === 'reject') {
+  if (action === 'reject') {
     data.auditStatus = 1
     if (currentStatus === 2) data.returnFromStatus = 2
     else if (currentStatus === 3) data.returnFromStatus = 3
     data.testerId = null; data.testerTime = null
+    data.soilTesterId = null; data.soilTesterTime = null
+    data.rockTesterId = null; data.rockTesterTime = null
+    data.waterTesterId = null; data.waterTesterTime = null
     data.checkerId = null; data.checkerTime = null
     data.auditorId = null; data.auditorTime = null
   } else {
     data.auditStatus = currentStatus
     if (currentStatus === 1) {
-      if (userRoles.includes('tester') && !approvalData.value.testerId) { data.testerId = userId; data.testerTime = nowStr }
-      else if (userRoles.includes('verification') && !approvalData.value.checkerId) { data.checkerId = userId; data.checkerTime = nowStr }
-      else if (userRoles.includes('checker') && !approvalData.value.auditorId) { data.auditorId = userId; data.auditorTime = nowStr }
+      let assigned = false
+      for (const role of requiredTesterRoles.value) {
+        if (userRoles.includes(role.key) && !approvalData.value[role.idField]) {
+          data[role.idField] = userId
+          data[role.timeField] = nowStr
+          assigned = true
+        }
+      }
+      if (!assigned && userRoles.includes('verification') && !approvalData.value.checkerId) { data.checkerId = userId; data.checkerTime = nowStr }
+      else if (!assigned && userRoles.includes('checker') && !approvalData.value.auditorId) { data.auditorId = userId; data.auditorTime = nowStr }
     } else if (currentStatus === 2) {
-      const pInfo = projectInfo.value || {}
-      if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !approvalData.value.reviewerId) { data.reviewerId = userId; data.reviewerTime = nowStr }
+      if (userId == approvalData.value.responsibleLeaderId && !approvalData.value.responsibleLeaderTime) { data.responsibleLeaderTime = nowStr }
       else if (userRoles.includes('authorize') && !approvalData.value.authorizeId) { data.authorizeId = userId; data.authorizeTime = nowStr }
-    } else if (currentStatus === 3) {
-      if (userRoles.includes('approve') && !approvalData.value.approverId) { data.approverId = userId; data.approverTime = nowStr }
     }
   }
 
   try {
     const res = await updateResultApproval(data)
     if (res.code === 200) {
-      ElMessage.success(actionForm.action === 'reject' ? '驳回成功' : '操作成功')
       actionForm.remark = ''
       actionForm.action = 'approve'
       loading.value = true
       await loadApproval()
       loading.value = false
+      if (action === 'reject') {
+        ElMessage.success('驳回成功')
+      } else if (Number(approvalData.value?.auditStatus) === 4) {
+        ElMessage.success('审批已自动批准通过')
+      } else {
+        ElMessage.success('操作成功')
+      }
     } else {
       ElMessage.error('操作失败：' + res.msg)
     }
   } catch { ElMessage.error('操作异常，请重试') }
   finally { submitting.value = false }
+}
+
+function getApprovalAuthKey() {
+  return `${AUTH_SESSION_PREFIX}${approvalId.value}`
+}
+
+function getOAuthRetryKey() {
+  return `${OAUTH_RETRY_PREFIX}${approvalId.value}`
+}
+
+function getSessionItem(key) {
+  try { return window.sessionStorage.getItem(key) } catch { return null }
+}
+
+function setSessionItem(key, value) {
+  try { window.sessionStorage.setItem(key, value) } catch {}
+}
+
+function removeSessionItem(key) {
+  try { window.sessionStorage.removeItem(key) } catch {}
+}
+
+function isApprovalSessionAuthed() {
+  return getSessionItem(getApprovalAuthKey()) === '1'
+}
+
+function markApprovalSessionAuthed() {
+  setSessionItem(getApprovalAuthKey(), '1')
+  removeSessionItem(getOAuthRetryKey())
+}
+
+function clearApprovalSessionAuth() {
+  removeSessionItem(getApprovalAuthKey())
+}
+
+function canRetryOAuthAfterCodeFailure() {
+  const key = getOAuthRetryKey()
+  const retryCount = Number(getSessionItem(key) || '0')
+  if (retryCount >= 1) return false
+  setSessionItem(key, String(retryCount + 1))
+  return true
+}
+
+function clearApprovalToken() {
+  removeToken()
+  userStore.token = ''
+  userStore.id = ''
+  userStore.name = ''
+  userStore.roles = []
+  userStore.permissions = []
+}
+
+function getErrorMessage(e, fallback) {
+  if (!e) return fallback
+  if (typeof e === 'string') return e
+  return e.message || e.msg || fallback
+}
+
+async function withoutReloginPrompt(fn) {
+  const prev = isRelogin.show
+  isRelogin.show = true
+  try {
+    return await fn()
+  } finally {
+    isRelogin.show = prev
+  }
+}
+
+async function redirectToApprovalOAuth() {
+  clearApprovalToken()
+  clearApprovalSessionAuth()
+  const res = await request({
+    url: '/wxwork/approvalOAuthUrl',
+    method: 'get',
+    params: { id: approvalId.value },
+    headers: { isToken: false }
+  })
+  if (res.code === 200 && res.url) {
+    window.location.replace(res.url)
+    return true
+  }
+  throw new Error(res.msg || '获取企业微信授权地址失败')
+}
+
+async function loginByWxworkCode(code) {
+  clearApprovalToken()
+  const res = await wxworkApprovalLogin(code)
+  setToken(res.token)
+  userStore.token = res.token
+  await withoutReloginPrompt(() => userStore.getInfo())
+  markApprovalSessionAuthed()
+  await router.replace({ path: '/wxwork/approval', query: { id: approvalId.value } })
+}
+
+async function loadApprovalWithCurrentToken() {
+  await withoutReloginPrompt(async () => {
+    await userStore.getInfo()
+    await loadApproval({ throwOnError: true })
+  })
 }
 
 // ---- 自动登录流程 ----
@@ -436,25 +583,33 @@ onMounted(async () => {
 
   const code = route.query.code
   try {
-    if (getToken()) {
-      await userStore.getInfo()
-    } else if (code) {
-      const res = await wxworkApprovalLogin(code)
-      setToken(res.token)
-      userStore.token = res.token
-      await userStore.getInfo()
-      router.replace({ path: '/wxwork/approval', query: { id: approvalId.value } })
+    error.value = ''
+    if (code) {
+      try {
+        await loginByWxworkCode(code)
+      } catch (e) {
+        if (canRetryOAuthAfterCodeFailure()) {
+          await redirectToApprovalOAuth()
+          return
+        }
+        throw e
+      }
+    } else if (getToken() && isApprovalSessionAuthed()) {
+      try {
+        await loadApprovalWithCurrentToken()
+        return
+      } catch (e) {
+        await redirectToApprovalOAuth()
+        return
+      }
     } else {
-      const res = await request({ url: '/wxwork/approvalOAuthUrl', method: 'get', params: { id: approvalId.value } })
-      window.location.href = res.url
+      await redirectToApprovalOAuth()
       return
     }
 
-    // 登录成功后，再请求需要鉴权的接口
-    await loadApproval()
-
+    await withoutReloginPrompt(() => loadApproval({ throwOnError: true }))
   } catch (e) {
-    error.value = e.message || '登录失败，请重试'
+    error.value = getErrorMessage(e, '登录失败，请重试')
   } finally {
     loading.value = false
   }

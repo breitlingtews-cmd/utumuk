@@ -90,7 +90,15 @@
           <el-row>
             <el-col :span="12">
 
-              <el-form-item label="项目负责人" prop="professionalLeader">
+              <el-form-item prop="professionalLeader">
+                <template #label>
+                  <span class="label-with-tip">
+                    项目负责人
+                    <el-tooltip effect="dark" content="持有注册证" placement="top">
+                      <span class="label-tip-icon">?</span>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <!--                <el-input v-model="newProject.surveyCompany" ></el-input> -->
                 <el-select
                     v-model="newProject.professionalLeader"
@@ -147,6 +155,62 @@
           </el-row>
           <el-row>
             <el-col :span="12">
+              <el-form-item prop="specialtyLeader">
+                <template #label>
+                  <span class="label-with-tip">
+                    专业负责人
+                    <el-tooltip effect="dark" content="技术负责人、项目创建人" placement="top">
+                      <span class="label-tip-icon">?</span>
+                    </el-tooltip>
+                  </span>
+                </template>
+                <el-select
+                    v-model="newProject.specialtyLeader"
+                    filterable
+                    remote
+                    reserve-keyword
+                    clearable
+                    placeholder="请选择专业负责人"
+                    remote-show-suffix
+                    :remote-method="remoteMethodSpecialtyLeader"
+                    :loading="specialtyLeaderLoading"
+                    @clear="newProject.specialtyLeader = null"
+                >
+                  <el-option
+                      v-for="item in specialtyLeaderOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="现场负责人" prop="siteLeader">
+                <el-select
+                    v-model="newProject.siteLeader"
+                    filterable
+                    remote
+                    reserve-keyword
+                    clearable
+                    placeholder="请选择现场负责人"
+                    remote-show-suffix
+                    :remote-method="remoteMethodSiteLeader"
+                    :loading="siteLeaderLoading"
+                    @clear="newProject.siteLeader = null"
+                >
+                  <el-option
+                      v-for="item in siteLeaderOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="12">
               <el-form-item label="内业负责人" prop="firstLeader">
                 <el-select
                     v-model="newProject.firstLeader"
@@ -158,6 +222,7 @@
                     remote-show-suffix
                     :remote-method="remoteMethodFirstLeader"
                     :loading="firstLeaderLoading"
+                    @clear="newProject.firstLeader = null"
                 >
                   <el-option
                       v-for="item in firstLeaderOptions"
@@ -180,6 +245,7 @@
                     remote-show-suffix
                     :remote-method="remoteMethodSecondLeader"
                     :loading="secondLeaderLoading"
+                    @clear="newProject.secondLeader = null"
                 >
                   <el-option
                       v-for="item in secondLeaderOptions"
@@ -437,6 +503,8 @@ const  newProject = ref({
   checker:null,
   firstLeader:null,
   secondLeader:null,
+  specialtyLeader:null,
+  siteLeader:null,
   extraParams:{
     contractName:'',
     contractItem:'',
@@ -462,12 +530,6 @@ const rules = ref({
   ],
   checker: [
     { required: true, message: '请选择检查人', trigger: 'change' },
-  ],
-  firstLeader: [
-    { required: true, message: '请选择内业负责人', trigger: 'change' },
-  ],
-  secondLeader: [
-    { required: true, message: '请选择外业负责人', trigger: 'change' },
   ],
   ownerCompany: [
     { required: true, message: '请输入业主单位', trigger: 'change' },
@@ -523,6 +585,8 @@ onMounted(() => {
   remoteMethodChecker(null)
   remoteMethodFirstLeader(null)
   remoteMethodSecondLeader(null)
+  remoteMethodSpecialtyLeader(null)
+  remoteMethodSiteLeader(null)
 
 })
 
@@ -540,6 +604,10 @@ function closeModal() {
 function submitForm() {
   if (!newProject.value.projectArea) {
     proxy.$message.warning('请点击"选择位置"按钮选择项目位置')
+    return
+  }
+  if (!newProject.value.specialtyLeader && !newProject.value.siteLeader) {
+    proxy.$message.warning('专业负责人和现场负责人不能同时为空')
     return
   }
   
@@ -632,6 +700,8 @@ function reset() {
     checker:null,
     firstLeader:null,
     secondLeader:null,
+    specialtyLeader:null,
+    siteLeader:null,
   }
   imageUrl.value = null
 }
@@ -727,6 +797,52 @@ function remoteMethodSecondLeader (query) {
         }
       })
       secondLeaderOptions.value = list
+    }
+  });
+}
+
+//专业负责人
+const specialtyLeaderLoading = ref(false)
+const specialtyLeaderOptions = ref([])
+function remoteMethodSpecialtyLeader (query) {
+  specialtyLeaderLoading.value = true
+  getAllUserList({
+    searchText:query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    specialtyLeaderLoading.value = false
+    if(response.rows){
+      let  list = response.rows.map(item => {
+        return {
+          label: item.nickName,
+          value: item.userId
+        }
+      })
+      specialtyLeaderOptions.value = list
+    }
+  });
+}
+
+//现场负责人
+const siteLeaderLoading = ref(false)
+const siteLeaderOptions = ref([])
+function remoteMethodSiteLeader (query) {
+  siteLeaderLoading.value = true
+  getAllUserList({
+    searchText:query,
+    pageNum: 1,
+    pageSize: 99999,
+  }).then(response => {
+    siteLeaderLoading.value = false
+    if(response.rows){
+      let  list = response.rows.map(item => {
+        return {
+          label: item.nickName,
+          value: item.userId
+        }
+      })
+      siteLeaderOptions.value = list
     }
   });
 }
@@ -870,6 +986,31 @@ watch(() => [newProject.value.coordinatesX, newProject.value.coordinatesY], ([ne
 :deep(.new-project-dialog){
   border-radius: 12px;
   width: 65%;
+}
+
+.label-with-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.label-tip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #c0c4cc;
+  border-radius: 50%;
+  color: #909399;
+  font-size: 10px;
+  line-height: 1;
+  cursor: help;
+}
+
+.label-tip-icon:hover {
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary);
 }
 //弹框样式
 :deep(.el-dialog__body){

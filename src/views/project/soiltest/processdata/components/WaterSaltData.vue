@@ -125,6 +125,13 @@
                   >删除</el-button>
                   <el-button 
                     v-if="!isEditing && processData" 
+                    size="small"
+                    icon="Setting"
+                    :loading="headerConfigLoading"
+                    @click="handleHeaderConfig"
+                  >配置</el-button>
+                  <el-button 
+                    v-if="!isEditing && processData" 
                     type="warning" 
                     size="small"
                     icon="View"
@@ -171,6 +178,44 @@
 
   <!-- 全屏预览组件 -->
   <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
+
+  <el-dialog
+    v-model="headerConfigDialogVisible"
+    title="成果表表头配置"
+    width="640px"
+    append-to-body
+  >
+    <el-form ref="headerConfigRef" :model="headerConfigForm" label-width="90px">
+      <el-form-item label="委托单位">
+        <el-input v-model="headerConfigForm.entrustingOrganization" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="工程名称">
+        <el-input v-model="headerConfigForm.projectName" maxlength="500" />
+      </el-form-item>
+      <el-form-item label="送样日期">
+        <el-input v-model="headerConfigForm.submitDate" placeholder="例如：2026.05.09" maxlength="20" />
+      </el-form-item>
+      <el-form-item label="试验日期">
+        <el-input v-model="headerConfigForm.testDate" placeholder="例如：2026.05.09" maxlength="20" />
+      </el-form-item>
+      <el-form-item label="试验编号">
+        <el-input v-model="headerConfigForm.testNumber" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="试样编号">
+        <el-input v-model="headerConfigForm.sampleNumber" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="钻孔编号">
+        <el-input v-model="headerConfigForm.boreholeCode" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="土样深度">
+        <el-input v-model="headerConfigForm.sampleDepth" placeholder="例如：21.60-21.80m" maxlength="100" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="headerConfigDialogVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="headerConfigSaving" @click="submitHeaderConfig">保 存</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -189,7 +234,11 @@ import {
   delSoilSolubleSaltProcess
 } from '@/api/project/soiltest/soilSolubleSaltProcess'
 import { getAllUserList } from '@/api/project/manage/member'
-import { previewSoilSolubleSaltReport } from '@/api/project/soiltest/reportPreview'
+import {
+  previewSoilSolubleSaltReport,
+  getSoilSolubleSaltReportHeaderConfig,
+  saveSoilSolubleSaltReportHeaderConfig
+} from '@/api/project/soiltest/reportPreview'
 import { getConfigKey } from '@/api/manage/system/config'
 import '@ranui/preview'
 import { HotTable } from '@handsontable/vue3'
@@ -238,6 +287,26 @@ const reviewerOptions = ref([])
 const previewing = ref(false)
 const previewRef = ref(null)
 const documentServerUrl = ref('')
+
+const headerConfigDialogVisible = ref(false)
+const headerConfigLoading = ref(false)
+const headerConfigSaving = ref(false)
+const headerConfigRef = ref(null)
+const headerConfigForm = ref({
+  id: '',
+  projectId: '',
+  sampleId: '',
+  entrustingOrganization: '',
+  projectName: '',
+  testNumber: '',
+  reportDate: '',
+  submitDate: '',
+  testDate: '',
+  sampleNumber: '',
+  boreholeCode: '',
+  sampleSource: '',
+  sampleDepth: ''
+})
 
 // Handsontable 相关
 const hotRef = ref(null)
@@ -1234,6 +1303,68 @@ async function handlePreview() {
     ElMessage.error('预览失败: ' + (error.message || '未知错误'))
   } finally {
     previewing.value = false
+  }
+}
+
+async function handleHeaderConfig() {
+  if (!selectedSample.value?.id) {
+    ElMessage.warning('请先选择取样')
+    return
+  }
+  headerConfigLoading.value = true
+  try {
+    const res = await getSoilSolubleSaltReportHeaderConfig(selectedSample.value.id)
+    if (res.code === 200 && res.data) {
+      headerConfigForm.value = {
+        id: res.data.id || '',
+        projectId: res.data.projectId || projectStore.id || '',
+        sampleId: res.data.sampleId || selectedSample.value.id,
+        entrustingOrganization: res.data.entrustingOrganization || '',
+        projectName: res.data.projectName || '',
+        testNumber: res.data.testNumber || '',
+        reportDate: res.data.reportDate || '',
+        submitDate: res.data.submitDate || '',
+        testDate: res.data.testDate || '',
+        sampleNumber: res.data.sampleNumber || '',
+        boreholeCode: res.data.boreholeCode || '',
+        sampleSource: res.data.sampleSource || '',
+        sampleDepth: res.data.sampleDepth || ''
+      }
+      headerConfigDialogVisible.value = true
+    } else {
+      ElMessage.error(res.msg || '获取配置失败')
+    }
+  } catch (error) {
+    console.error('获取配置失败:', error)
+    ElMessage.error('获取配置失败: ' + (error.message || '未知错误'))
+  } finally {
+    headerConfigLoading.value = false
+  }
+}
+
+async function submitHeaderConfig() {
+  if (!selectedSample.value?.id) {
+    ElMessage.warning('请先选择取样')
+    return
+  }
+  headerConfigSaving.value = true
+  try {
+    const res = await saveSoilSolubleSaltReportHeaderConfig({
+      ...headerConfigForm.value,
+      projectId: headerConfigForm.value.projectId || projectStore.id,
+      sampleId: selectedSample.value.id
+    })
+    if (res.code === 200) {
+      ElMessage.success('保存成功')
+      headerConfigDialogVisible.value = false
+    } else {
+      ElMessage.error(res.msg || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存配置失败:', error)
+    ElMessage.error('保存失败: ' + (error.message || '未知错误'))
+  } finally {
+    headerConfigSaving.value = false
   }
 }
 

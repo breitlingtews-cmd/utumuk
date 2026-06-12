@@ -61,6 +61,7 @@
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           <el-button type="success" icon="Upload" @click="handleUpload">上传数据</el-button>
           <el-button type="danger" icon="Delete" @click="handleDeleteAll">删除项目数据</el-button>
+          <el-button icon="Setting" :loading="headerConfigLoading" @click="handleHeaderConfig">配置</el-button>
           <el-button type="warning" icon="View" :loading="previewing" @click="handlePreview">预览成果表</el-button>
 
         </el-form-item>
@@ -85,6 +86,32 @@
 
   <!-- 全屏预览组件 -->
   <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
+
+  <el-dialog
+    v-model="headerConfigDialogVisible"
+    title="成果表表头配置"
+    width="520px"
+    :close-on-click-modal="false"
+  >
+    <el-form ref="headerConfigRef" :model="headerConfigForm" label-width="90px">
+      <el-form-item label="委托单位" prop="entrustingOrganization">
+        <el-input v-model="headerConfigForm.entrustingOrganization" placeholder="请输入委托单位" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="工程名称" prop="projectName">
+        <el-input v-model="headerConfigForm.projectName" placeholder="请输入工程名称" maxlength="500" />
+      </el-form-item>
+      <el-form-item label="试验编号" prop="testNumber">
+        <el-input v-model="headerConfigForm.testNumber" placeholder="请输入试验编号" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="报告日期" prop="reportDate">
+        <el-input v-model="headerConfigForm.reportDate" placeholder="例如：2026.06" maxlength="20" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="headerConfigDialogVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="headerConfigSaving" @click="submitHeaderConfig">保 存</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -96,7 +123,7 @@ import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { listRockUniaxialOriginal, importRockUniaxialOriginal, delRockUniaxialOriginalByProject } from '@/api/project/soiltest/original'
-import { previewRockUniaxialReport } from '@/api/project/soiltest/reportPreview'
+import { previewRockUniaxialReport, getRockUniaxialReportHeaderConfig, saveRockUniaxialReportHeaderConfig } from '@/api/project/soiltest/reportPreview'
 import { getConfigKey } from '@/api/manage/system/config'
 import '@ranui/preview'
 import useProjectStore from '@/store/modules/project'
@@ -121,6 +148,19 @@ const uploadFile = ref(null)
 const previewing = ref(false)
 const previewRef = ref(null)
 const documentServerUrl = ref('')
+
+// 成果表表头配置
+const headerConfigDialogVisible = ref(false)
+const headerConfigLoading = ref(false)
+const headerConfigSaving = ref(false)
+const headerConfigRef = ref(null)
+const headerConfigForm = ref({
+  projectId: '',
+  entrustingOrganization: '',
+  projectName: '',
+  testNumber: '',
+  reportDate: ''
+})
 
 
 const queryParams = ref({
@@ -368,6 +408,60 @@ async function handlePreview() {
     ElMessage.error('预览失败: ' + (error.message || '未知错误'))
   } finally {
     previewing.value = false
+  }
+}
+
+// 打开成果表表头配置
+async function handleHeaderConfig() {
+  if (!projectStore.id) {
+    ElMessage.warning('请先选择项目')
+    return
+  }
+  headerConfigLoading.value = true
+  try {
+    const res = await getRockUniaxialReportHeaderConfig(projectStore.id)
+    if (res.code === 200 && res.data) {
+      headerConfigForm.value = {
+        projectId: projectStore.id,
+        entrustingOrganization: res.data.entrustingOrganization || '',
+        projectName: res.data.projectName || '',
+        testNumber: res.data.testNumber || '',
+        reportDate: res.data.reportDate || ''
+      }
+      headerConfigDialogVisible.value = true
+    } else {
+      ElMessage.error(res.msg || '获取配置失败')
+    }
+  } catch (error) {
+    console.error('获取配置失败:', error)
+    ElMessage.error('获取配置失败: ' + (error.message || '未知错误'))
+  } finally {
+    headerConfigLoading.value = false
+  }
+}
+
+async function submitHeaderConfig() {
+  if (!projectStore.id) {
+    ElMessage.warning('请先选择项目')
+    return
+  }
+  headerConfigSaving.value = true
+  try {
+    const res = await saveRockUniaxialReportHeaderConfig({
+      ...headerConfigForm.value,
+      projectId: projectStore.id
+    })
+    if (res.code === 200) {
+      ElMessage.success('保存成功')
+      headerConfigDialogVisible.value = false
+    } else {
+      ElMessage.error(res.msg || '保存失败')
+    }
+  } catch (error) {
+    console.error('保存配置失败:', error)
+    ElMessage.error('保存配置失败: ' + (error.message || '未知错误'))
+  } finally {
+    headerConfigSaving.value = false
   }
 }
 

@@ -18,8 +18,15 @@
           >
             <div class="timeline-content">
               <div class="approval-group">
-                <el-tooltip :content="'确认时间: ' + (approvalData.testerTime || '未确认')" placement="top">
-                  <el-tag :type="getApproverStatus('tester')">试验：{{ approvalData.testerName || '待审批' }}</el-tag>
+                <el-tooltip
+                  v-for="role in requiredTesterRoles"
+                  :key="role.key"
+                  :content="'确认时间: ' + (approvalData[role.timeField] || '未确认')"
+                  placement="top"
+                >
+                  <el-tag :type="approvalData[role.idField] ? 'success' : 'info'">
+                    {{ role.label }}：{{ approvalData[role.nameField] || '待确认' }}
+                  </el-tag>
                 </el-tooltip>
                 <el-tooltip :content="'确认时间: ' + (approvalData.checkerTime || '未确认')" placement="top">
                   <el-tag :type="getApproverStatus('checker')">校对：{{ approvalData.checkerName || '待审批' }}</el-tag>
@@ -33,13 +40,18 @@
           <el-timeline-item 
             :type="getTimelineType(2)" 
             :hollow="approvalData.auditStatus < 2"
-            timestamp="第二级：审定"
+            timestamp="第二级：负责人/审定"
           >
             <div class="timeline-content">
               <div class="approval-group">
-                <el-tooltip :content="'审批时间: ' + (approvalData.reviewerTime || '未审批')" placement="top">
+                <el-tooltip :content="'自动通过时间: ' + (approvalData.reviewerTime || '未自动通过')" placement="top">
                   <el-tag :type="getApproverStatus('reviewer')">
-                    项目负责人：{{ approvalData.reviewerName || getProjectLeaderNames() || '待审批' }}
+                    项目负责人：{{ getAutoProjectLeaderText(approvalData) }}
+                  </el-tag>
+                </el-tooltip>
+                <el-tooltip :content="'审批时间: ' + (approvalData.responsibleLeaderTime || '未审批')" placement="top">
+                  <el-tag :type="getApproverStatus('responsibleLeader')">
+                    {{ getResponsibleLeaderLabel(approvalData) }}：{{ approvalData.responsibleLeaderName || '待审批' }}
                   </el-tag>
                 </el-tooltip>
                 <el-tooltip :content="'审定时间: ' + (approvalData.authorizeTime || '未审定')" placement="top">
@@ -58,7 +70,7 @@
             <div>
               <el-tooltip :content="'批准时间: ' + (approvalData.approverTime || '未批准')" placement="top">
                 <el-tag :type="getApproverStatus('approver')">
-                  批准：{{ approvalData.approverName || '待批准' }}
+                  批准：{{ getAutoApproverText(approvalData) }}
                 </el-tag>
               </el-tooltip>
             </div>
@@ -131,8 +143,8 @@
 import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { updateResultApproval } from '@/api/project/soiltest/resultApproval'
+import { getRequiredTesterRoles } from '@/utils/testerRole'
 import useUserStore from '@/store/modules/user'
-import useProjectStore from '@/store/modules/project'
 
 const props = defineProps({
   visible: Boolean,
@@ -142,15 +154,16 @@ const props = defineProps({
 const emit = defineEmits(['update:visible', 'success'])
 
 const userStore = useUserStore()
-const projectStore = useProjectStore()
 const submitting = ref(false)
-
-// 项目信息（包含第一/第二负责人）
-const projectInfo = computed(() => projectStore.projectInfo || {})
 
 const visible = computed({
   get: () => props.visible,
   set: (val) => emit('update:visible', val)
+})
+
+// 当前审批按业务类型动态确定的试验角色集合（土工/岩石/水工）
+const requiredTesterRoles = computed(() => {
+  return getRequiredTesterRoles(props.approvalData?.businessType)
 })
 
 const actionForm = ref({
@@ -172,26 +185,27 @@ const canOperate = computed(() => {
   
   const userId = userStore.id
   const userRoles = userStore.roles || []
-  const pInfo = projectInfo.value
-  
-  // 第一节点：判断用户是否拥有任一角色（试验、校对、审核）且该角色未确认
+  // 第一节点：试验(按业务类型动态拆分的土工/岩石/水工) + 校对 + 审核
   if (status === 1) {
-    if (userRoles.includes('tester') && !props.approvalData.testerId) return true
+    // 用户持有任一「必需且未确认」的试验子角色即可操作
+    for (const role of requiredTesterRoles.value) {
+      if (userRoles.includes(role.key) && !props.approvalData[role.idField]) return true
+    }
     if (userRoles.includes('verification') && !props.approvalData.checkerId) return true
     if (userRoles.includes('checker') && !props.approvalData.auditorId) return true
     return false
   }
   
-  // 第二节点：判断用户是否为项目负责人或审定角色，且对应角色未确认
+  // 第二节点：现场/专业负责人 + 审定
   if (status === 2) {
-    if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !props.approvalData.reviewerId) return true
+    if (userId == props.approvalData.responsibleLeaderId && !props.approvalData.responsibleLeaderTime) return true
     if (userRoles.includes('authorize') && !props.approvalData.authorizeId) return true
     return false
   }
   
-  // 第三节点：判断用户是否为批准角色且未确认
+  // 第三节点由系统自动批准，不再提供人工操作入口
   if (status === 3) {
-    return userRoles.includes('approve') && !props.approvalData.approverId
+    return false
   }
   
   return false
@@ -222,6 +236,9 @@ function getApproverStatus(role) {
   if (role === 'reviewer') {
     return props.approvalData.reviewerId ? 'success' : 'info'
   }
+  if (role === 'responsibleLeader') {
+    return props.approvalData.responsibleLeaderTime ? 'success' : 'info'
+  }
   if (role === 'authorize') {
     return props.approvalData.authorizeId ? 'success' : 'info'
   }
@@ -232,19 +249,26 @@ function getApproverStatus(role) {
   return 'info'
 }
 
-// 获取项目负责人名称（第一或第二负责人） 
-function getProjectLeaderNames() {
-  const pInfo = projectInfo.value
-  const names = []
-  if (pInfo.firstLeaderName) names.push(pInfo.firstLeaderName)
-  if (pInfo.secondLeaderName) names.push(pInfo.secondLeaderName)
-  return names.length > 0 ? names.join('/') : ''
+function getResponsibleLeaderLabel(row) {
+  return row?.responsibleLeaderType === 'site' ? '现场负责人' : '专业负责人'
+}
+
+function getAutoProjectLeaderText(row) {
+  if (!row?.reviewerId) return '待自动通过'
+  return row.reviewerName ? `${row.reviewerName}（系统自动审批通过）` : '系统自动审批通过'
+}
+
+function getAutoApproverText(row) {
+  if (!row?.approverId) {
+    return Number(row?.auditStatus) === 3 ? '待系统自动批准' : '待批准'
+  }
+  return row.approverName ? `${row.approverName}（系统自动批准通过）` : '系统自动批准通过'
 }
 
 // 获取退回来源状态的文本描述
 function getReturnFromStatusText() {
   const returnFrom = props.approvalData?.returnFromStatus
-  if (returnFrom === 2) return '第二级（审定）'
+  if (returnFrom === 2) return '第二级（负责人/审定）'
   if (returnFrom === 3) return '第三级（批准）'
   return '上一级'
 }
@@ -268,9 +292,15 @@ function submitAction() {
       data.returnFromStatus = 3  // 从状态3退回
     }
     
-    // 清空状态1的三个角色确认信息，需要重新确认
+    // 清空状态1的角色确认信息，需要重新确认
     data.testerId = null
     data.testerTime = null
+    data.soilTesterId = null
+    data.soilTesterTime = null
+    data.rockTesterId = null
+    data.rockTesterTime = null
+    data.waterTesterId = null
+    data.waterTesterTime = null
     data.checkerId = null
     data.checkerTime = null
     data.auditorId = null
@@ -300,39 +330,35 @@ function submitAction() {
   
   const userRoles = userStore.roles || []
   const userId = userStore.id
-  const pInfo = projectInfo.value
   
   if (currentStatus === 1) {
-    // 第一节点：根据用户角色设置对应字段（优先级：试验 > 校对 > 审核）
+    // 第一节点：试验(土工/岩石/水工) > 校对 > 审核
     // 保持状态为1，让后端自动判断是否流转到状态2
-    if (userRoles.includes('tester') && !props.approvalData.testerId) {
-      data.testerId = userId
-      data.testerTime = nowStr
-    } else if (userRoles.includes('verification') && !props.approvalData.checkerId) {
+    // 用户可能兼任多个试验子角色，给其持有且必需且未确认的角色逐一赋值
+    let assigned = false
+    for (const role of requiredTesterRoles.value) {
+      if (userRoles.includes(role.key) && !props.approvalData[role.idField]) {
+        data[role.idField] = userId
+        data[role.timeField] = nowStr
+        assigned = true
+      }
+    }
+    if (!assigned && userRoles.includes('verification') && !props.approvalData.checkerId) {
       data.checkerId = userId
       data.checkerTime = nowStr
-    } else if (userRoles.includes('checker') && !props.approvalData.auditorId) {
+    } else if (!assigned && userRoles.includes('checker') && !props.approvalData.auditorId) {
       data.auditorId = userId
       data.auditorTime = nowStr
     }
   } else if (currentStatus === 2) {
-    // 第二节点：根据用户角色设置对应字段
+    // 第二节点：现场/专业负责人 + 审定
     // 保持状态为2，让后端自动判断是否流转到状态3
     data.auditStatus = 2  // 保持状态为2
-    if ((userId == pInfo.firstLeader || userId == pInfo.secondLeader) && !props.approvalData.reviewerId) {
-      data.reviewerId = userId
-      data.reviewerTime = nowStr
+    if (userId == props.approvalData.responsibleLeaderId && !props.approvalData.responsibleLeaderTime) {
+      data.responsibleLeaderTime = nowStr
     } else if (userRoles.includes('authorize') && !props.approvalData.authorizeId) {
       data.authorizeId = userId
       data.authorizeTime = nowStr
-    }
-  } else if (currentStatus === 3) {
-    // 第三节点：批准角色
-    // 保持状态为3，让后端自动判断是否流转到状态4
-    data.auditStatus = 3  // 保持状态为3
-    if (userRoles.includes('approve') && !props.approvalData.approverId) {
-      data.approverId = userId
-      data.approverTime = nowStr
     }
   }
   

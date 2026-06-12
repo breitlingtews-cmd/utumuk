@@ -155,12 +155,21 @@
                      ></el-switch>
                   </template>
                </el-table-column>
-               <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
+               <el-table-column label="企业微信" align="center" key="cropUserId" v-if="columns[6].visible" width="100">
+                  <template #default="scope">
+                     <el-tooltip :content="isWxworkBound(scope.row) ? '已关联企业微信账号' : '未关联企业微信账号'" placement="top">
+                        <el-tag :type="isWxworkBound(scope.row) ? 'success' : 'info'" effect="light">
+                           {{ isWxworkBound(scope.row) ? '已绑定' : '未绑定' }}
+                        </el-tag>
+                     </el-tooltip>
+                  </template>
+               </el-table-column>
+               <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[7].visible" width="160">
                   <template #default="scope">
                      <span>{{ parseTime(scope.row.createTime) }}</span>
                   </template>
                </el-table-column>
-               <el-table-column label="电子签名" align="center" key="userSign" prop="userSign" v-if="columns[7].visible" width="120">
+               <el-table-column label="电子签名" align="center" key="userSign" prop="userSign" v-if="columns[8].visible" width="120">
                   <template #default="scope">
                      <el-image
                         v-if="scope.row.userSign"
@@ -483,9 +492,12 @@ const columns = ref([
   { key: 3, label: `部门`, visible: true },
   { key: 4, label: `手机号码`, visible: true },
   { key: 5, label: `状态`, visible: true },
-  { key: 6, label: `创建时间`, visible: true },
-  { key: 7, label: `电子签名`, visible: true }
+  { key: 6, label: `企业微信`, visible: true },
+  { key: 7, label: `创建时间`, visible: true },
+  { key: 8, label: `电子签名`, visible: true }
 ]);
+
+const isWxworkBound = (row) => !!(row && row.cropUserId && String(row.cropUserId).trim());
 
 // 表单验证规则使用的密码验证函数
 const validatePassword = (rule, value, callback) => {
