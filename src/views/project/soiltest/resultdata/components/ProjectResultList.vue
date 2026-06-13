@@ -394,7 +394,33 @@
     </el-dialog>
 
     <!-- 成果详情弹窗 -->
-    <el-dialog v-model="detailDialogVisible" title="成果数据详情" width="560px" :close-on-click-modal="false">
+    <el-dialog v-model="detailDialogVisible" width="560px" :close-on-click-modal="false">
+      <template #header>
+        <div class="detail-dialog-header">
+          <span class="detail-dialog-title">成果数据详情</span>
+          <div class="detail-batch-actions">
+            <el-button
+              size="small"
+              :icon="Download"
+              :loading="batchExcelDownloading"
+              :disabled="!hasDetailExcelFiles()"
+              @click="downloadAllExcelFiles"
+            >
+              下载全部Excel
+            </el-button>
+            <el-button
+              type="success"
+              size="small"
+              :icon="Download"
+              :loading="batchPdfDownloading"
+              :disabled="!canExportPdf() || !hasDetailFiles()"
+              @click="downloadAllSignedPdfFiles"
+            >
+              下载全部签章PDF
+            </el-button>
+          </div>
+        </div>
+      </template>
       <div v-if="detailRow" class="detail-file-list">
         <div
           v-for="bt in parseBusinessTypeList(detailRow.businessType)"
@@ -509,12 +535,21 @@
 import { ref, reactive, onMounted, computed, nextTick } from 'vue'
 import { Plus, Search, Refresh, Document, Close, View, Download, CircleClose, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval, exportResultPdf } from '@/api/project/soiltest/resultApproval'
+import {
+  listResultApproval,
+  addResultApproval,
+  updateResultApproval,
+  delResultApproval,
+  exportResultPdf,
+  downloadAllResultExcel,
+  downloadAllResultPdf
+} from '@/api/project/soiltest/resultApproval'
 import { uploadRevision, listRevisions, restoreRevision } from '@/api/project/soiltest/resultRevision'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
 import { getRequiredTesterRoles, getTesterRoleByKey } from '@/utils/testerRole'
+import { saveAs } from 'file-saver'
 import ApprovalDialog from './ApprovalDialog.vue'
 import ExcelPreview from '@/components/ExcelPreview/index.vue'
 import { getConfigKey } from '@/api/manage/system/config'
@@ -658,6 +693,8 @@ const detailDialogVisible = ref(false)
 const detailRow = ref(null)
 const previewRef = ref(null)
 const documentServerUrl = ref('')
+const batchExcelDownloading = ref(false)
+const batchPdfDownloading = ref(false)
 
 // 上传配置
 const uploadUrl = computed(() => import.meta.env.VITE_APP_BASE_API + '/common/upload')
@@ -929,6 +966,33 @@ function getDetailFilePath(bt) {
   }
 }
 
+function getDetailFilePaths() {
+  if (!detailRow.value) return []
+  return parseBusinessTypeList(detailRow.value.businessType)
+    .map(bt => getDetailFilePath(bt))
+    .filter(path => !!path)
+}
+
+function hasDetailFiles() {
+  return getDetailFilePaths().length > 0
+}
+
+function hasDetailExcelFiles() {
+  return getDetailFilePaths().some(isExcelFilePath)
+}
+
+function isExcelFilePath(path) {
+  const ext = getPathExtension(path)
+  return ['xls', 'xlsx', 'xlsm'].includes(ext)
+}
+
+function getPathExtension(path) {
+  if (!path) return ''
+  const cleanPath = String(path).split('?')[0]
+  const dotIndex = cleanPath.lastIndexOf('.')
+  return dotIndex > -1 ? cleanPath.slice(dotIndex + 1).toLowerCase() : ''
+}
+
 // 按路径直接预览（用于多文件场景）
 async function handlePreviewFilePath(path) {
   if (!path) return
@@ -1044,6 +1108,93 @@ async function exportPdfFile(bt) {
   } finally {
     exportingPdfMap.value[key] = false
   }
+}
+
+async function downloadAllExcelFiles() {
+  if (!detailRow.value?.id) {
+    ElMessage.warning('未找到审批记录')
+    return
+  }
+  if (!hasDetailExcelFiles()) {
+    ElMessage.warning('暂无可下载的Excel成果文件')
+    return
+  }
+  if (batchExcelDownloading.value) return
+
+  batchExcelDownloading.value = true
+  try {
+    const data = await downloadAllResultExcel({
+      approvalId: detailRow.value.id,
+      _t: Date.now()
+    })
+    await saveZipBlob(data, buildBatchZipName('全部原始Excel'))
+    ElMessage.success('全部Excel下载已开始')
+  } catch (e) {
+    console.error('批量下载Excel失败:', e)
+    ElMessage.error(e?.message || '批量下载Excel失败')
+  } finally {
+    batchExcelDownloading.value = false
+  }
+}
+
+async function downloadAllSignedPdfFiles() {
+  if (!detailRow.value?.id) {
+    ElMessage.warning('未找到审批记录')
+    return
+  }
+  if (!canExportPdf()) {
+    ElMessage.warning('成果审批通过后才能下载签章PDF')
+    return
+  }
+  if (!hasDetailFiles()) {
+    ElMessage.warning('暂无可下载的成果文件')
+    return
+  }
+  if (batchPdfDownloading.value) return
+
+  batchPdfDownloading.value = true
+  ElMessage.info('正在生成签章PDF压缩包，请稍后...')
+  try {
+    const data = await downloadAllResultPdf({
+      approvalId: detailRow.value.id,
+      _t: Date.now()
+    })
+    await saveZipBlob(data, buildBatchZipName('全部签章PDF'))
+    ElMessage.success('全部签章PDF下载已开始')
+  } catch (e) {
+    console.error('批量下载签章PDF失败:', e)
+    ElMessage.error(e?.message || '批量下载签章PDF失败')
+  } finally {
+    batchPdfDownloading.value = false
+  }
+}
+
+async function saveZipBlob(data, filename) {
+  if (!data) {
+    throw new Error('下载文件为空')
+  }
+  if (data.type && data.type.includes('application/json')) {
+    const text = await data.text()
+    let message = text || '下载失败'
+    try {
+      const json = JSON.parse(text)
+      message = json.msg || message
+    } catch (e) {
+      // ignore json parse error
+    }
+    throw new Error(message)
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/zip' })
+  saveAs(blob, filename)
+}
+
+function buildBatchZipName(suffix) {
+  const projectName = detailRow.value?.projectName || '成果数据'
+  return `${sanitizeDownloadName(projectName)}-${suffix}.zip`
+}
+
+function sanitizeDownloadName(name) {
+  return String(name || '成果数据').replace(/[\\/:*?"<>|]/g, '_').trim() || '成果数据'
 }
 
 function triggerBrowserDownload(url, filename) {
@@ -1692,6 +1843,34 @@ onMounted(() => {
 
 .detail-tab-content {
   padding: 10px 0;
+}
+
+.detail-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 24px;
+}
+
+.detail-dialog-title {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.detail-batch-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail-batch-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 
 .detail-actions {

@@ -101,6 +101,13 @@
       }
     }
 
+    .el-menu:not(.el-menu--collapse) {
+      .nest-menu > a > .el-menu-item,
+      .nest-menu > .el-sub-menu > .el-sub-menu__title {
+        padding-left: 56px !important;
+      }
+    }
+
     & .theme-dark .nest-menu .el-sub-menu>.el-sub-menu__title,
     & .theme-dark .el-sub-menu .el-menu-item {
       background-color: $base-sub-menu-background !important;

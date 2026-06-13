@@ -82,3 +82,25 @@ export function exportResultPdf(query) {
         timeout: RESULT_APPROVAL_TIMEOUT
     })
 }
+
+// 批量下载全部原始Excel成果文件
+export function downloadAllResultExcel(query) {
+    return request({
+        url: '/soil-test/result-approval/download-all-excel',
+        method: 'get',
+        params: query,
+        responseType: 'blob',
+        timeout: RESULT_APPROVAL_TIMEOUT
+    })
+}
+
+// 批量下载全部签章PDF成果文件
+export function downloadAllResultPdf(query) {
+    return request({
+        url: '/soil-test/result-approval/download-all-pdf',
+        method: 'get',
+        params: query,
+        responseType: 'blob',
+        timeout: RESULT_APPROVAL_TIMEOUT
+    })
+}
