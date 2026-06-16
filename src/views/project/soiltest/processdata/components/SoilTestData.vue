@@ -104,7 +104,11 @@
   >
     <el-form ref="headerConfigRef" :model="headerConfigForm" label-width="90px">
       <el-form-item label="委托单位" prop="entrustingOrganization">
-        <el-input v-model="headerConfigForm.entrustingOrganization" placeholder="请输入委托单位" maxlength="255" />
+        <CompanySelect
+          v-model="headerConfigForm.entrustingOrganization"
+          placeholder="请选择或输入委托单位"
+          style="width: 100%"
+        />
       </el-form-item>
       <el-form-item label="工程名称" prop="projectName">
         <el-input v-model="headerConfigForm.projectName" placeholder="请输入工程名称" maxlength="500" />
@@ -131,6 +135,7 @@ import "handsontable/dist/handsontable.full.css"
 import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
+import CompanySelect from '@/components/CompanySelect'
 import { listGeoOriginal, importGeoOriginal, delGeoOriginalByProject } from '@/api/project/soiltest/original'
 import { previewGeoReport, getGeoReportHeaderConfig, saveGeoReportHeaderConfig } from '@/api/project/soiltest/reportPreview'
 import { getConfigKey } from '@/api/manage/system/config'

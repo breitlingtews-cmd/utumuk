@@ -284,25 +284,7 @@
           <el-col :span="12">
             <el-form-item label="勘察单位">
               <!--                <el-input v-model="modifyProject.surveyCompany" ></el-input> -->
-              <el-select
-                  v-model="modifyProject.surveyCompany"
-                  filterable
-                  allow-create
-                  remote
-                  reserve-keyword
-                  clearable
-                  placeholder="请输入勘察单位"
-                  remote-show-suffix
-                  :remote-method="remoteMethodSurveyCompany"
-                  :loading="surveyCompanyLoading"
-              >
-                <el-option
-                    v-for="item in surveyCompanyOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                />
-              </el-select>
+              <CompanySelect v-model="modifyProject.surveyCompany" placeholder="请输入勘察单位" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -310,49 +292,13 @@
           <el-col :span="12">
             <el-form-item label="土工试验单位">
               <!--                <el-input v-model="modifyProject.soilTestCompany" ></el-input>-->
-              <el-select
-                  v-model="modifyProject.soilTestCompany"
-                  filterable
-                  allow-create
-                  remote
-                  reserve-keyword
-                  clearable
-                  placeholder="请输入土工试验单位"
-                  remote-show-suffix
-                  :remote-method="remoteMethodSoilTestCompany"
-                  :loading="soilTestCompanyLoading"
-              >
-                <el-option
-                    v-for="item in soilTestCompanyOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                />
-              </el-select>
+              <CompanySelect v-model="modifyProject.soilTestCompany" placeholder="请输入土工试验单位" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="业主单位" prop="ownerCompany">
               <!--                <el-input v-model="modifyProject.ownerCompany" ></el-input> -->
-              <el-select
-                  v-model="modifyProject.ownerCompany"
-                  filterable
-                  allow-create
-                  clearable
-                  remote
-                  reserve-keyword
-                  placeholder="请输入业主单位"
-                  remote-show-suffix
-                  :remote-method="remoteMethodOwnerCompany"
-                  :loading="ownerCompanyLoading"
-              >
-                <el-option
-                    v-for="item in ownerCompanyOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                />
-              </el-select>
+              <CompanySelect v-model="modifyProject.ownerCompany" placeholder="请输入业主单位" />
             </el-form-item></el-col>
         </el-row>
         <el-row>
@@ -363,25 +309,7 @@
           <el-col :span="12">
             <el-form-item label="分包单位">
               <!--                <el-input v-model="modifyProject.subpackageCompany" ></el-input> -->
-              <el-select
-                  v-model="modifyProject.subpackageCompany"
-                  filterable
-                  clearable
-                  allow-create
-                  remote
-                  reserve-keyword
-                  placeholder="请输入分包单位"
-                  remote-show-suffix
-                  :remote-method="remoteMethodSubpackageCompany"
-                  :loading="subpackageCompanyLoading"
-              >
-                <el-option
-                    v-for="item in subpackageCompanyOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                />
-              </el-select>
+              <CompanySelect v-model="modifyProject.subpackageCompany" placeholder="请输入分包单位" />
             </el-form-item></el-col>
 
         </el-row>
@@ -428,10 +356,10 @@
 
 <script setup>
 import useAppStore from '@/store/modules/app'
-import {listCompanies} from '@/api/home/businessmanage/outsourcingcompanies'
 import LocationSelect from '@/components/LocationSelect'
 import { getToken } from "@/utils/auth";
 import SvgIcon from "@/components/SvgIcon";
+import CompanySelect from '@/components/CompanySelect'
 import {addProject,updateProject} from "@/api/home/projectmanage/myproject"
 import {getAllUserList} from "@/api/project/manage/member"
 import wellknown from 'wellknown';
@@ -871,126 +799,6 @@ function remoteMethodSiteLeader (query) {
     }
   });
 }
-
-//勘察单位
-const surveyCompanyLoading = ref(false)
-const surveyCompanyOptions = ref([])
-function remoteMethodSurveyCompany (query) {
-  // if (query) {
-    surveyCompanyLoading.value = true
-    listCompanies({
-      companyName:query,
-      pageNum: 1,
-      pageSize: 99999,
-    }).then(response => {
-      surveyCompanyLoading.value = false
-      if(response.rows){
-       let  list = response.rows.map(item => {
-          return {
-            label: item.companyName,
-            value: item.companyName
-          }
-        })
-        surveyCompanyOptions.value = list
-        // surveyCompanyOptions.value = list.filter((item) => {
-        //   return item.label.toLowerCase().includes(query.toLowerCase())
-        // })
-      }
-    });
-
-  // } else {
-  //   surveyCompanyOptions.value = []
-  // }
-}
-//土工试验单位
-const soilTestCompanyLoading = ref(false)
-const soilTestCompanyOptions = ref([])
-function remoteMethodSoilTestCompany (query) {
-  // if (query) {
-    soilTestCompanyLoading.value = true
-    listCompanies({
-      companyName:query,
-      pageNum: 1,
-      pageSize: 99999,
-    }).then(response => {
-      soilTestCompanyLoading.value = false
-      if(response.rows){
-        let  list = response.rows.map(item => {
-          return {
-            label: item.companyName,
-            value: item.companyName
-          }
-        })
-        soilTestCompanyOptions.value = list
-        // soilTestCompanyOptions.value = list.filter((item) => {
-        //   return item.label.toLowerCase().includes(query.toLowerCase())
-        // })
-      }
-    });
-  // } else {
-  //   soilTestCompanyOptions.value = []
-  // }
-}
-// 业主单位
-const ownerCompanyLoading = ref(false)
-const ownerCompanyOptions = ref([])
-function remoteMethodOwnerCompany (query) {
-  // if (query) {
-    ownerCompanyLoading.value = true
-    listCompanies({
-      companyName:query,
-      pageNum: 1,
-      pageSize: 99999,
-    }).then(response => {
-      ownerCompanyLoading.value = false
-      if(response.rows){
-        let  list = response.rows.map(item => {
-          return {
-            label: item.companyName,
-            value: item.companyName
-          }
-        })
-        ownerCompanyOptions.value = list
-        // ownerCompanyOptions.value = list.filter((item) => {
-        //   return item.label.toLowerCase().includes(query.toLowerCase())
-        // })
-      }
-    });
-  // } else {
-  //   ownerCompanyOptions.value = []
-  // }
-}
-// 分包单位remoteMethodSubpackageCompany
-const subpackageCompanyLoading = ref(false)
-const subpackageCompanyOptions = ref([])
-function remoteMethodSubpackageCompany (query) {
-  // if (query) {
-    subpackageCompanyLoading.value = true
-    listCompanies({
-      companyName:query,
-      pageNum: 1,
-      pageSize: 99999,
-    }).then(response => {
-      subpackageCompanyLoading.value = false
-      if(response.rows){
-        let  list = response.rows.map(item => {
-          return {
-            label: item.companyName,
-            value: item.companyName
-          }
-        })
-        subpackageCompanyOptions.value = list
-        // subpackageCompanyOptions.value = list.filter((item) => {
-        //   return item.label.toLowerCase().includes(query.toLowerCase())
-        // })
-      }
-    });
-  // } else {
-  //   subpackageCompanyOptions.value = []
-  // }
-}
-
-
 
 </script>
 

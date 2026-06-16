@@ -355,8 +355,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { listResultApproval, addResultApproval, updateResultApproval, delResultApproval } from '@/api/project/soiltest/resultApproval'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping'
-import { getWaterCorrosionProcessBySampleId } from '@/api/project/soiltest/waterCorrosionProcess'
-import { getSoilSolubleSaltProcessBySampleId } from '@/api/project/soiltest/soilSolubleSaltProcess'
+import { getWaterCorrosionProcessBySamplingId } from '@/api/project/soiltest/waterCorrosionProcess'
+import { getSoilSolubleSaltProcessBySamplingId } from '@/api/project/soiltest/soilSolubleSaltProcess'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -387,6 +387,10 @@ const treeData = ref([])
 const allSamples = ref([])
 const treeProps = { children: 'children', label: 'label' }
 const selectedSample = ref(null)
+
+function getSamplingId(sample = selectedSample.value) {
+  return sample?.sampingId || sample?.sampleId || sample?.id || ''
+}
 
 // 右侧列表
 const listLoading = ref(false)
@@ -951,18 +955,22 @@ async function submitCreate() {
   }
 
   // 检查过程数据是否存在
-  const sampleId = selectedSample.value.id
+  const sampleId = getSamplingId()
+  if (!sampleId) {
+    ElMessage.warning('取样信息缺少基础取样ID')
+    return
+  }
   try {
     let hasProcessData = false
     
     // 根据业务类型检查对应的过程数据
     if (props.businessType === 4) {
       // 水腐蚀性
-      const res = await getWaterCorrosionProcessBySampleId(sampleId)
+      const res = await getWaterCorrosionProcessBySamplingId(sampleId)
       hasProcessData = res.code === 200 && res.data
     } else if (props.businessType === 5) {
       // 土可溶盐
-      const res = await getSoilSolubleSaltProcessBySampleId(sampleId)
+      const res = await getSoilSolubleSaltProcessBySamplingId(sampleId)
       hasProcessData = res.code === 200 && res.data
     } else {
       // 其他类型暂不检查

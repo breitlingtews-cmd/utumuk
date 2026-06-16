@@ -187,7 +187,11 @@
   >
     <el-form ref="headerConfigRef" :model="headerConfigForm" label-width="90px">
       <el-form-item label="委托单位">
-        <el-input v-model="headerConfigForm.entrustingOrganization" maxlength="255" />
+        <CompanySelect
+          v-model="headerConfigForm.entrustingOrganization"
+          placeholder="请选择或输入委托单位"
+          style="width: 100%"
+        />
       </el-form-item>
       <el-form-item label="工程名称">
         <el-input v-model="headerConfigForm.projectName" maxlength="500" />
@@ -222,12 +226,12 @@
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
+import CompanySelect from '@/components/CompanySelect'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
 import {
   listSoilSolubleSaltProcess,
-  getSoilSolubleSaltProcessBySampleId,
   getSoilSolubleSaltProcessBySamplingId,
   addSoilSolubleSaltProcess,
   updateSoilSolubleSaltProcess,
@@ -261,6 +265,10 @@ const treeData = ref([])
 const selectedSample = ref(null)
 const treeRef = ref(null)
 const allSamples = ref([])
+
+function getSamplingId(sample = selectedSample.value) {
+  return sample?.sampingId || sample?.sampleId || sample?.id || ''
+}
 
 // 委托相关
 const entrustList = ref([])
@@ -689,11 +697,12 @@ async function fetchSampleData() {
 
 // 获取过程数据
 async function fetchProcessData() {
-  if (!selectedSample.value?.id) return
+  const samplingId = getSamplingId()
+  if (!samplingId) return
 
   processLoading.value = true
   try {
-    const res = await getSoilSolubleSaltProcessBySamplingId(selectedSample.value.id)
+    const res = await getSoilSolubleSaltProcessBySamplingId(samplingId)
     if (res.code === 200 && res.data) {
       processData.value = res.data
       formData.value = { ...res.data }
@@ -895,7 +904,7 @@ async function createNewProcessData() {
   formData.value = {
     projectId: projectStore.id,
     entrustId: selectedSample.value.entrustId,
-    sampleId: selectedSample.value.id,
+    sampleId: getSamplingId(),
     sampleNo: selectedSample.value.sampingCode,
     ...concValues
   }
@@ -1264,7 +1273,7 @@ async function saveProcessData() {
       // 新增
       formData.value.projectId = projectStore.id
       formData.value.entrustId = selectedSample.value.entrustId
-      formData.value.sampleId = selectedSample.value.id
+      formData.value.sampleId = getSamplingId()
       formData.value.sampleNo = selectedSample.value.sampingCode
       res = await addSoilSolubleSaltProcess(formData.value)
     }
@@ -1286,13 +1295,14 @@ async function saveProcessData() {
 
 // 预览成果表
 async function handlePreview() {
-  if (!selectedSample.value?.id) {
+  const samplingId = getSamplingId()
+  if (!samplingId) {
     ElMessage.warning('请先选择取样')
     return
   }
   previewing.value = true
   try {
-    const res = await previewSoilSolubleSaltReport(selectedSample.value.id)
+    const res = await previewSoilSolubleSaltReport(samplingId)
     if (res.code === 200 && res.data) {
       await openRPreview(res.data)
     } else {
@@ -1307,18 +1317,19 @@ async function handlePreview() {
 }
 
 async function handleHeaderConfig() {
-  if (!selectedSample.value?.id) {
+  const samplingId = getSamplingId()
+  if (!samplingId) {
     ElMessage.warning('请先选择取样')
     return
   }
   headerConfigLoading.value = true
   try {
-    const res = await getSoilSolubleSaltReportHeaderConfig(selectedSample.value.id)
+    const res = await getSoilSolubleSaltReportHeaderConfig(samplingId)
     if (res.code === 200 && res.data) {
       headerConfigForm.value = {
         id: res.data.id || '',
         projectId: res.data.projectId || projectStore.id || '',
-        sampleId: res.data.sampleId || selectedSample.value.id,
+        sampleId: res.data.sampleId || samplingId,
         entrustingOrganization: res.data.entrustingOrganization || '',
         projectName: res.data.projectName || '',
         testNumber: res.data.testNumber || '',
@@ -1343,7 +1354,8 @@ async function handleHeaderConfig() {
 }
 
 async function submitHeaderConfig() {
-  if (!selectedSample.value?.id) {
+  const samplingId = getSamplingId()
+  if (!samplingId) {
     ElMessage.warning('请先选择取样')
     return
   }
@@ -1352,7 +1364,7 @@ async function submitHeaderConfig() {
     const res = await saveSoilSolubleSaltReportHeaderConfig({
       ...headerConfigForm.value,
       projectId: headerConfigForm.value.projectId || projectStore.id,
-      sampleId: selectedSample.value.id
+      sampleId: samplingId
     })
     if (res.code === 200) {
       ElMessage.success('保存成功')
@@ -1384,7 +1396,8 @@ async function openRPreview(filePath) {
     if (el.previewIframe) { el.previewIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads') }
   }
   try {
-    const response = await fetch(url)
+    const previewUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now()
+    const response = await fetch(previewUrl, { cache: 'no-store' })
     const blob = await response.blob()
     const file = new File([blob], fileName, { type: blob.type })
     el.handleFile(file)
