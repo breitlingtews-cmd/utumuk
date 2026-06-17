@@ -38,7 +38,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Document, Coin, Ticket, Stamp, Collection } from '@element-plus/icons-vue'
+import IconSoilTest from '@/components/icons/processdata/IconSoilTest.vue'
+import IconRockUniaxial from '@/components/icons/processdata/IconRockUniaxial.vue'
+import IconRockPointLoad from '@/components/icons/processdata/IconRockPointLoad.vue'
+import IconWaterCorrosion from '@/components/icons/processdata/IconWaterCorrosion.vue'
+import IconWaterSalt from '@/components/icons/processdata/IconWaterSalt.vue'
 import SoilTestData from './components/SoilTestData.vue'
 import RockUniaxialData from './components/RockUniaxialData.vue'
 import RockPointLoadData from './components/RockPointLoadData.vue'
@@ -48,11 +52,11 @@ import WaterSaltData from './components/WaterSaltData.vue'
 const activeNav = ref('soil_test')
 
 const navItems = [
-  { key: 'soil_test', label: '土工试验数据', icon: Document },
-  { key: 'rock_uniaxial', label: '岩石-单轴抗压', icon: Coin },
-  { key: 'rock_point_load', label: '岩石-点荷载', icon: Ticket },
-  { key: 'water_corrosion', label: '水工-水腐蚀性(S)', icon: Stamp },
-  { key: 'water_salt', label: '水工-土的易溶盐(Z)', icon: Collection }
+  { key: 'soil_test', label: '土工试验数据', icon: IconSoilTest },
+  { key: 'rock_uniaxial', label: '岩石-单轴抗压', icon: IconRockUniaxial },
+  { key: 'rock_point_load', label: '岩石-点荷载', icon: IconRockPointLoad },
+  { key: 'water_corrosion', label: '水工-水腐蚀性(S)', icon: IconWaterCorrosion },
+  { key: 'water_salt', label: '水工-土的易溶盐(Z)', icon: IconWaterSalt }
 ]
 
 function handleNavClick(key) {

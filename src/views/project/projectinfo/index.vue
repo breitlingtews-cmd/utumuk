@@ -215,9 +215,9 @@
             </div>
 
             <div class="project-members">
-              <span>项目人员：</span>
+              <span class="label">项目人员：</span>
               <span class="info-value-user">
-                <span v-for="(item, index) in userList">
+                <span v-for="(item, index) in userList" class="user-item">
                   {{ item.nickName }}<span v-if="index < userList.length - 1">, </span>
                 </span>
               </span>
@@ -594,8 +594,12 @@ const fetchBoreInfo = () => {
 
     .project-members {
       display: flex; /* 使用flex布局确保内容在同一行显示 */
-      align-items: center; /* 垂直居中 */
+      align-items: flex-start; /* 顶部对齐，修复多行时标签居中不协调问题 */
       width: 100%; /* 根据需要调整宽度 */
+    }
+    .project-members .label {
+      white-space: nowrap; /* 防止标签换行 */
+      line-height: 1.4em;
     }
     .info-value-user {
       color: #fd6c40;
@@ -604,9 +608,13 @@ const fetchBoreInfo = () => {
       -webkit-line-clamp: 2; /* 控制显示两行 */
       overflow: hidden;
       text-overflow: ellipsis;
-      width: calc(100% - 100px); /* 减去标签的宽度，需要根据实际情况调整 */
+      width: calc(100% - 85px); /* 减去标签的宽度，需要根据实际情况调整 */
       line-height: 1.4em; /* 设置行高 */
       margin-left: 8px; /* 距离标签的间距 */
+    }
+    .user-item {
+      display: inline-block;
+      white-space: nowrap;
     }
   }
 }

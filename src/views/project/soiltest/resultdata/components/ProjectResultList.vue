@@ -73,29 +73,18 @@
         <el-table-column prop="submitTime" label="提交时间" width="180" />
         <el-table-column prop="businessType" label="试验类型" width="170">
           <template #default="scope">
-            <el-tooltip
-              v-if="parseBusinessTypeList(scope.row.businessType).length"
-              :content="getBusinessTypeTooltip(scope.row.businessType)"
-              placement="top"
-            >
-              <div class="business-type-cell">
-                <el-tag
-                  v-for="bt in getVisibleBusinessTypes(scope.row.businessType)"
-                  :key="bt"
-                  :type="getBusinessTagType(bt)"
-                  size="small"
-                >
-                  {{ getBusinessNameByValue(bt) }}
-                </el-tag>
-                <el-tag
-                  v-if="getHiddenBusinessTypes(scope.row.businessType).length"
-                  type="info"
-                  size="small"
-                >
-                  +{{ getHiddenBusinessTypes(scope.row.businessType).length }}
-                </el-tag>
-              </div>
-            </el-tooltip>
+            <div class="business-type-cell" v-if="parseBusinessTypeList(scope.row.businessType).length">
+              <el-tooltip
+                v-for="bt in parseBusinessTypeList(scope.row.businessType)"
+                :key="bt"
+                :content="getBusinessNameByValue(bt)"
+                placement="top"
+              >
+                <el-icon class="business-type-icon" :class="getBusinessColorClass(bt)">
+                  <component :is="getBusinessIcon(bt)" />
+                </el-icon>
+              </el-tooltip>
+            </div>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -429,7 +418,10 @@
         >
           <!-- 业务类型标题行 -->
           <div class="detail-type-header">
-            <el-tag :type="getBusinessTagType(bt)" size="small" effect="light">{{ getBusinessNameByValue(bt) }}</el-tag>
+            <el-tag :type="getBusinessTagType(bt)" size="small" effect="light">
+              <el-icon class="detail-type-icon-inline"><component :is="getBusinessIcon(bt)" /></el-icon>
+              {{ getBusinessNameByValue(bt) }}
+            </el-tag>
             <el-tag :type="getDetailGenerateType(bt) === 'manual' ? 'warning' : 'info'" size="small" effect="plain">
               {{ getDetailGenerateType(bt) === 'manual' ? '手动上传' : '自动生成' }}
             </el-tag>
@@ -533,6 +525,11 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue'
+import IconSoilTest from '@/components/icons/processdata/IconSoilTest.vue'
+import IconRockUniaxial from '@/components/icons/processdata/IconRockUniaxial.vue'
+import IconRockPointLoad from '@/components/icons/processdata/IconRockPointLoad.vue'
+import IconWaterCorrosion from '@/components/icons/processdata/IconWaterCorrosion.vue'
+import IconWaterSalt from '@/components/icons/processdata/IconWaterSalt.vue'
 import { Plus, Search, Refresh, Document, Close, View, Download, CircleClose, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -568,6 +565,30 @@ const businessTypeOptions = [
 ]
 
 const businessNameMap = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土可溶盐' }
+
+const businessIconMap = {
+  '1': IconSoilTest,
+  '2': IconRockUniaxial,
+  '3': IconRockPointLoad,
+  '4': IconWaterCorrosion,
+  '5': IconWaterSalt
+}
+
+const businessColorMap = {
+  '1': 'color-primary',
+  '2': 'color-success',
+  '3': 'color-info',
+  '4': 'color-warning',
+  '5': 'color-danger'
+}
+
+function getBusinessIcon(val) {
+  return businessIconMap[val]
+}
+
+function getBusinessColorClass(val) {
+  return businessColorMap[val] || ''
+}
 
 function getBusinessNameByValue(val) {
   return businessNameMap[val] || '未知'
@@ -1831,6 +1852,38 @@ onMounted(() => {
   overflow: hidden;
 }
 
+.business-type-icon {
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background-color: #f5f7fa;
+    transform: scale(1.2);
+  }
+
+  &.color-primary {
+    color: var(--el-color-primary, #409eff);
+  }
+  &.color-success {
+    color: var(--el-color-success, #67c23a);
+  }
+  &.color-info {
+    color: var(--el-color-info, #909399);
+  }
+  &.color-warning {
+    color: var(--el-color-warning, #e6a23c);
+  }
+  &.color-danger {
+    color: var(--el-color-danger, #f56c6c);
+  }
+}
+
 .selectable-tag {
   cursor: pointer;
   user-select: none;
@@ -1972,6 +2025,24 @@ onMounted(() => {
   padding: 10px 14px;
   background: #f5f7fa;
   border-bottom: 1px solid #ebeef5;
+
+  :deep(.el-tag) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :deep(.el-tag__content) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.detail-type-icon-inline {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 // 单文件行（非多文件类型）
