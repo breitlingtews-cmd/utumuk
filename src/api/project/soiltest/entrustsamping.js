@@ -1,5 +1,7 @@
 import request from '@/utils/request'
 
+const ENTRUST_SAMPING_BATCH_TIMEOUT = 2 * 60 * 1000
+
 // 查询【请填写功能名称】列表
 export function listSamping(query) {
   return request({
@@ -21,7 +23,8 @@ export function saveBatch(data) {
   return request({
     url: '/soil-test/entrust-samping/save-batch',
     method: 'post',
-    data: data
+    data: data,
+    timeout: ENTRUST_SAMPING_BATCH_TIMEOUT
   })
 }
 
@@ -61,7 +64,8 @@ export function getEntrustSamplingByOptions(options) {
   return request({
     url: '/soil-test/entrust-samping/getEntrustSamplingByOptions',
     method: 'post',
-    data: options
+    data: options,
+    timeout: ENTRUST_SAMPING_BATCH_TIMEOUT
   })
 }
 

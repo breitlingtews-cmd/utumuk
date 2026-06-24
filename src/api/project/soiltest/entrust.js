@@ -1,5 +1,7 @@
 import request from '@/utils/request'
 
+const ENTRUST_SAMPING_OPTION_TIMEOUT = 2 * 60 * 1000
+
 // 查询【请填写功能名称】列表
 export function listEntrust(query) {
   return request({
@@ -51,7 +53,8 @@ export function getSampingByEntrustId(query) {
   return request({
     url: '/soil-test/entrust/samping/option',
     method: 'get',
-    params: query
+    params: query,
+    timeout: ENTRUST_SAMPING_OPTION_TIMEOUT
   })
 }
 
