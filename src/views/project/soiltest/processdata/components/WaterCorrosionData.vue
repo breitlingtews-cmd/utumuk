@@ -324,8 +324,8 @@ const tableKey = ref(0)
 // 行配置
 const rowConfigs = [
   { key: 'ph', label: 'PH', formula: '' },
-  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: '当V₁<V₂时，HCO₃⁻=C×(V₂-V₁)×61.02×10³/V' },
-  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: '当V₁=0时，HCO₃⁻=C×V₁×61.02×10³/V' },
+  { key: 'hco3Phenol', label: 'HCO₃⁻酚酞', formula: 'V₁=HCO₃⁻酚酞V平均，V₂=HCO₃⁻甲基橙V平均；V₁=0时为空，V₁≠0时K=V₁+V₂' },
+  { key: 'hco3Methyl', label: 'HCO₃⁻甲基橙', formula: 'V₁=HCO₃⁻酚酞V平均，V₂=HCO₃⁻甲基橙V平均；V₁=0时K=V₂，V₁<V₂时K=V₂-V₁，V₁≥V₂时K=0' },
   { key: 'co2Free', label: 'CO₂游', formula: '' },
   { key: 'cl', label: 'Cl⁻', formula: 'Cl⁻=(T×(V₁-V₂)×1000)/V' },
   { key: 'totalAlkali', label: '1/2总硬', formula: 'CaCO₃=(C×V₁×100.08×10³)/V' },
@@ -334,8 +334,8 @@ const rowConfigs = [
   { key: 'so4', label: '1/2SO₄²⁻', formula: 'SO₄²⁻=(C×(V₁+V₂-V₃)×96.06×1000)/V' },
   { key: 'co2Corr', label: 'CO₂侵', formula: '侵蚀性CO₂=(C×(V₁-V₂)×22.0×10³)/V' },
   { key: 'nh4', label: 'NH₄⁺', formula: '' },
-  { key: 'oh', label: 'OH⁻', formula: '当V₁>V₂时,OH⁻=C×(V₁-V₂)×17.01×10³/V' },
-  { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁>V₂时,CO₃²⁻=C×2V₁×30×10³/V' }
+  { key: 'oh', label: 'OH⁻', formula: 'V₁=HCO₃⁻酚酞V平均，V₂=HCO₃⁻甲基橙V平均；V₁=0时为空，V₁>V₂时K=V₁-V₂，其他K=0' },
+  { key: 'co3', label: '1/2CO₃²⁻', formula: 'V₁=HCO₃⁻酚酞V平均，V₂=HCO₃⁻甲基橙V平均；V₁=0时为空，V₁≠0时K=2×min(V₁,V₂)' }
 ]
 const rowKeys = rowConfigs.map(r => r.key)
 
@@ -433,15 +433,13 @@ function getFormDataKey(rowIdx, colIdx) {
     if (colIdx === COL.EQUIV) return 'nh4Equiv'
     return null
   }
-  // hco3Phenol 走标准行逻辑，和 hco3Methyl 一致
   if (key === 'mg') {
     if (colIdx === COL.MOLAR_CONC) return 'mgMolar'
     if (colIdx === COL.EQUIV) return 'mgEquiv'
     return null
   }
-  // OH- 和 1/2CO32- 的差量V平均支持手动录入
-  if ((key === 'oh' || key === 'co3') && colIdx === COL.DIFF_VAVG) {
-    return key + 'DiffVAvg'
+  if (isWaterAlkalinityLinkedKey(key) && colIdx === COL.DIFF_VAVG) {
+    return null
   }
   const colMap = {
     [COL.INIT_A]: key + 'InitA',
@@ -464,7 +462,7 @@ function handleAfterChange(changes, source) {
   for (const [row, col, oldVal, newVal] of changes) {
     const fdKey = getFormDataKey(row, col)
     if (fdKey) {
-      const parsed = (newVal != null && newVal !== '' && !isNaN(newVal)) ? parseFloat(newVal) : (typeof newVal === 'string' ? newVal : null)
+      const parsed = parseHotCellValue(newVal)
       formData.value[fdKey] = parsed
       needRecalc = true
       // NH4+ 含量变化时反算吸光度: A = 0.3934 * content - 0.0034 + 空白V₂
@@ -511,11 +509,9 @@ function isCellEditable(rowIdx, colIdx) {
   if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
   // NH4 行：吸光度(col2)、含量(col4)、空白初读数(col5)、空白终读数(col6)、摩尔浓度(col17)、当量(col18)
   if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.BLANK_INIT, COL.BLANK_FINAL, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
-  // HCO3酚酞行：和标准行一致，输入列(1-6) + 摩尔浓度(17) + 当量(18)
   // Mg 行：只有摩尔浓度和当量
   if (key === 'mg') return colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV
-  // OH- 和 1/2CO32-：额外允许编辑差量V平均
-  if ((key === 'oh' || key === 'co3') && colIdx === COL.DIFF_VAVG) return true
+  if (isWaterAlkalinityLinkedKey(key) && colIdx === COL.DIFF_VAVG) return false
   // 标准行：输入列(1-6) + 差量V平均(12) + 摩尔浓度(17) + 当量(18)
   if (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) return true
   if (colIdx === COL.DIFF_VAVG) return true
@@ -587,8 +583,13 @@ const hotSettings = computed(() => ({
     const cp = {}
     // 标签列始终只读
     if (col === COL.LABEL) { cp.readOnly = true; return cp }
-    // 计算列 (7-11) 始终只读，灰色背景，差量V平均(12)允许手动录入
+    // 计算列 (7-11) 始终只读，灰色背景
     if (col >= COL.DIFF_A && col <= COL.MOLAR_A) { cp.readOnly = true; cp.className = 'htCalcCell'; return cp }
+    if (col === COL.DIFF_VAVG && isWaterAlkalinityLinkedKey(rowKeys[row])) {
+      cp.readOnly = true
+      cp.className = 'htCalcCell'
+      return cp
+    }
     // 公式列隐藏且只读
     if (col === COL.FORMULA) { cp.readOnly = true; return cp }
     // 其他列根据 isCellEditable 决定
@@ -984,25 +985,32 @@ async function deleteProcessData() {
 function setCalculateFields() {
   // 需要计算的项目列表
   const keys = ['hco3Phenol', 'hco3Methyl', 'co2Free', 'cl', 'totalAlkali', 'ca', 'mg', 'so4', 'co2Corr', 'oh', 'co3', 'nh4']
+  syncWaterAlkalinityLinkedFields()
   
   for (const key of keys) {
     // 获取含量 mg/L (equiv_calculate)
     const equivValue = getContentMgLValue(key)
-    if (equivValue !== null) {
-      formData.value[key + 'EquivCalculate'] = equivValue
-    }
+    formData.value[key + 'EquivCalculate'] = equivValue
     
     // 获取摩尔含量 mmol/L (molar_calculate)
     const molarValue = getMolarContentValueForSave(key)
-    if (molarValue !== null) {
-      formData.value[key + 'MolarCalculate'] = molarValue
-    }
+    formData.value[key + 'MolarCalculate'] = molarValue
     
     // 获取硬度 ρ(CaCO₃) (hardness_calculate)
     const hardnessValue = getHardnessValueForSave(key)
-    if (hardnessValue !== null) {
-      formData.value[key + 'HardnessCalculate'] = hardnessValue
-    }
+    formData.value[key + 'HardnessCalculate'] = hardnessValue
+  }
+}
+
+function parseHotCellValue(value) {
+  if (value == null || value === '') return null
+  if (typeof value === 'string' && value.trim() === '') return null
+  return !isNaN(value) ? parseFloat(value) : value
+}
+
+function syncWaterAlkalinityLinkedFields() {
+  for (const key of ['hco3Phenol', 'hco3Methyl', 'oh', 'co3']) {
+    formData.value[key + 'DiffVAvg'] = getWaterAlkalinityDiffVAvgValue(key)
   }
 }
 
@@ -1319,6 +1327,11 @@ function getMolarContentAValue(key) {
 
 // 差量 V平均 - 支持手动录入（优先）和自动计算
 function getDiffVAvg(key) {
+  const linkedVal = getWaterAlkalinityDiffVAvgValue(key)
+  if (linkedVal !== undefined) {
+    return linkedVal === null ? '' : linkedVal.toFixed(4)
+  }
+
   // 所有行先检查手动录入值
   const manualVal = formData.value[key + 'DiffVAvg']
   if (manualVal != null && manualVal !== '') {
@@ -1337,10 +1350,14 @@ function getDiffVAvg(key) {
     case 'co2Free':
     case 'totalAlkali':
     case 'ca':
-    case 'co2Corr':
     case 'oh':
     case 'co3':
       return avgAB.toFixed(4)
+
+    case 'co2Corr':
+      const hco3MethylRawVAvgText = getRawDiffVAvgValue('hco3Methyl')
+      if (hco3MethylRawVAvgText === null) return ''
+      return (avgAB - hco3MethylRawVAvgText).toFixed(4)
     
     case 'cl':
       if (blankDiff === null) return ''
@@ -1377,6 +1394,11 @@ function getDiffBValue(key) {
 
 // 获取差量V平均的数值（用于其他计算）- 支持手动录入优先
 function getDiffVAvgValue(key) {
+  const linkedVal = getWaterAlkalinityDiffVAvgValue(key)
+  if (linkedVal !== undefined) {
+    return linkedVal
+  }
+
   // 所有行先检查手动录入值
   const manualVAvg = formData.value[key + 'DiffVAvg']
   if (manualVAvg != null && manualVAvg !== '') {
@@ -1410,12 +1432,48 @@ function getDiffVAvgValue(key) {
       return blankDiff + totalAlkaliVAvg - avgAB
     
     case 'co2Corr':
-      const hco3MethylVAvg = getDiffVAvgValue('hco3Methyl')
-      if (hco3MethylVAvg === null) return null
-      return avgAB - hco3MethylVAvg
+      const hco3MethylRawVAvg = getRawDiffVAvgValue('hco3Methyl')
+      if (hco3MethylRawVAvg === null) return null
+      return avgAB - hco3MethylRawVAvg
     
     default:
       return null
+  }
+}
+
+function isWaterAlkalinityLinkedKey(key) {
+  return key === 'hco3Phenol' || key === 'hco3Methyl' || key === 'oh' || key === 'co3'
+}
+
+function getRawDiffVAvgValue(key) {
+  const diffA = getDiffAValue(key)
+  const diffB = getDiffBValue(key)
+  if (diffA === null || diffB === null) return null
+  return (diffA + diffB) / 2
+}
+
+function getWaterAlkalinityDiffVAvgValue(key) {
+  if (!isWaterAlkalinityLinkedKey(key)) return undefined
+
+  const v1 = getRawDiffVAvgValue('hco3Phenol')
+  const v2 = getRawDiffVAvgValue('hco3Methyl')
+  if (v2 === null) return null
+
+  if (v1 === null || v1 === 0) {
+    return key === 'hco3Methyl' ? v2 : null
+  }
+
+  switch (key) {
+    case 'hco3Phenol':
+      return v1 + v2
+    case 'hco3Methyl':
+      return v1 < v2 ? v2 - v1 : 0
+    case 'oh':
+      return v1 > v2 ? v1 - v2 : 0
+    case 'co3':
+      return v1 > v2 ? 2 * v2 : 2 * v1
+    default:
+      return undefined
   }
 }
 
