@@ -225,20 +225,20 @@ const projectStore = useProjectStore();
 //下载
 const downEntrustExcel = () => {
 
-  download("/soil-test/entrust/downEntrustExcel", currentItem.value, currentItem.value.testType + ' - ' + currentItem.value.entrustDate + ".xlsx")
+  download("/soil-test/entrust/downEntrustExcel", currentItem.value, currentItem.value.testType + ' - ' + currentItem.value.entrustDate + ".xlsx", { timeout: 300000 })
   // download("/soil-test/entrust/downEntrustExcel", currentItem.value, currentItem.value.testType + ' - ' + currentItem.value.entrustDate + ".pdf")
 
 }
 // 下载土工试验项目表
 const downEntrustTestExcel = () => {
 
-  download("/soil-test/entrust/downEntrustTestExcel", currentItem.value, '项目: '+ projectStore.projectInfo.projectName+' - '+currentItem.value.testType + ' - ' + currentItem.value.entrustDate + ".xlsx")
+  download("/soil-test/entrust/downEntrustTestExcel", currentItem.value, '项目: '+ projectStore.projectInfo.projectName+' - '+currentItem.value.testType + ' - ' + currentItem.value.entrustDate + ".xlsx", { timeout: 300000 })
 
 }
 
 // 导出岩样原始记录表
 const downRockRecordExcel = () => {
-  download("/soil-test/entrust/downRockRecordExcel", currentItem.value, currentItem.value.testType + ' - 原始记录 - ' + currentItem.value.entrustDate + ".xlsx")
+  download("/soil-test/entrust/downRockRecordExcel", currentItem.value, currentItem.value.testType + ' - 原始记录 - ' + currentItem.value.entrustDate + ".xlsx", { timeout: 300000 })
 }
 
 

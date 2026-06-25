@@ -396,7 +396,7 @@ const downEntrustExcel = () => {
 
   getEntrust(currentItem.value.entrustId).then((res)=>{
     let entrust = res.data
-    download("/soil-test/entrust/downEntrustExcel", entrust, entrust.testType + ' - ' + entrust.entrustDate + ".xlsx")
+    download("/soil-test/entrust/downEntrustExcel", entrust, entrust.testType + ' - ' + entrust.entrustDate + ".xlsx", { timeout: 300000 })
   })
 
 
