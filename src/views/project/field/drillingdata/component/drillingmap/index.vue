@@ -20,14 +20,23 @@
 
     </div>
     <div class="project_map" id="project_map" ref="container"></div>
-    <!-- 添加地图类型切换控件 -->
-    <div class="map-type-switch">
-      <span>影像地图</span>
-      <el-switch
-        v-model="isImageMap"
-        style="--el-switch-on-color: #fd6c40;"
-        size="small"
-      />
+    <!-- 底图切换卡片 -->
+    <div class="basemap-switcher"
+         @mouseenter="basemapExpanded = true"
+         @mouseleave="basemapExpanded = false">
+      <div
+        v-for="bm in basemapOptions" :key="bm.value"
+        class="basemap-card"
+        :class="{
+          active: bm.value === mapType,
+          collapsed: !basemapExpanded && bm.value !== mapType,
+        }"
+        :title="bm.label"
+        @click="mapType = bm.value"
+      >
+        <img :src="basemapThumbUrl(bm.value)" :alt="bm.label" class="basemap-thumb" />
+        <span class="basemap-label">{{ bm.label }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -155,7 +164,22 @@ const props = defineProps({
 const emit = defineEmits(['click_borehole'])
 
 // 添加地图类型控制变量
-const isImageMap = ref(false)
+const mapType = ref('vector') // 'vector', 'image', 'terrain'
+const basemapExpanded = ref(false)
+const basemapOptions = [
+  { value: 'vector', label: '矢量' },
+  { value: 'image', label: '影像' },
+  { value: 'terrain', label: '地形' },
+]
+
+function basemapThumbUrl(type) {
+  const mapT = {
+    'vector': 'vec',
+    'image': 'img',
+    'terrain': 'ter'
+  }
+  return `https://t0.tianditu.gov.cn/DataServer?T=${mapT[type]}_w&x=6&y=3&l=3&tk=26d2e97bdbaa68c5a47117f95eff0d98`
+}
 
 onMounted(() => {
   setTimeout(() => {
@@ -423,7 +447,7 @@ function initMap() {
   })
   baseMapLayer = new TileLayer({
     source: vecSource,
-    visible: !isImageMap.value,
+    visible: mapType.value === 'vector',
     zIndex: 0  // 设置最低层级
   })
 
@@ -434,7 +458,7 @@ function initMap() {
   })
   const imgLayer = new TileLayer({
     source: imgSource,
-    visible: isImageMap.value,
+    visible: mapType.value === 'image',
     zIndex: 0  // 设置最低层级
   })
 
@@ -445,7 +469,7 @@ function initMap() {
   })
   annotateMapLayer = new TileLayer({
     source: vecAnnoSource,
-    visible: !isImageMap.value,
+    visible: mapType.value === 'vector',
     zIndex: 1  // 注记层级高于底图
   })
 
@@ -456,13 +480,37 @@ function initMap() {
   })
   const imgAnnoLayer = new TileLayer({
     source: imgAnnoSource,
-    visible: isImageMap.value,
+    visible: mapType.value === 'image',
     zIndex: 1  // 注记层级高于底图
   })
 
+  let terUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=ter_w'
+  const terSource = new XYZ({
+    url: terUrl,
+    projection: "EPSG:3857",
+  })
+  const terLayer = new TileLayer({
+    source: terSource,
+    visible: mapType.value === 'terrain',
+    zIndex: 0
+  })
+
+  let terAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cta_w"
+  const terAnnoSource = new XYZ({
+    url: terAnnoUrl,
+    projection: "EPSG:3857",
+  })
+  const terAnnoLayer = new TileLayer({
+    source: terAnnoSource,
+    visible: mapType.value === 'terrain',
+    zIndex: 1
+  })
+
   // 添加所有图层时调整顺序
+  map.addLayer(terLayer)
   map.addLayer(imgLayer)
   map.addLayer(baseMapLayer)
+  map.addLayer(terAnnoLayer)
   map.addLayer(imgAnnoLayer)
   map.addLayer(annotateMapLayer)
 
@@ -475,11 +523,13 @@ function initMap() {
   drillDesignLayer.setZIndex(15);
 
   // 监听地图类型切换
-  watch(isImageMap, (newVal) => {
-    baseMapLayer.setVisible(!newVal)
-    annotateMapLayer.setVisible(!newVal)
-    imgLayer.setVisible(newVal)
-    imgAnnoLayer.setVisible(newVal)
+  watch(mapType, (newVal) => {
+    baseMapLayer.setVisible(newVal === 'vector')
+    annotateMapLayer.setVisible(newVal === 'vector')
+    imgLayer.setVisible(newVal === 'image')
+    imgAnnoLayer.setVisible(newVal === 'image')
+    terLayer.setVisible(newVal === 'terrain')
+    terAnnoLayer.setVisible(newVal === 'terrain')
   })
 
 }
@@ -1182,20 +1232,88 @@ function readKml() {
   width: 36%;
 }
 
-.map-type-switch {
-  font-size: 12px;
+.basemap-switcher {
+  position: absolute;
+  bottom: 24px;
+  right: 20px;
+  z-index: 99;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+.basemap-card {
+  width: 64px;
+  height: 64px;
+  max-width: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  display: flex;
-  gap: 5px;
-  background: white;
-  border-radius: 5px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.18), transparent 44%),
+    linear-gradient(135deg, rgba(36, 54, 72, 0.92), rgba(13, 22, 34, 0.9));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+  opacity: 1;
+  margin-left: 0;
+  transition: max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.3s ease,
+              margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              border-width 0.35s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.basemap-card.collapsed {
+  max-width: 0;
+  opacity: 0;
+  margin-left: -6px;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.basemap-card.active {
+  border-color: #fd6c40;
+}
+
+.basemap-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.basemap-thumb {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.basemap-label {
   position: absolute;
-  top: 24px;
-  left: 170px;
-  z-index: 9;
-  width: 100px;
-  height: 30px;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  padding: 10px 0 3px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 </style>
 

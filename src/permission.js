@@ -8,6 +8,7 @@ import { isRelogin } from '@/utils/request'
 import useUserStore from '@/store/modules/user'
 import useSettingsStore from '@/store/modules/settings'
 import usePermissionStore from '@/store/modules/permission'
+import useProjectStore from '@/store/modules/project'
 
 NProgress.configure({ showSpinner: false });
 
@@ -67,6 +68,19 @@ router.beforeEach((to, from, next) => {
           })
         })
       } else {
+        // 判断是否为项目页面，若是则检查并更新项目配置
+        const regexProject = /^\/project/
+        if (regexProject.test(to.path)) {
+          const projectStore = useProjectStore()
+          if (!projectStore.id) {
+            // 没有项目ID，重定向到首页
+            next({ path: '/home' })
+            NProgress.done()
+            return
+          }
+          // 有项目ID，异步更新项目配置（不阻塞路由跳转）
+          projectStore.fetchAndUpdateProjectInfo(projectStore.id)
+        }
         console.log('路由成功')
         next()
       }

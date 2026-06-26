@@ -45,7 +45,7 @@
           @change="handleQuery"
         />
         <el-select v-model="queryParams.auditStatus" placeholder="审批状态" clearable style="width: 140px" @change="handleQuery">
-          <el-option label="待提交" :value="0" />
+          <el-option label="待提交人确认" :value="0" />
           <el-option label="同级审批中" :value="1" />
           <el-option label="负责人/审定中" :value="2" />
           <el-option label="待批准" :value="3" />
@@ -273,6 +273,22 @@
                     :disabled="!canApprove(scope.row)"
                     @click="handleApprove(scope.row)"
                   >审批</el-button>
+                </span>
+              </el-tooltip>
+              <el-tooltip
+                v-if="showSubmitterConfirmBtn(scope.row)"
+                content="只有提交人可以确认提交"
+                :disabled="canSubmitterConfirm(scope.row)"
+                placement="top"
+              >
+                <span>
+                  <el-button
+                    type="success"
+                    link
+                    size="small"
+                    :disabled="!canSubmitterConfirm(scope.row)"
+                    @click="handleSubmitterConfirm(scope.row)"
+                  >确认提交</el-button>
                 </span>
               </el-tooltip>
               <el-button type="info" link size="small" @click="handleDetail(scope.row)">详情</el-button>
@@ -542,6 +558,7 @@ import {
   downloadAllResultPdf
 } from '@/api/project/soiltest/resultApproval'
 import { uploadRevision, listRevisions, restoreRevision } from '@/api/project/soiltest/resultRevision'
+import { getProjectExtInfo } from '@/api/project/projectinfo'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -808,7 +825,7 @@ function getStatusType(status) {
 }
 
 function getStatusText(status) {
-  const texts = { 0: '待提交', 1: '同级审批中', 2: '负责人/审定中', 3: '待批准', 4: '已通过', 5: '已驳回' }
+  const texts = { 0: '待提交人确认', 1: '同级审批中', 2: '负责人/审定中', 3: '待批准', 4: '已通过', 5: '已驳回' }
   return texts[status] || '未知'
 }
 
@@ -898,6 +915,29 @@ function getApproveDisabledTip(row) {
 function handleApprove(row) {
   currentApproval.value = row
   approvalDialogVisible.value = true
+}
+
+function showSubmitterConfirmBtn(row) {
+  return Number(row.auditStatus) === 0
+}
+
+function canSubmitterConfirm(row) {
+  return row.submitterId == userStore.id
+}
+
+function handleSubmitterConfirm(row) {
+  ElMessageBox.confirm('确认提交后将推送给试验、校对、审核人员处理，确定继续吗？', '提交人确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    updateResultApproval({ id: row.id, auditStatus: 1 }).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('提交确认成功')
+        getList()
+      }
+    })
+  }).catch(() => {})
 }
 
 // 成果详情
@@ -1562,17 +1602,34 @@ function beforeUpload(file) {
   return isPDF
 }
 
-function submitCreate() {
+async function submitCreate() {
   if (createForm.value.businessTypes.length === 0) {
     ElMessage.warning('请至少选择一个业务类型')
     return
   }
-  const projectInfo = projectStore.projectInfo || {}
-  if (!projectInfo.specialtyLeader && !projectInfo.siteLeader) {
-    ElMessage.warning('项目专业负责人和现场负责人不能同时为空')
+
+  submitLoading.value = true
+
+  try {
+    // 实时查询项目配置以验证负责人
+    const res = await getProjectExtInfo(projectStore.id)
+    if (res.code !== 200 || !res.data) {
+      ElMessage.error('获取项目配置信息失败')
+      submitLoading.value = false
+      return
+    }
+    const projectInfo = res.data
+    if (!projectInfo.specialtyLeader && !projectInfo.siteLeader) {
+      ElMessage.warning('项目专业负责人和现场负责人不能同时为空')
+      submitLoading.value = false
+      return
+    }
+  } catch (error) {
+    console.error('获取项目配置信息失败:', error)
+    ElMessage.error('获取项目配置信息失败')
+    submitLoading.value = false
     return
   }
-  submitLoading.value = true
 
   // 构造 generateType JSON
   const generateTypeObj = {}
@@ -1594,10 +1651,10 @@ function submitCreate() {
     resultFilePath: JSON.stringify(resultFilePathObj),
     remark: createForm.value.remark,
     submitterId: userStore.id,
-    auditStatus: 1
+    auditStatus: 0
   }
 
-  // 第一节点（试验/校对/审核）不做发起人自动确认，全部由对应角色人员手动点确认
+  // 新建后先进入提交人确认节点，确认后才推送到试验/校对/审核。
 
   addResultApproval(data).then(res => {
     if (res.code === 200) {

@@ -270,6 +270,22 @@
                       >审批</el-button>
                     </span>
                   </el-tooltip>
+                  <el-tooltip
+                    v-if="showSubmitterConfirmBtn(scope.row)"
+                    content="只有提交人可以确认提交"
+                    :disabled="canSubmitterConfirm(scope.row)"
+                    placement="top"
+                  >
+                    <span>
+                      <el-button
+                        type="success"
+                        link
+                        size="small"
+                        :disabled="!canSubmitterConfirm(scope.row)"
+                        @click="handleSubmitterConfirm(scope.row)"
+                      >确认提交</el-button>
+                    </span>
+                  </el-tooltip>
                   <el-button 
                     type="info" 
                     link 
@@ -357,6 +373,7 @@ import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listSampingByProjectId } from '@/api/project/soiltest/entrustsamping'
 import { getWaterCorrosionProcessBySamplingId } from '@/api/project/soiltest/waterCorrosionProcess'
 import { getSoilSolubleSaltProcessBySamplingId } from '@/api/project/soiltest/soilSolubleSaltProcess'
+import { getProjectExtInfo } from '@/api/project/projectinfo'
 import { getToken } from '@/utils/auth'
 import useProjectStore from '@/store/modules/project'
 import useUserStore from '@/store/modules/user'
@@ -567,7 +584,7 @@ function getStatusType(status) {
 }
 
 function getStatusText(status) {
-  const texts = { 0: '待提交', 1: '同级审批中', 2: '负责人/审定中', 3: '待批准', 4: '已通过', 5: '已驳回' }
+  const texts = { 0: '待提交人确认', 1: '同级审批中', 2: '负责人/审定中', 3: '待批准', 4: '已通过', 5: '已驳回' }
   return texts[status] || '未知'
 }
 
@@ -649,6 +666,29 @@ function getApproveDisabledTip(row) {
   return ''
 }
 
+function showSubmitterConfirmBtn(row) {
+  return Number(row.auditStatus) === 0
+}
+
+function canSubmitterConfirm(row) {
+  return row.submitterId == userStore.id
+}
+
+function handleSubmitterConfirm(row) {
+  ElMessageBox.confirm('确认提交后将推送给试验、校对、审核人员处理，确定继续吗？', '提交人确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(() => {
+    updateResultApproval({ id: row.id, auditStatus: 1 }).then(res => {
+      if (res.code === 200) {
+        ElMessage.success('提交确认成功')
+        getApprovalList()
+      }
+    })
+  }).catch(() => {})
+}
+
 // 判断是否显示角色确认按钮（状态为1且该角色还没确认过）
 function showRoleConfirmBtn(row, role) {
   const status = Number(row.auditStatus)
@@ -714,7 +754,7 @@ function handleTesterConfirm(row, roleKey) {
     const now = new Date()
     const pad = (n) => n.toString().padStart(2, '0')
     const nowStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
-    const data = { id: row.id }
+    const data = { id: row.id, auditStatus: 1 }
     data[role.idField] = userStore.id
     data[role.timeField] = nowStr
 
@@ -741,7 +781,8 @@ function handleRoleConfirm(row, role) {
     type: 'info'
   }).then(() => {
     const data = {
-      id: row.id
+      id: row.id,
+      auditStatus: 1
     }
     
     // 格式化为后端期望的格式 yyyy-MM-dd HH:mm:ss
@@ -763,7 +804,7 @@ function handleRoleConfirm(row, role) {
       data.auditorId = userStore.id
       data.auditorTime = nowStr
       // 审核角色确认后，进入下一节点
-      data.auditStatus = 2
+      data.auditStatus = 1
     }
     
     updateResultApproval(data).then(res => {
@@ -948,9 +989,22 @@ async function submitCreate() {
     ElMessage.warning('请先选择样品')
     return
   }
-  const projectInfo = projectStore.projectInfo || {}
-  if (!projectInfo.specialtyLeader && !projectInfo.siteLeader) {
-    ElMessage.warning('项目专业负责人和现场负责人不能同时为空')
+
+  try {
+    // 实时查询项目配置以验证负责人
+    const res = await getProjectExtInfo(projectStore.id)
+    if (res.code !== 200 || !res.data) {
+      ElMessage.error('获取项目配置信息失败')
+      return
+    }
+    const projectInfo = res.data
+    if (!projectInfo.specialtyLeader && !projectInfo.siteLeader) {
+      ElMessage.warning('项目专业负责人和现场负责人不能同时为空')
+      return
+    }
+  } catch (error) {
+    console.error('获取项目配置信息失败:', error)
+    ElMessage.error('获取项目配置信息失败')
     return
   }
 
@@ -995,10 +1049,10 @@ async function submitCreate() {
     resultFilePath: createForm.value.resultFilePath,
     remark: createForm.value.remark,
     submitterId: userStore.id,
-    auditStatus: 1  // 创建即提交，直接进入同级审批中状态
+    auditStatus: 0
   }
 
-  // 第一节点（试验/校对/审核）不做发起人自动确认，全部由对应角色人员手动点确认
+  // 新建后先进入提交人确认节点，确认后才推送到试验/校对/审核。
 
   addResultApproval(data).then(res => {
     if (res.code === 200) {

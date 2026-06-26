@@ -13,6 +13,15 @@
         <el-timeline>
           <el-timeline-item 
             :type="getTimelineType(0)" 
+            :hollow="approvalData.auditStatus < 0"
+            timestamp="提交人确认"
+          >
+            <el-tag :type="approvalData.auditStatus > 0 ? 'success' : 'info'">
+              提交人：{{ approvalData.submitterName || '待确认' }}
+            </el-tag>
+          </el-timeline-item>
+          <el-timeline-item
+            :type="getTimelineType(1)"
             :hollow="approvalData.auditStatus < 1"
             timestamp="第一级：同级审批"
           >
@@ -215,6 +224,7 @@ function getTimelineType(level) {
   if (!props.approvalData) return 'info'
   const status = props.approvalData.auditStatus
   if (status === 5) return 'danger'
+  if (level === 0) return status > 0 ? 'success' : 'primary'
   if (status > level) return 'success'
   if (status === level) return 'primary'
   return 'info'

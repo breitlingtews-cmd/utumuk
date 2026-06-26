@@ -43,6 +43,17 @@
       <div class="section">
         <div class="section-title">审批进度</div>
         <el-timeline>
+          <el-timeline-item
+            :type="getTimelineType(0)"
+            :hollow="approvalData.auditStatus < 0"
+            timestamp="提交人确认"
+          >
+            <div class="approver-tags">
+              <el-tag size="small" :type="approvalData.auditStatus > 0 ? 'success' : 'info'">
+                提交人：{{ approvalData.submitterName || '待确认' }}
+              </el-tag>
+            </div>
+          </el-timeline-item>
           <!-- 第一级 -->
           <el-timeline-item
             :type="getTimelineType(1)"
@@ -265,7 +276,7 @@ const fileTree = computed(() => {
 
 // ---- 工具函数 ----
 function getStatusText(status) {
-  return { 0: '待提交', 1: '同级审批中', 2: '负责人/审定中', 3: '系统自动批准中', 4: '已通过', 5: '已驳回' }[status] ?? '未知'
+  return { 0: '待提交人确认', 1: '同级审批中', 2: '负责人/审定中', 3: '系统自动批准中', 4: '已通过', 5: '已驳回' }[status] ?? '未知'
 }
 
 function getStatusTagType(status) {
@@ -275,6 +286,7 @@ function getStatusTagType(status) {
 function getTimelineType(level) {
   const status = approvalData.value?.auditStatus
   if (status === 5) return 'danger'
+  if (level === 0) return status > 0 ? 'success' : 'primary'
   if (status > level) return 'success'
   if (status === level) return 'primary'
   return 'info'

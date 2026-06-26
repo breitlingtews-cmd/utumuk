@@ -1,4 +1,4 @@
-
+import { getProjectExtInfo } from '@/api/project/projectinfo'
 
 const useProjectStore = defineStore(
   'project',
@@ -31,6 +31,20 @@ const useProjectStore = defineStore(
             this.projectInfo = {}
             this.id = null
 
+        },
+        /**
+         * 异步获取最新项目扩展信息并更新 store
+         * @param {string} projectId 项目ID
+         */
+        async fetchAndUpdateProjectInfo(projectId) {
+            try {
+                const res = await getProjectExtInfo(projectId)
+                if (res.code === 200 && res.data) {
+                    this.setProjectInfo(res.data)
+                }
+            } catch (error) {
+                console.error('获取项目配置信息失败:', error)
+            }
         }
 
     },
