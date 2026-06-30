@@ -1,5 +1,29 @@
 import { getProjectExtInfo } from '@/api/project/projectinfo'
 
+const defaultProjectConfig = {
+    singlePointMultiPoint: true,
+    isStandardLayerStronglyAssociated: false,
+    isIterationRecordingRequired: true,
+}
+
+function parseProjectConfig(projectConfig) {
+    if (!projectConfig) {
+        return { ...defaultProjectConfig }
+    }
+    if (typeof projectConfig === 'object') {
+        return { ...defaultProjectConfig, ...projectConfig }
+    }
+    if (typeof projectConfig === 'string') {
+        try {
+            return { ...defaultProjectConfig, ...JSON.parse(projectConfig) }
+        } catch (error) {
+            console.error('项目配置解析失败:', error, projectConfig)
+            return { ...defaultProjectConfig }
+        }
+    }
+    return { ...defaultProjectConfig }
+}
+
 const useProjectStore = defineStore(
   'project',
   {
@@ -19,7 +43,7 @@ const useProjectStore = defineStore(
         },
         setProjectInfo(projectInfo) {
             this.projectInfo = projectInfo
-            let projectConfig = JSON.parse(projectInfo.projectConfig)
+            const projectConfig = parseProjectConfig(projectInfo?.projectConfig)
             this.singlePointMultiPoint = projectConfig.singlePointMultiPoint
             this.isStandardLayerStronglyAssociated = projectConfig.isStandardLayerStronglyAssociated
             this.isIterationRecordingRequired = projectConfig.isIterationRecordingRequired

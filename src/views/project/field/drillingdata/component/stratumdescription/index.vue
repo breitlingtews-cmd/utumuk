@@ -412,11 +412,8 @@ const stratumDescriptionrules = {
   layerCode: [
     {
       validator: (rule, value, callback) => {
-        const pattern2 = /^[a-zA-Z0-9]+$/;
         if (!layerCode1.value || !layerCode2.value || !layerCode3.value) {
           callback(new Error('所有地层编号字段均不能为空'));
-        } else if (!pattern2.test(layerCode1.value) || !pattern2.test(layerCode2.value) || !pattern2.test(layerCode3.value)) {
-          callback(new Error('所有地层编号必须为数字或字母'));
         } else {
           callback();
         }

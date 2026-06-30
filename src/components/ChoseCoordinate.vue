@@ -342,6 +342,9 @@ function initOptionsAndRadios(epsgNum) {
   }
 
   switch (true) {
+    case (epsgNum === 4326):
+      radio.value = 5;
+      break;
     case (epsgNum === 900914 ):
       radio.value = 6;
       break;

@@ -455,8 +455,6 @@ const stratumDescriptionRules = {
       validator: (rule, value, callback) => {
         if (!layerCode1.value || !layerCode2.value || !layerCode3.value) {
           callback(new Error('所有地层编号字段均不能为空'));
-        } else if (!/^[0-9]+$/.test(layerCode1.value) || !/^[0-9]+$/.test(layerCode2.value) || !/^[0-9]+$/.test(layerCode3.value)) {
-          callback(new Error('所有地层编号必须为数字'));
         } else {
           callback();
         }
@@ -490,8 +488,6 @@ const splitStratumDescriptionRules = {
       validator: (rule, value, callback) => {
         if (!layerCode1.value || !layerCode2.value || !layerCode3.value) {
           callback(new Error('所有地层编号字段均不能为空'));
-        } else if (!/^[0-9]+$/.test(layerCode1.value) || !/^[0-9]+$/.test(layerCode2.value) || !/^[0-9]+$/.test(layerCode3.value)) {
-          callback(new Error('所有地层编号必须为数字'));
         } else {
           callback();
         }

@@ -405,6 +405,29 @@ const config = {
   isStandardLayerStronglyAssociated: false,
   isIterationRecordingRequired: true,
 }
+
+function parseProjectConfig(projectConfig) {
+  if (!projectConfig) {
+    return { ...config }
+  }
+  if (typeof projectConfig === 'object') {
+    return { ...config, ...projectConfig }
+  }
+  try {
+    return { ...config, ...JSON.parse(projectConfig) }
+  } catch (error) {
+    console.error('项目配置解析失败:', error, projectConfig)
+    return { ...config }
+  }
+}
+
+function applyProjectConfig(target, projectConfig) {
+  const parsedConfig = parseProjectConfig(projectConfig)
+  target.singlePointMultiPoint = parsedConfig.singlePointMultiPoint
+  target.isStandardLayerStronglyAssociated = parsedConfig.isStandardLayerStronglyAssociated
+  target.isIterationRecordingRequired = parsedConfig.isIterationRecordingRequired
+}
+
 // 新项目
 const  modifyProject = ref({
   projectName: '',
@@ -539,12 +562,7 @@ watch(()=>props.data,(newValue)=>{
      }
 
      let point = wellknown(modifyProject.value.projectCoordinates)?.coordinates
-     if(pp.projectConfig){
-      let config = JSON.parse(pp.projectConfig);
-       modifyProject.value.singlePointMultiPoint = config.singlePointMultiPoint
-       modifyProject.value.isStandardLayerStronglyAssociated = config.isStandardLayerStronglyAssociated
-       modifyProject.value.isIterationRecordingRequired = config.isIterationRecordingRequired
-     }
+     applyProjectConfig(modifyProject.value, pp.projectConfig)
      if(point){
        modifyProject.value.coordinatesX = point[0]
        modifyProject.value.coordinatesY = point[1]
@@ -573,12 +591,7 @@ function reset() {
 
 
   let point = wellknown(modifyProject.value.projectCoordinates)?.coordinates
-  if(props.data.projectConfig){
-    let config = JSON.parse(props.data.projectConfig);
-    modifyProject.value.singlePointMultiPoint = config.singlePointMultiPoint
-    modifyProject.value.isStandardLayerStronglyAssociated = config.isStandardLayerStronglyAssociated
-    modifyProject.value.isIterationRecordingRequired = config.isIterationRecordingRequired
-  }
+  applyProjectConfig(modifyProject.value, props.data.projectConfig)
   if(point){
     modifyProject.value.coordinatesX = point[0]
     modifyProject.value.coordinatesY = point[1]

@@ -1068,12 +1068,8 @@ const rules = {
   layerCode: [
     {
       validator: (rule, value, callback) => {
-        // const pattern = /^\d+-\d+-\d+$/;
-        const pattern = /^[a-zA-Z0-9]+-[a-zA-Z0-9]+-[a-zA-Z0-9]+$/;
         if (!layerCode1.value || !layerCode2.value || !layerCode3.value) {
           callback(new Error('所有地层编号字段均不能为空'));
-        } else if (!pattern.test(`${layerCode1.value}-${layerCode2.value}-${layerCode3.value}`)) {
-          callback(new Error('地层编号只能包含数字或字母'));
         } else {
           callback();
         }
@@ -1084,29 +1080,21 @@ const rules = {
   insertCode: [
     {
       validator: (rule, value, callback) => {
-        const pattern1 = /^[a-zA-Z0-9]+-[a-zA-Z0-9]+-[a-zA-Z0-9]+$/;
-        const pattern2 = /^[a-zA-Z0-9]+$/;
         if (level.value === 3) {
           if (!newInsertStratum.value.mainLayerCode || !newInsertStratum.value.subLayerCode || !newInsertStratum.value.tertiaryLayerCode) {
             callback(new Error('所有地层编号字段均不能为空'));
-          } else if (!pattern1.test(`${newInsertStratum.value.mainLayerCode}-${newInsertStratum.value.subLayerCode}-${newInsertStratum.value.tertiaryLayerCode}`)) {
-            callback(new Error('所有地层编号必须为数字或字母'));
           } else {
             callback();
           }
         } else if (level.value === 2) {
           if (!newInsertStratum.value.mainLayerCode || !newInsertStratum.value.subLayerCode) {
             callback(new Error('所有地层编号字段均不能为空'));
-          } else if (!pattern2.test(newInsertStratum.value.mainLayerCode) || !pattern2.test(newInsertStratum.value.subLayerCode)) {
-            callback(new Error('所有地层编号必须为数字或字母'));
           } else {
             callback();
           }
         } else if (level.value === 1) {
           if (!newInsertStratum.value.mainLayerCode) {
             callback(new Error('所有地层编号字段均不能为空'));
-          } else if (!pattern2.test(newInsertStratum.value.mainLayerCode)) {
-            callback(new Error('所有地层编号必须为数字或字母'));
           } else {
             callback();
           }
