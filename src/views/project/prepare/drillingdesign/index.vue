@@ -260,6 +260,13 @@
                    class="zkdesign-excel-dialog"
                    :lock-scroll="false"
                    width="400px" @close="closeUploadDialog">
+          <el-alert
+              class="coordinate-reference-system-tip"
+              :title="coordinateReferenceSystemTip"
+              :type="currentEpsg ? 'warning' : 'error'"
+              show-icon
+              :closable="false"
+          />
           <el-upload ref="upload" class="upload-demo" drag multiple accept=".xls,.xlsx"
                      :on-change="handleChange" :on-remove="handleRemove" :auto-upload="false"
                      :file-list="uploadFileList" :limit="1" action="void">
@@ -307,6 +314,13 @@ const queryBoreType = ref('');
 const queryBoreCode = ref('');
 const queryWorkPoint = ref('');
 const queryBoreStatus = ref('');
+const epsgStore = useEpsgStore();
+const currentEpsg = computed(() => epsgStore.getEpsg());
+const coordinateReferenceSystemTip = computed(() => {
+  return currentEpsg.value
+      ? `坐标参考系统：EPSG:${currentEpsg.value}，上传前请先检查设置坐标系`
+      : '坐标参考系统未设置，上传前请先检查设置坐标系'
+});
 const dialogFormVisible = ref(false); // 对话框显示状态
 const uploadFileDilog = ref(false); // 文件上传对话框显示状态
 const uploadFileList = ref([]); // 上传文件列表
@@ -513,8 +527,8 @@ const submitUpload = () => {
     ElMessage.warning('请先选择文件')
     return;
   }
-  if (useEpsgStore().getEpsg() == null || useEpsgStore().getEpsg() == '') {
-    ElMessage.error("请先选择epsg");
+  if (currentEpsg.value == null || currentEpsg.value == '') {
+    ElMessage.error("上传前请先检查设置坐标系");
     return;
   }
   console.log('正在上传文件:', uploadFileList.value);
@@ -522,7 +536,7 @@ const submitUpload = () => {
   let file = uploadFileList.value[0];
   paramFormData.append("file", file.raw);
   paramFormData.append("belongProjectId", belongProjectId);
-  paramFormData.append("epsg", useEpsgStore().getEpsg());
+  paramFormData.append("epsg", currentEpsg.value);
   paramFormData.append("boreCreator", useUserStore().name);
   // 在这里实现文件上传逻辑
   uploadDesignExcel(paramFormData).then(res => {
@@ -1006,6 +1020,11 @@ const confirmBatchUpdate = (data)=>{
 }
 :deep(.zkdesign-excel-dialog){
   border-radius: 12px;
+}
+
+.coordinate-reference-system-tip {
+  margin-bottom: 12px;
+  text-align: left;
 }
 
 .type-select{
