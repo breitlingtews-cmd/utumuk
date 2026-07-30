@@ -62,6 +62,13 @@
           <el-button type="success" icon="Upload" @click="handleUpload">上传数据</el-button>
           <el-button type="danger" icon="Delete" @click="handleDeleteAll">删除项目数据</el-button>
           <el-button icon="Setting" :loading="headerConfigLoading" @click="handleHeaderConfig">配置</el-button>
+          <el-button
+            type="success"
+            plain
+            icon="Download"
+            :loading="originalExporting"
+            @click="handleOriginalExport"
+          >导出原始记录</el-button>
           <el-button type="warning" icon="View" :loading="previewing" @click="handlePreview">预览成果表</el-button>
 
         </el-form-item>
@@ -127,7 +134,12 @@ import { registerAllModules } from "handsontable/registry"
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import { UploadFilled } from '@element-plus/icons-vue'
 import CompanySelect from '@/components/CompanySelect'
-import { listRockPointLoadOriginal, importRockPointLoadOriginal, delRockPointLoadOriginalByProject } from '@/api/project/soiltest/original'
+import {
+  listRockPointLoadOriginal,
+  importRockPointLoadOriginal,
+  exportRockPointLoadProjectOriginal,
+  delRockPointLoadOriginalByProject
+} from '@/api/project/soiltest/original'
 import { previewRockPointLoadReport, getRockPointLoadReportHeaderConfig, saveRockPointLoadReportHeaderConfig } from '@/api/project/soiltest/reportPreview'
 import { getConfigKey } from '@/api/manage/system/config'
 import '@ranui/preview'
@@ -148,6 +160,7 @@ const uploadDialogVisible = ref(false)
 const uploading = ref(false)
 const uploadRef = ref(null)
 const uploadFile = ref(null)
+const originalExporting = ref(false)
 
 // 预览相关
 const previewing = ref(false)
@@ -359,6 +372,28 @@ async function handleDeleteAll() {
       console.error('删除失败:', error)
       ElMessage.error('删除失败')
     }
+  }
+}
+
+async function handleOriginalExport() {
+  if (!projectStore.id) {
+    ElMessage.warning('请先选择项目')
+    return
+  }
+  originalExporting.value = true
+  try {
+    const res = await exportRockPointLoadProjectOriginal()
+    if (res.code === 200 && res.data) {
+      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
+      ElMessage.success('原始记录已生成')
+    } else {
+      ElMessage.error(res.msg || '导出失败')
+    }
+  } catch (error) {
+    console.error('导出岩石点荷载原始记录失败:', error)
+    ElMessage.error('导出失败')
+  } finally {
+    originalExporting.value = false
   }
 }
 

@@ -58,3 +58,21 @@ export function delWaterCorrosionProcess(id) {
         method: 'delete'
     })
 }
+
+// 按当前项目导出 S 水腐蚀性原始记录表
+export function exportWaterCorrosionOriginal() {
+    return request({
+        url: '/soil-test/water-corrosion-process/project-original-export',
+        method: 'post',
+        timeout: 60000
+    })
+}
+
+// 导出当前取样的 S 水腐蚀性原始记录表
+export function exportWaterCorrosionSampleOriginal(samplingId) {
+    return request({
+        url: '/soil-test/water-corrosion-process/sampling/' + samplingId + '/original-export',
+        method: 'post',
+        timeout: 60000
+    })
+}

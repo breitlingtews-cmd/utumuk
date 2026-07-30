@@ -1,0 +1,435 @@
+<template>
+  <div class="record-list">
+    <el-form :model="queryParams" inline class="query-form" @submit.prevent>
+      <el-form-item label="记录名称">
+        <el-input
+          v-model="queryParams.recordName"
+          placeholder="请输入记录名称"
+          clearable
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="标定日期">
+        <el-date-picker
+          v-model="dateRange"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          value-format="YYYY-MM-DD"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="状态">
+        <el-select v-model="queryParams.status" placeholder="全部状态" clearable>
+          <el-option label="草稿" value="0" />
+          <el-option label="已完成" value="1" />
+          <el-option label="已作废" value="2" />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :icon="Search" @click="handleQuery">查询</el-button>
+        <el-button :icon="Refresh" @click="resetQuery">重置</el-button>
+        <el-button
+          v-hasPermi="['soiltest:solution-calibration:add']"
+          type="success"
+          :icon="Plus"
+          @click="openCreate"
+        >新建记录</el-button>
+      </el-form-item>
+    </el-form>
+
+    <div class="table-wrap">
+      <el-table v-loading="loading" :data="records" border stripe height="100%">
+        <el-table-column prop="recordName" label="记录名称" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="calibrationDate" label="标定日期" width="112" align="center" />
+        <el-table-column label="状态" width="92" align="center">
+          <template #default="{ row }">
+            <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="完成进度" width="124" align="center">
+          <template #default="{ row }">
+            <div class="progress-cell">
+              <el-progress
+                :percentage="progress(row)"
+                :stroke-width="8"
+                :show-text="false"
+                :status="progress(row) === 100 ? 'success' : undefined"
+              />
+              <span>{{ Number(row.completedCount || 0) }}/{{ Number(row.itemCount || 0) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="hclResult" label="HCl" width="102" align="center">
+          <template #default="{ row }">{{ resultText(row.hclResult) }}</template>
+        </el-table-column>
+        <el-table-column prop="naohResult" label="NaOH" width="102" align="center">
+          <template #default="{ row }">{{ resultText(row.naohResult) }}</template>
+        </el-table-column>
+        <el-table-column prop="edtaResult" label="EDTA二钠" width="112" align="center">
+          <template #default="{ row }">{{ resultText(row.edtaResult) }}</template>
+        </el-table-column>
+        <el-table-column prop="agno3Result" label="AgNO3" width="102" align="center">
+          <template #default="{ row }">{{ resultText(row.agno3Result) }}</template>
+        </el-table-column>
+        <el-table-column prop="operatorName" label="操作人" width="110" align="center" show-overflow-tooltip />
+        <el-table-column prop="updateTime" label="更新时间" width="160" align="center" />
+        <el-table-column label="操作" width="310" fixed="right" align="center">
+          <template #default="{ row }">
+            <el-button link type="primary" :icon="row.status === '0' ? Edit : View" @click="openEditor(row)">
+              {{ row.status === '0' ? '录入' : '查看' }}
+            </el-button>
+            <el-button
+              v-hasPermi="['soiltest:solution-calibration:export']"
+              link
+              type="primary"
+              :icon="Download"
+              @click="exportRecord(row)"
+            >导出</el-button>
+            <el-button
+              v-if="String(row.status) === '1'"
+              v-hasPermi="['soiltest:solution-calibration:reopen']"
+              link
+              type="warning"
+              :icon="EditPen"
+              @click="reopenRecord(row)"
+            >重新编辑</el-button>
+            <el-button
+              v-if="String(row.status) === '1'"
+              v-hasPermi="['soiltest:solution-calibration:void']"
+              link
+              type="danger"
+              :icon="CircleClose"
+              @click="voidRecord(row)"
+            >作废</el-button>
+            <el-button
+              v-if="String(row.status) === '2'"
+              v-hasPermi="['soiltest:solution-calibration:restore']"
+              link
+              type="success"
+              :icon="RefreshLeft"
+              @click="restoreRecord(row)"
+            >恢复有效</el-button>
+            <el-button
+              v-if="String(row.status) !== '1'"
+              v-hasPermi="['soiltest:solution-calibration:remove']"
+              link
+              type="danger"
+              :icon="Delete"
+              @click="removeRecord(row)"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <div class="pagination-wrap">
+      <pagination
+        v-show="total > 0"
+        :total="total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        @pagination="getList"
+      />
+    </div>
+
+    <el-dialog v-model="createVisible" title="新建标准溶液标定记录" width="560px" :close-on-click-modal="false">
+      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="96px">
+        <el-form-item label="记录名称" prop="recordName">
+          <el-input v-model="createForm.recordName" maxlength="200" placeholder="请输入记录名称" />
+        </el-form-item>
+        <el-form-item label="标定日期" prop="calibrationDate">
+          <el-date-picker
+            v-model="createForm.calibrationDate"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="请选择标定日期"
+            class="form-control"
+          />
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model="createForm.remark" type="textarea" :rows="3" maxlength="500" show-word-limit />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="createVisible = false">取消</el-button>
+        <el-button type="primary" :loading="creating" @click="createRecord">创建并录入</el-button>
+      </template>
+    </el-dialog>
+
+    <CalibrationEditor
+      v-model="editorVisible"
+      :record-id="currentRecordId"
+      @changed="getList"
+    />
+  </div>
+</template>
+
+<script setup>
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import {
+  CircleClose,
+  Delete,
+  Download,
+  Edit,
+  EditPen,
+  Plus,
+  Refresh,
+  RefreshLeft,
+  Search,
+  View
+} from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  addSolutionCalibration,
+  deleteSolutionCalibration,
+  exportSolutionCalibration,
+  listSolutionCalibration,
+  reopenSolutionCalibration,
+  restoreSolutionCalibration,
+  voidSolutionCalibration
+} from '@/api/project/soiltest/solutionCalibration'
+import CalibrationEditor from './CalibrationEditor.vue'
+
+const { proxy } = getCurrentInstance()
+const loading = ref(false)
+const creating = ref(false)
+const records = ref([])
+const total = ref(0)
+const dateRange = ref([])
+const createVisible = ref(false)
+const editorVisible = ref(false)
+const currentRecordId = ref('')
+const createFormRef = ref(null)
+
+const queryParams = reactive({
+  pageNum: 1,
+  pageSize: 10,
+  recordName: '',
+  status: ''
+})
+
+const createForm = reactive(defaultCreateForm())
+const createRules = {
+  recordName: [{ required: true, message: '请输入记录名称', trigger: 'blur' }],
+  calibrationDate: [{ required: true, message: '请选择标定日期', trigger: 'change' }]
+}
+
+onMounted(getList)
+
+function defaultCreateForm() {
+  return { recordName: '', calibrationDate: formatToday(), remark: '' }
+}
+
+function formatToday() {
+  const date = new Date()
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function buildQuery() {
+  return {
+    ...queryParams,
+    startDate: dateRange.value?.[0] || undefined,
+    endDate: dateRange.value?.[1] || undefined
+  }
+}
+
+async function getList() {
+  loading.value = true
+  try {
+    const res = await listSolutionCalibration(buildQuery())
+    records.value = (res.rows || []).map(row => ({ ...row, status: String(row.status ?? '0') }))
+    total.value = Number(res.total || 0)
+  } finally {
+    loading.value = false
+  }
+}
+
+function handleQuery() {
+  queryParams.pageNum = 1
+  getList()
+}
+
+function resetQuery() {
+  queryParams.recordName = ''
+  queryParams.status = ''
+  dateRange.value = []
+  handleQuery()
+}
+
+function openCreate() {
+  Object.assign(createForm, defaultCreateForm())
+  createVisible.value = true
+  createFormRef.value?.clearValidate()
+}
+
+async function createRecord() {
+  const valid = await createFormRef.value?.validate().catch(() => false)
+  if (!valid) return
+  creating.value = true
+  try {
+    const res = await addSolutionCalibration({ ...createForm })
+    createVisible.value = false
+    currentRecordId.value = res.data.id
+    editorVisible.value = true
+    await getList()
+    ElMessage.success('创建成功')
+  } finally {
+    creating.value = false
+  }
+}
+
+function openEditor(row) {
+  currentRecordId.value = row.id
+  editorVisible.value = true
+}
+
+async function reopenRecord(row) {
+  try {
+    await ElMessageBox.confirm('重新编辑后记录将恢复为草稿，修改完成后需要再次完成标定。', '重新编辑', {
+      type: 'warning',
+      confirmButtonText: '重新编辑',
+      cancelButtonText: '取消'
+    })
+  } catch (error) {
+    return
+  }
+  await reopenSolutionCalibration(row.id)
+  await getList()
+  currentRecordId.value = row.id
+  editorVisible.value = true
+  ElMessage.success('已恢复为草稿')
+}
+
+async function voidRecord(row) {
+  try {
+    await ElMessageBox.confirm(`确认作废“${row.recordName}”？作废后可恢复为草稿继续编辑。`, '作废记录', {
+      type: 'warning',
+      confirmButtonText: '确认作废',
+      cancelButtonText: '取消'
+    })
+  } catch (error) {
+    return
+  }
+  await voidSolutionCalibration(row.id)
+  await getList()
+  ElMessage.success('记录已作废')
+}
+
+async function restoreRecord(row) {
+  try {
+    await ElMessageBox.confirm(`确认恢复“${row.recordName}”？恢复后记录将变为草稿并可继续编辑。`, '恢复有效', {
+      type: 'warning',
+      confirmButtonText: '恢复并编辑',
+      cancelButtonText: '取消'
+    })
+  } catch (error) {
+    return
+  }
+  await restoreSolutionCalibration(row.id)
+  await getList()
+  currentRecordId.value = row.id
+  editorVisible.value = true
+  ElMessage.success('已恢复为草稿，可继续编辑')
+}
+
+async function removeRecord(row) {
+  try {
+    await ElMessageBox.confirm(`确认删除“${row.recordName}”？`, '删除记录', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消'
+    })
+  } catch (error) {
+    return
+  }
+  await deleteSolutionCalibration(row.id)
+  await getList()
+  ElMessage.success('删除成功')
+}
+
+async function exportRecord(row) {
+  const res = await exportSolutionCalibration(row.id)
+  proxy.$download.resource(res.data)
+}
+
+function statusText(status) {
+  return { '0': '草稿', '1': '已完成', '2': '已作废' }[String(status)] || '-'
+}
+
+function statusType(status) {
+  return { '0': 'warning', '1': 'success', '2': 'info' }[String(status)] || 'info'
+}
+
+function progress(row) {
+  const totalCount = Number(row.itemCount || 0)
+  if (!totalCount) return 0
+  return Math.min(100, Math.round(Number(row.completedCount || 0) * 100 / totalCount))
+}
+
+function resultText(value) {
+  if (value === null || value === undefined || value === '') return '-'
+  const number = Number(value)
+  return Number.isFinite(number) ? number.toPrecision(4) : value
+}
+</script>
+
+<style lang="scss" scoped>
+.record-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.query-form {
+  flex: 0 0 auto;
+  padding: 15px 15px 0;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.query-form :deep(.el-input) {
+  width: 190px;
+}
+
+.query-form :deep(.el-select) {
+  width: 130px;
+}
+
+.query-form :deep(.el-date-editor) {
+  width: 250px;
+}
+
+.table-wrap {
+  flex: 1;
+  min-height: 300px;
+  padding: 14px 15px 0;
+}
+
+.pagination-wrap {
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 0 15px;
+}
+
+.progress-cell {
+  display: grid;
+  grid-template-columns: minmax(56px, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-cell span {
+  color: #606266;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-control {
+  width: 100%;
+}
+</style>

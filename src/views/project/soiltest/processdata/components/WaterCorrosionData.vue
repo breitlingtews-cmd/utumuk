@@ -26,6 +26,13 @@
           :prefix-icon="Search"
           @input="handleSearch"
         />
+        <el-button
+          type="success"
+          plain
+          :icon="Download"
+          :loading="originalExporting"
+          @click="handleProjectOriginalExport"
+        >导出原始记录</el-button>
       </div>
       <div class="tree-content" v-loading="treeLoading">
         <el-tree
@@ -116,6 +123,14 @@
                     :icon="Edit"
                     @click="startEdit"
                   >编辑</el-button>
+                  <el-button
+                    v-if="processData || isEditing"
+                    type="primary"
+                    plain
+                    size="small"
+                    :icon="DataAnalysis"
+                    @click="openCalibrationPicker"
+                  >选择标定浓度</el-button>
                   <el-button 
                     v-if="!isEditing && processData" 
                     type="danger" 
@@ -130,6 +145,15 @@
                     :loading="headerConfigLoading"
                     @click="handleHeaderConfig"
                   >配置</el-button>
+                  <el-button 
+                    v-if="!isEditing && processData" 
+                    type="success"
+                    plain
+                    size="small"
+                    :icon="Download"
+                    :loading="singleOriginalExporting"
+                    @click="handleSingleOriginalExport"
+                  >导出原始记录</el-button>
                   <el-button 
                     v-if="!isEditing && processData" 
                     type="warning" 
@@ -173,6 +197,8 @@
       </div>
     </div>
   </div>
+
+  <SolutionCalibrationPicker ref="calibrationPickerRef" @select="applyCalibrationConcentration" />
 
   <!-- 全屏预览组件 -->
   <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
@@ -226,8 +252,9 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
+import { Search, Location, Document, Edit, Check, Close, Plus, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
 import CompanySelect from '@/components/CompanySelect'
+import SolutionCalibrationPicker from './SolutionCalibrationPicker.vue'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
@@ -236,7 +263,9 @@ import {
   getWaterCorrosionProcessBySamplingId,
   addWaterCorrosionProcess,
   updateWaterCorrosionProcess,
-  delWaterCorrosionProcess
+  delWaterCorrosionProcess,
+  exportWaterCorrosionOriginal,
+  exportWaterCorrosionSampleOriginal
 } from '@/api/project/soiltest/waterCorrosionProcess'
 import { getAllUserList } from '@/api/project/manage/member'
 import {
@@ -261,6 +290,8 @@ const treeLoading = ref(false)
 const infoLoading = ref(false)
 const processLoading = ref(false)
 const saving = ref(false)
+const originalExporting = ref(false)
+const singleOriginalExporting = ref(false)
 const searchKeyword = ref('')
 const treeData = ref([])
 const selectedSample = ref(null)
@@ -285,6 +316,48 @@ const activeTab = ref('sampleInfo')
 const processData = ref(null)
 const formData = ref({})
 const isEditing = ref(false)
+const calibrationPickerRef = ref(null)
+
+async function handleProjectOriginalExport() {
+  originalExporting.value = true
+  try {
+    const res = await exportWaterCorrosionOriginal()
+    if (res.code === 200 && res.data) {
+      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
+      ElMessage.success('原始记录已生成')
+    } else {
+      ElMessage.error(res.msg || '导出失败')
+    }
+  } catch (error) {
+    console.error('导出水腐蚀性原始记录失败:', error)
+    ElMessage.error('导出失败')
+  } finally {
+    originalExporting.value = false
+  }
+}
+
+async function handleSingleOriginalExport() {
+  const samplingId = getSamplingId()
+  if (!samplingId) {
+    ElMessage.warning('请先选择取样')
+    return
+  }
+  singleOriginalExporting.value = true
+  try {
+    const res = await exportWaterCorrosionSampleOriginal(samplingId)
+    if (res.code === 200 && res.data) {
+      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
+      ElMessage.success('当前取样原始记录已生成')
+    } else {
+      ElMessage.error(res.msg || '导出失败')
+    }
+  } catch (error) {
+    console.error('导出当前水腐蚀性原始记录失败:', error)
+    ElMessage.error('导出失败')
+  } finally {
+    singleOriginalExporting.value = false
+  }
+}
 
 // 试验者和校核者选择相关
 const testerLoading = ref(false)
@@ -874,6 +947,11 @@ function startEdit() {
   refreshTableData()
 }
 
+function openCalibrationPicker() {
+  if (!isEditing.value) startEdit()
+  nextTick(() => calibrationPickerRef.value?.open())
+}
+
 // 取消编辑
 function cancelEdit() {
   if (processData.value) {
@@ -883,6 +961,38 @@ function cancelEdit() {
   }
   isEditing.value = false
   refreshTableData()
+}
+
+function calibrationNumber(value) {
+  if (value === null || value === undefined || value === '') return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+function applyCalibrationConcentration(record) {
+  const hcl = calibrationNumber(record.hclResult)
+  const naoh = calibrationNumber(record.naohResult)
+  const edta = calibrationNumber(record.edtaResult)
+  const agno3 = calibrationNumber(record.agno3Result)
+  if ([hcl, naoh, edta, agno3].some(value => value === null)) {
+    ElMessage.warning('该标定记录结果不完整')
+    return
+  }
+
+  Object.assign(formData.value, {
+    hco3PhenolMolar: hcl,
+    hco3MethylMolar: hcl,
+    co2FreeMolar: naoh,
+    clMolar: agno3,
+    totalAlkaliMolar: edta,
+    caMolar: edta,
+    so4Molar: edta,
+    co2CorrMolar: hcl,
+    ohMolar: hcl,
+    co3Molar: hcl
+  })
+  refreshTableData()
+  ElMessage.success('已填入标定浓度')
 }
 
 // 新增过程数据：查询项目已有数据复用浓度
@@ -902,17 +1012,8 @@ async function createNewProcessData() {
   ]
   // 需要复用的空白初终读数字段
   const blankKeys = [
-    'hco3PhenolBlankInit', 'hco3PhenolBlankFinal',
-    'hco3MethylBlankInit', 'hco3MethylBlankFinal',
-    'co2FreeBlankInit', 'co2FreeBlankFinal',
     'clBlankInit', 'clBlankFinal',
-    'totalAlkaliBlankInit', 'totalAlkaliBlankFinal',
-    'caBlankInit', 'caBlankFinal',
-    'mgBlankInit', 'mgBlankFinal',
     'so4BlankInit', 'so4BlankFinal',
-    'co2CorrBlankInit', 'co2CorrBlankFinal',
-    'ohBlankInit', 'ohBlankFinal',
-    'co3BlankInit', 'co3BlankFinal',
     'nh4BlankInit', 'nh4BlankFinal'
   ]
 

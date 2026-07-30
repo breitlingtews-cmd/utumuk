@@ -58,3 +58,21 @@ export function delSoilSolubleSaltProcess(id) {
         method: 'delete'
     })
 }
+
+// 按当前项目导出 Z 土的易溶盐原始记录表
+export function exportSoilSolubleSaltOriginal() {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/project-original-export',
+        method: 'post',
+        timeout: 60000
+    })
+}
+
+// 导出当前取样的 Z 土易溶盐原始记录表
+export function exportSoilSolubleSaltSampleOriginal(samplingId) {
+    return request({
+        url: '/soil-test/soil-soluble-salt-process/sampling/' + samplingId + '/original-export',
+        method: 'post',
+        timeout: 60000
+    })
+}

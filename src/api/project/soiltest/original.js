@@ -256,6 +256,17 @@ export function importRockPointLoadOriginal(file, projectId, entrustId) {
 }
 
 /**
+ * 按当前项目导出岩石点荷载原始记录表
+ */
+export function exportRockPointLoadProjectOriginal() {
+    return request({
+        url: '/soil-test/original/rock-point-load/project-original-export',
+        method: 'post',
+        timeout: 60000
+    })
+}
+
+/**
  * 删除岩石点载荷试验原始数据（按项目ID删除所有）
  * @param projectId 项目ID
  */

@@ -26,6 +26,13 @@
           :prefix-icon="Search"
           @input="handleSearch"
         />
+        <el-button
+          type="success"
+          plain
+          :icon="Download"
+          :loading="originalExporting"
+          @click="handleProjectOriginalExport"
+        >导出原始记录</el-button>
       </div>
       <div class="tree-content" v-loading="treeLoading">
         <el-tree
@@ -116,6 +123,14 @@
                     :icon="Edit"
                     @click="startEdit"
                   >编辑</el-button>
+                  <el-button
+                    v-if="processData || isEditing"
+                    type="primary"
+                    plain
+                    size="small"
+                    :icon="DataAnalysis"
+                    @click="openCalibrationPicker"
+                  >选择标定浓度</el-button>
                   <el-button 
                     v-if="!isEditing && processData" 
                     type="danger" 
@@ -130,6 +145,15 @@
                     :loading="headerConfigLoading"
                     @click="handleHeaderConfig"
                   >配置</el-button>
+                  <el-button 
+                    v-if="!isEditing && processData" 
+                    type="success"
+                    plain
+                    size="small"
+                    :icon="Download"
+                    :loading="singleOriginalExporting"
+                    @click="handleSingleOriginalExport"
+                  >导出原始记录</el-button>
                   <el-button 
                     v-if="!isEditing && processData" 
                     type="warning" 
@@ -155,6 +179,21 @@
               <div class="process-tab-content">
                 <!-- 过程数据表格录入 -->
                 <div v-if="processData || isEditing" class="process-data-table">
+                  <div class="basic-measurements">
+                    <div class="basic-section">
+                      <div class="basic-title">风干试样含水率</div>
+                      <div class="basic-grid moisture-grid">
+                        <label>湿土重（含盒）g</label>
+                        <el-input-number v-model="formData.wetSoilBoxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <label>干土重（含盒）g</label>
+                        <el-input-number v-model="formData.drySoilBoxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <label>盒重 g</label>
+                        <el-input-number v-model="formData.boxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <label>含水率ω（%）</label>
+                        <el-input :model-value="waterContentDisplay" disabled />
+                      </div>
+                    </div>
+                  </div>
                   <div class="hot-table-wrapper">
                     <hot-table ref="hotRef" :key="tableKey" :settings="hotSettings" />
                   </div>
@@ -174,6 +213,8 @@
       </div>
     </div>
   </div>
+
+  <SolutionCalibrationPicker ref="calibrationPickerRef" @select="applyCalibrationConcentration" />
 
 
   <!-- 全屏预览组件 -->
@@ -225,8 +266,9 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Location, Document, Edit, Check, Close, Plus, Delete } from '@element-plus/icons-vue'
+import { Search, Location, Document, Edit, Check, Close, Plus, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
 import CompanySelect from '@/components/CompanySelect'
+import SolutionCalibrationPicker from './SolutionCalibrationPicker.vue'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
@@ -235,7 +277,9 @@ import {
   getSoilSolubleSaltProcessBySamplingId,
   addSoilSolubleSaltProcess,
   updateSoilSolubleSaltProcess,
-  delSoilSolubleSaltProcess
+  delSoilSolubleSaltProcess,
+  exportSoilSolubleSaltOriginal,
+  exportSoilSolubleSaltSampleOriginal
 } from '@/api/project/soiltest/soilSolubleSaltProcess'
 import { getAllUserList } from '@/api/project/manage/member'
 import {
@@ -260,6 +304,8 @@ const treeLoading = ref(false)
 const infoLoading = ref(false)
 const processLoading = ref(false)
 const saving = ref(false)
+const originalExporting = ref(false)
+const singleOriginalExporting = ref(false)
 const searchKeyword = ref('')
 const treeData = ref([])
 const selectedSample = ref(null)
@@ -284,6 +330,62 @@ const activeTab = ref('sampleInfo')
 const processData = ref(null)
 const formData = ref({})
 const isEditing = ref(false)
+const calibrationPickerRef = ref(null)
+const waterContentDisplay = computed(() => calculateWaterContent() ?? formData.value.waterContent ?? '')
+
+async function handleProjectOriginalExport() {
+  originalExporting.value = true
+  try {
+    const res = await exportSoilSolubleSaltOriginal()
+    if (res.code === 200 && res.data) {
+      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
+      ElMessage.success('原始记录已生成')
+    } else {
+      ElMessage.error(res.msg || '导出失败')
+    }
+  } catch (error) {
+    console.error('导出土易溶盐原始记录失败:', error)
+    ElMessage.error('导出失败')
+  } finally {
+    originalExporting.value = false
+  }
+}
+
+async function handleSingleOriginalExport() {
+  const samplingId = getSamplingId()
+  if (!samplingId) {
+    ElMessage.warning('请先选择取样')
+    return
+  }
+  singleOriginalExporting.value = true
+  try {
+    const res = await exportSoilSolubleSaltSampleOriginal(samplingId)
+    if (res.code === 200 && res.data) {
+      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
+      ElMessage.success('当前取样原始记录已生成')
+    } else {
+      ElMessage.error(res.msg || '导出失败')
+    }
+  } catch (error) {
+    console.error('导出当前土易溶盐原始记录失败:', error)
+    ElMessage.error('导出失败')
+  } finally {
+    singleOriginalExporting.value = false
+  }
+}
+
+function calculateWaterContent() {
+  const { wetSoilBoxWeight, drySoilBoxWeight, boxWeight } = formData.value
+  if (wetSoilBoxWeight == null || drySoilBoxWeight == null || boxWeight == null) return null
+  const wetSoil = Number(wetSoilBoxWeight) - Number(boxWeight)
+  const drySoil = Number(drySoilBoxWeight) - Number(boxWeight)
+  if (!Number.isFinite(wetSoil) || !Number.isFinite(drySoil) || drySoil <= 0 || wetSoil < drySoil) return null
+  return Number((((wetSoil - drySoil) / drySoil) * 100).toFixed(4))
+}
+
+function syncBasicMeasurements() {
+  formData.value.waterContent = calculateWaterContent()
+}
 
 // 试验者和校核者选择相关
 const testerLoading = ref(false)
@@ -426,7 +528,6 @@ function getFormDataKey(rowIdx, colIdx) {
   if (key === 'ph') {
     if (colIdx === COL.INIT_A) return 'phValue'
     if (colIdx === COL.INIT_B) return 'phTemperature'
-    if (colIdx === COL.BLANK_INIT) return 'waterContent'
     return null
   }
   if (key === 'co2Free' || key === 'mg') return null
@@ -496,7 +597,7 @@ function handleAfterChange(changes, source) {
 function isCellEditable(rowIdx, colIdx) {
   if (!isEditing.value) return false
   const key = rowKeys[rowIdx]
-  if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B || colIdx === COL.BLANK_INIT
+  if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
   if (key === 'co2Free') return false
   if (key === 'hco3Phenol') return (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) || colIdx === COL.MOLAR_CONC
   if (key === 'mg') return false
@@ -851,6 +952,11 @@ function startEdit() {
   refreshTableData()
 }
 
+function openCalibrationPicker() {
+  if (!isEditing.value) startEdit()
+  nextTick(() => calibrationPickerRef.value?.open())
+}
+
 // 取消编辑
 function cancelEdit() {
   if (processData.value) {
@@ -860,6 +966,33 @@ function cancelEdit() {
   }
   isEditing.value = false
   refreshTableData()
+}
+
+function calibrationNumber(value) {
+  if (value === null || value === undefined || value === '') return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+function applyCalibrationConcentration(record) {
+  const hcl = calibrationNumber(record.hclResult)
+  const edta = calibrationNumber(record.edtaResult)
+  const agno3 = calibrationNumber(record.agno3Result)
+  if ([hcl, edta, agno3].some(value => value === null)) {
+    ElMessage.warning('该标定记录结果不完整')
+    return
+  }
+
+  Object.assign(formData.value, {
+    hco3PhenolMolar: hcl,
+    hco3MethylMolar: hcl,
+    clMolar: agno3,
+    totalAlkaliMolar: edta,
+    caMolar: edta,
+    so4Molar: edta
+  })
+  refreshTableData()
+  ElMessage.success('已填入标定浓度')
 }
 
 // 新增过程数据：查询项目已有数据复用浓度
@@ -878,13 +1011,8 @@ async function createNewProcessData() {
   ]
   // 需要复用的空白初终读数字段
   const blankKeys = [
-    'hco3PhenolBlankInit', 'hco3PhenolBlankFinal',
-    'hco3MethylBlankInit', 'hco3MethylBlankFinal',
     'clBlankInit', 'clBlankFinal',
-    'totalAlkaliBlankInit', 'totalAlkaliBlankFinal',
-    'caBlankInit', 'caBlankFinal',
-    'so4BlankInit', 'so4BlankFinal',
-    'co3BlankInit', 'co3BlankFinal'
+    'so4BlankInit', 'so4BlankFinal'
   ]
 
   // 查询当前项目已有的同类型过程数据，复用浓度和空白值
@@ -1221,6 +1349,7 @@ function getDiffVAvgValue(key) {
 async function saveProcessData() {
   saving.value = true
   try {
+    syncBasicMeasurements()
     // 在保存前计算并赋值结果值字段
     // CO32- 结果值
     const co3MmolKg = getMassMolarConcValue('co3')
@@ -1569,6 +1698,47 @@ async function openRPreview(filePath) {
 // 过程数据表格样式
 .process-data-table {
   height: 100%;
+
+  .basic-measurements {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .basic-section {
+    min-width: 0;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .basic-title {
+    padding: 9px 12px;
+    border-bottom: 1px solid #ebeef5;
+    background: #f5f7fa;
+    color: #303133;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .basic-grid {
+    display: grid;
+    grid-template-columns: minmax(100px, auto) minmax(110px, 1fr) minmax(90px, auto) minmax(110px, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+
+    label {
+      color: #606266;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .el-input-number {
+      width: 100%;
+    }
+  }
 
   .hot-table-wrapper {
     width: 100%;
