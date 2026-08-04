@@ -210,6 +210,7 @@ const tableSettings = computed(() => ({
     [
       { label: '基本信息', colspan: 5 },
       { label: '试验条件', colspan: 2 },
+      { label: '加载方向尺寸', colspan: 3 },
       { label: '试样尺寸与质量', colspan: 4 },
       { label: '试验结果', colspan: 4 },
       ''
@@ -217,6 +218,7 @@ const tableSettings = computed(() => ({
     [
       '试样编号', '钻孔编号', '取样深度(m)', '野外定名', '岩石颜色',
       '试验类别(轴向，径向，不规则)', '试验状态',
+      '加载点高度(mm)', '试样长(mm)', '试样宽(mm)',
       '破坏面高度(mm)', '破坏面宽度(mm)', '质量(g)', 'De(mm)',
       '破坏荷载P(KN)', '未修正点荷载强度Is(MPa)', '点荷载强度指数Is(50)(MPa)', '各向异性指数Ia(50) =I＇S(50)/ I＇＇S(50)  ',
       '备注:单轴抗压强度'
@@ -230,6 +232,9 @@ const tableSettings = computed(() => ({
     { data: 'rockColor', width: 80 },
     { data: 'testType', width: 100 },
     { data: 'testState', width: 80 },
+    { data: 'loadingPointHeight', width: 100, type: 'numeric' },
+    { data: 'sampleLength', width: 90, type: 'numeric' },
+    { data: 'sampleWidth', width: 90, type: 'numeric' },
     { data: 'failureHeight', width: 100, type: 'numeric' },
     { data: 'failureWidth', width: 100, type: 'numeric' },
     { data: 'mass', width: 80, type: 'numeric' },
