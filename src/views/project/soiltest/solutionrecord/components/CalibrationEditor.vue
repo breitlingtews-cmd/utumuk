@@ -12,8 +12,8 @@
       <template v-if="record">
         <div class="record-heading">
           <el-form :model="record" inline label-width="82px" class="record-form">
-            <el-form-item label="记录名称" required>
-              <el-input v-model="record.recordName" :disabled="!editable" maxlength="200" />
+            <el-form-item label="标定溶液" required>
+              <el-input v-model="record.recordName" :disabled="!editable || singleSolutionRecord" maxlength="200" />
             </el-form-item>
             <el-form-item label="标定日期" required>
               <el-date-picker
@@ -68,20 +68,11 @@
               {{ referenceDisplay(naohItem) }} mol/L
             </span>
           </div>
-          <div v-if="customItems.length" class="solution-actions">
-            <el-dropdown trigger="click" @command="removeCustomById">
-              <el-button v-hasPermi="['soiltest:solution-calibration:remove']" :icon="Delete">
-                管理自定义溶液
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item v-for="item in customItems" :key="item.id" :command="item.id">
-                    删除 {{ item.solutionName }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+          <div v-if="customItem" class="custom-factor-control">
+            <span class="control-label">计算系数</span>
+            <el-input-number v-model="customItem.formulaFactor" :disabled="!editable" :controls="false"
+                             :min="0.0000000001" :precision="10" class="reference-input"
+                             @update:model-value="renderSheet" />
           </div>
         </div>
 
@@ -150,9 +141,7 @@ import 'handsontable/dist/handsontable.full.css'
 import { registerAllModules } from 'handsontable/registry'
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import {
-  ArrowDown,
   CircleCheck,
-  Delete,
   DocumentChecked,
   Download,
   EditPen,
@@ -161,7 +150,6 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   completeSolutionCalibration,
-  deleteCustomSolution,
   exportSolutionCalibration,
   getSolutionCalibration,
   reopenSolutionCalibration,
@@ -198,6 +186,8 @@ const editable = computed(() => record.value?.status === '0')
 const dialogTitle = computed(() => editable.value ? '标定记录录入' : '标定记录详情')
 const naohItem = computed(() => record.value?.items?.find(item => item.solutionCode === 'NAOH') || null)
 const customItems = computed(() => record.value?.items?.filter(item => item.builtIn !== '1') || [])
+const customItem = computed(() => customItems.value[0] || null)
+const singleSolutionRecord = computed(() => Number(record.value?.itemCount || 0) === 1)
 const hotHeight = computed(() => Math.min(500, Math.max(250, hotRows.value.length * 36 + 78)))
 const mergeRanges = computed(() => (record.value?.items || []).map((item, index) => ({
   row: index * 3,
@@ -228,7 +218,7 @@ const hotSettings = computed(() => ({
       { label: '基准溶液', colspan: 2 },
       'V标',
       'V基',
-      'C标=C基×V基/V标',
+      'C标=k×C基×V基/V标',
       '平均结果',
       '操作人',
       '备注'
@@ -239,9 +229,11 @@ const hotSettings = computed(() => ({
   columns: [
     { data: 'displayDate', width: 104, renderer: dateRenderer },
     { data: 'solutionName', width: 105, renderer: solutionRenderer },
-    { data: 'nominalConcentration', width: 92, renderer: nominalRenderer },
+    { data: 'nominalConcentration', width: 92, type: 'numeric', allowInvalid: false,
+      validator: volumeValidator, renderer: nominalRenderer },
     { data: 'referenceSolutionName', width: 105, renderer: referenceNameRenderer },
-    { data: 'referenceConcentration', width: 112, renderer: referenceRenderer },
+    { data: 'referenceConcentration', width: 112, type: 'numeric', allowInvalid: false,
+      validator: volumeValidator, renderer: referenceRenderer },
     {
       data: 'standardVolume',
       width: 88,
@@ -250,18 +242,26 @@ const hotSettings = computed(() => ({
       validator: volumeValidator,
       renderer: volumeRenderer
     },
-    { data: 'referenceVolume', width: 78, renderer: referenceVolumeRenderer },
+    { data: 'referenceVolume', width: 78, type: 'numeric', allowInvalid: false,
+      validator: volumeValidator, renderer: referenceVolumeRenderer },
     { data: 'trialResult', width: 148, renderer: trialResultRenderer },
     { data: 'averageResult', width: 108, renderer: averageRenderer },
     { data: 'operatorName', width: 90, renderer: operatorRenderer },
     { data: 'remark', width: 145, renderer: remarkRenderer }
   ],
   cells(row, col) {
+    const item = hotRows.value[row]?.item
+    const customNameEditable = item?.builtIn !== '1' && [1, 3].includes(col)
+    const concentrationEditable = col === 2 || (col === 4
+      && (item?.solutionCode !== 'NAOH' || item?.referenceConcentrationOverridden === '1'))
+    const parameterEditable = customNameEditable || concentrationEditable || col === 6
+    const volumeEditable = col === 5
     const properties = {
-      readOnly: !editable.value || col !== 5,
+      readOnly: !editable.value || (!parameterEditable && !volumeEditable),
       className: 'htCenter htMiddle solution-sheet-cell'
     }
-    if (col === 5 && editable.value) properties.className += ' solution-input-cell'
+    if (volumeEditable && editable.value) properties.className += ' solution-input-cell'
+    if (parameterEditable && editable.value) properties.className += ' solution-parameter-cell'
     if (col === 7) properties.className += ' solution-result-cell'
     if (col === 8) properties.className += ' solution-average-cell'
     if (row % 3 === 2) properties.className += ' solution-group-end'
@@ -290,7 +290,12 @@ function setRecord(data) {
     item,
     trial,
     rowInGroup,
-    standardVolume: trial.standardVolume
+    solutionName: item.solutionName,
+    nominalConcentration: item.nominalConcentration,
+    referenceSolutionName: item.referenceSolutionName,
+    referenceConcentration: item.referenceConcentration,
+    standardVolume: trial.standardVolume,
+    referenceVolume: item.referenceVolume
   })))
 }
 
@@ -312,7 +317,8 @@ function findHcl() {
 
 function referenceValue(item) {
   if (item.solutionCode === 'NAOH' && item.referenceConcentrationOverridden !== '1') {
-    return rawAverage(findHcl())
+    if ((record.value?.items || []).length > 1) return rawAverage(findHcl())
+    return positiveNumber(item.referenceConcentrationAuto ?? item.referenceConcentration)
   }
   return positiveNumber(item.referenceConcentration)
 }
@@ -360,14 +366,20 @@ function valueOrDash(value) {
 }
 
 function toggleOverride(item, value) {
-  if (value !== '1') item.referenceConcentration = rawAverage(findHcl())
+  if (value !== '1') {
+    item.referenceConcentration = (record.value?.items || []).length > 1
+      ? rawAverage(findHcl())
+      : item.referenceConcentrationAuto
+  }
   renderSheet()
 }
 
 function renderSheet() {
   const item = naohItem.value
   if (item && item.referenceConcentrationOverridden !== '1') {
-    item.referenceConcentration = rawAverage(findHcl())
+    item.referenceConcentration = (record.value?.items || []).length > 1
+      ? rawAverage(findHcl())
+      : item.referenceConcentrationAuto
   }
   calculationRevision.value += 1
   nextTick(() => hotRef.value?.hotInstance?.render())
@@ -376,17 +388,39 @@ function renderSheet() {
 function handleHotChange(changes, source) {
   if (!changes || source === 'loadData') return
   for (const [row, property, oldValue, newValue] of changes) {
-    if (property !== 'standardVolume') continue
     const sourceRow = hotRows.value[row]
     if (!sourceRow) continue
-    if (newValue === null || newValue === '') {
-      sourceRow.trial.standardVolume = null
-      sourceRow.standardVolume = null
-    } else {
-      const number = Number(newValue)
-      sourceRow.trial.standardVolume = Number.isFinite(number) ? number : oldValue
-      sourceRow.standardVolume = sourceRow.trial.standardVolume
+    if (property === 'standardVolume') {
+      if (newValue === null || newValue === '') {
+        sourceRow.trial.standardVolume = null
+        sourceRow.standardVolume = null
+      } else {
+        const number = Number(newValue)
+        sourceRow.trial.standardVolume = Number.isFinite(number) ? number : oldValue
+        sourceRow.standardVolume = sourceRow.trial.standardVolume
+      }
+      continue
     }
+    const customNameProperty = sourceRow.item?.builtIn !== '1'
+      && ['solutionName', 'referenceSolutionName'].includes(property)
+    const concentrationProperty = ['nominalConcentration', 'referenceVolume'].includes(property)
+      || (property === 'referenceConcentration'
+        && (sourceRow.item?.solutionCode !== 'NAOH'
+          || sourceRow.item?.referenceConcentrationOverridden === '1'))
+    if (!customNameProperty && !concentrationProperty) continue
+    if (['nominalConcentration', 'referenceConcentration', 'referenceVolume'].includes(property)) {
+      const number = Number(newValue)
+      sourceRow.item[property] = newValue === null || newValue === ''
+        ? null
+        : (Number.isFinite(number) ? number : oldValue)
+    } else {
+      sourceRow.item[property] = newValue == null ? '' : String(newValue)
+      if (property === 'solutionName' && singleSolutionRecord.value) {
+        record.value.recordName = sourceRow.item.solutionName
+      }
+    }
+    hotRows.value.filter(candidate => candidate.item?.id === sourceRow.item.id)
+      .forEach(candidate => { candidate[property] = sourceRow.item[property] })
   }
   renderSheet()
 }
@@ -489,7 +523,8 @@ function preparePayload() {
   const payload = JSON.parse(JSON.stringify(record.value))
   const hclAverage = rawAverage(findHcl())
   payload.items.forEach(item => {
-    if (item.solutionCode === 'NAOH' && item.referenceConcentrationOverridden !== '1') {
+    if (payload.items.length > 1 && item.solutionCode === 'NAOH'
+        && item.referenceConcentrationOverridden !== '1') {
       item.referenceConcentration = hclAverage
     }
   })
@@ -497,8 +532,8 @@ function preparePayload() {
 }
 
 function validateHeader() {
-  if (!record.value?.recordName?.trim() || !record.value?.calibrationDate) {
-    ElMessage.warning('请填写记录名称和标定日期')
+  if (!record.value?.calibrationDate) {
+    ElMessage.warning('请选择标定日期')
     return false
   }
   return true
@@ -519,6 +554,8 @@ async function saveRecord(showMessage = true) {
 }
 
 async function finishRecord() {
+  if (!validateRecordConcentrations()) return
+  if (!validateCustomItems()) return
   if (!record.value.items.every(item => rawAverage(item) !== null)) {
     ElMessage.warning('请完整录入每种溶液的3个平行样')
     return
@@ -570,17 +607,36 @@ async function restoreRecord() {
   }
 }
 
-async function removeCustom(item) {
-  await ElMessageBox.confirm(`确认删除自定义溶液“${item.solutionName}”？`, '删除溶液', { type: 'warning' })
-  await deleteCustomSolution(props.recordId, item.id)
-  await loadDetail()
-  emit('changed')
-  ElMessage.success('删除成功')
+function validateCustomItems() {
+  for (const item of customItems.value) {
+    if (!item.solutionName?.trim() || !item.referenceSolutionName?.trim()) {
+      ElMessage.warning('请完整填写自定义溶液名称和基准溶液名称')
+      return false
+    }
+    if (positiveNumber(item.formulaFactor) === null) {
+      ElMessage.warning('自定义溶液计算系数必须大于0')
+      return false
+    }
+  }
+  return true
 }
 
-function removeCustomById(itemId) {
-  const item = customItems.value.find(candidate => candidate.id === itemId)
-  if (item) removeCustom(item)
+function validateRecordConcentrations() {
+  for (const item of record.value.items) {
+    if (positiveNumber(item.nominalConcentration) === null) {
+      ElMessage.warning(`${item.solutionName || '标定溶液'}的C标必须大于0`)
+      return false
+    }
+    if (referenceValue(item) === null) {
+      ElMessage.warning(`${item.solutionName || '标定溶液'}的C基必须大于0`)
+      return false
+    }
+    if (positiveNumber(item.referenceVolume) === null) {
+      ElMessage.warning(`${item.solutionName || '标定溶液'}的V基必须大于0`)
+      return false
+    }
+  }
+  return true
 }
 
 async function exportRecord() {
@@ -649,7 +705,7 @@ function statusType(status) {
 }
 
 .reference-control,
-.solution-actions {
+.custom-factor-control {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -712,6 +768,12 @@ function statusType(status) {
   color: #7a5b16;
   background: #fff4cc;
   box-shadow: inset 0 0 0 1px #f0d98a;
+}
+
+.excel-sheet :deep(.handsontable td.solution-parameter-cell) {
+  color: #245b70;
+  background: #dff2f7;
+  box-shadow: inset 0 0 0 1px #a9d7e2;
 }
 
 .excel-sheet :deep(.handsontable td.solution-result-cell) {

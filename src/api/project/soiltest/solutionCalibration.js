@@ -8,6 +8,22 @@ export function getSolutionCalibration(id) {
   return request({ url: `/soil-test/solution-calibration/${id}`, method: 'get' })
 }
 
+export function getSolutionDefinitions() {
+  return request({ url: '/soil-test/solution-calibration/definitions', method: 'get' })
+}
+
+export function listSolutionCalibrationResults(query) {
+  return request({ url: '/soil-test/solution-calibration/results', method: 'get', params: query })
+}
+
+export function getLatestSolutionCalibrationResults(effectiveDate) {
+  return request({
+    url: '/soil-test/solution-calibration/latest-results',
+    method: 'get',
+    params: effectiveDate ? { effectiveDate } : {}
+  })
+}
+
 export function addSolutionCalibration(data) {
   return request({ url: '/soil-test/solution-calibration', method: 'post', data })
 }
@@ -42,4 +58,8 @@ export function deleteCustomSolution(sheetId, itemId) {
 
 export function exportSolutionCalibration(id) {
   return request({ url: `/soil-test/solution-calibration/${id}/export`, method: 'post', timeout: 60000 })
+}
+
+export function exportSolutionCalibrations(data) {
+  return request({ url: '/soil-test/solution-calibration/export', method: 'post', data, timeout: 60000 })
 }

@@ -9,15 +9,24 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="配制日期">
+      <el-form-item label="开始日期">
         <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          v-model="queryParams.startDate"
+          type="date"
+          placeholder="请选择开始日期"
           value-format="YYYY-MM-DD"
           clearable
+          class="query-date-picker"
+        />
+      </el-form-item>
+      <el-form-item label="结束日期">
+        <el-date-picker
+          v-model="queryParams.endDate"
+          type="date"
+          placeholder="请选择结束日期"
+          value-format="YYYY-MM-DD"
+          clearable
+          class="query-date-picker"
         />
       </el-form-item>
       <el-form-item label="是否标定">
@@ -174,7 +183,6 @@ const saving = ref(false)
 const exporting = ref(false)
 const records = ref([])
 const total = ref(0)
-const dateRange = ref([])
 const formVisible = ref(false)
 const formRef = ref(null)
 
@@ -182,7 +190,9 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   solutionName: '',
-  standardized: ''
+  standardized: '',
+  startDate: '',
+  endDate: ''
 })
 
 const form = reactive(defaultForm())
@@ -218,8 +228,8 @@ function buildQuery(includePaging = true) {
   const query = {
     solutionName: queryParams.solutionName || undefined,
     standardized: queryParams.standardized || undefined,
-    startDate: dateRange.value?.[0] || undefined,
-    endDate: dateRange.value?.[1] || undefined
+    startDate: queryParams.startDate || undefined,
+    endDate: queryParams.endDate || undefined
   }
   if (includePaging) {
     query.pageNum = queryParams.pageNum
@@ -229,6 +239,7 @@ function buildQuery(includePaging = true) {
 }
 
 async function getList() {
+  if (!validateDateRange()) return
   loading.value = true
   try {
     const res = await listSolutionPreparation(buildQuery())
@@ -247,8 +258,17 @@ function handleQuery() {
 function resetQuery() {
   queryParams.solutionName = ''
   queryParams.standardized = ''
-  dateRange.value = []
+  queryParams.startDate = ''
+  queryParams.endDate = ''
   handleQuery()
+}
+
+function validateDateRange() {
+  if (queryParams.startDate && queryParams.endDate && queryParams.startDate > queryParams.endDate) {
+    ElMessage.warning('开始日期不能晚于结束日期')
+    return false
+  }
+  return true
 }
 
 function openCreate() {
@@ -306,6 +326,7 @@ async function removeRecord(row) {
 }
 
 async function exportRecords() {
+  if (!validateDateRange()) return
   exporting.value = true
   try {
     const res = await exportSolutionPreparation(buildQuery(false))
@@ -342,8 +363,8 @@ function valueText(value) {
   width: 120px;
 }
 
-.query-form :deep(.el-date-editor) {
-  width: 250px;
+.query-form :deep(.query-date-picker) {
+  width: 155px;
 }
 
 .table-wrap {

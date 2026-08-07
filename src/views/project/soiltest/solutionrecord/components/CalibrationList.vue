@@ -9,15 +9,24 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="标定日期">
+      <el-form-item label="开始日期">
         <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          v-model="queryParams.startDate"
+          type="date"
+          placeholder="请选择开始日期"
           value-format="YYYY-MM-DD"
           clearable
+          class="query-date-picker"
+        />
+      </el-form-item>
+      <el-form-item label="结束日期">
+        <el-date-picker
+          v-model="queryParams.endDate"
+          type="date"
+          placeholder="请选择结束日期"
+          value-format="YYYY-MM-DD"
+          clearable
+          class="query-date-picker"
         />
       </el-form-item>
       <el-form-item label="状态">
@@ -36,13 +45,29 @@
           :icon="Plus"
           @click="openCreate"
         >新建记录</el-button>
+        <el-button
+          v-hasPermi="['soiltest:solution-calibration:export']"
+          :icon="Download"
+          :loading="exporting"
+          @click="exportRecords"
+        >{{ selectedIds.length ? `导出选中（${selectedIds.length}）` : '按条件导出' }}</el-button>
       </el-form-item>
     </el-form>
 
     <div class="table-wrap">
-      <el-table v-loading="loading" :data="records" border stripe height="100%">
-        <el-table-column prop="recordName" label="记录名称" min-width="180" show-overflow-tooltip />
+      <el-table v-loading="loading" :data="records" border stripe height="100%"
+                @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="46" align="center" />
+        <el-table-column prop="recordName" label="标定溶液" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span>{{ row.recordName }}</span>
+            <el-tag v-if="Number(row.itemCount) > 1" class="legacy-tag" type="info" size="small">历史组合</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="calibrationDate" label="标定日期" width="112" align="center" />
+        <el-table-column label="标定结果（mol/L）" min-width="190" align="center">
+          <template #default="{ row }">{{ recordResultText(row) }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="92" align="center">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
@@ -60,18 +85,6 @@
               <span>{{ Number(row.completedCount || 0) }}/{{ Number(row.itemCount || 0) }}</span>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column prop="hclResult" label="HCl" width="102" align="center">
-          <template #default="{ row }">{{ resultText(row.hclResult) }}</template>
-        </el-table-column>
-        <el-table-column prop="naohResult" label="NaOH" width="102" align="center">
-          <template #default="{ row }">{{ resultText(row.naohResult) }}</template>
-        </el-table-column>
-        <el-table-column prop="edtaResult" label="EDTA二钠" width="112" align="center">
-          <template #default="{ row }">{{ resultText(row.edtaResult) }}</template>
-        </el-table-column>
-        <el-table-column prop="agno3Result" label="AgNO3" width="102" align="center">
-          <template #default="{ row }">{{ resultText(row.agno3Result) }}</template>
         </el-table-column>
         <el-table-column prop="operatorName" label="操作人" width="110" align="center" show-overflow-tooltip />
         <el-table-column prop="updateTime" label="更新时间" width="160" align="center" />
@@ -136,8 +149,16 @@
 
     <el-dialog v-model="createVisible" title="新建标准溶液标定记录" width="560px" :close-on-click-modal="false">
       <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="96px">
-        <el-form-item label="记录名称" prop="recordName">
-          <el-input v-model="createForm.recordName" maxlength="200" placeholder="请输入记录名称" />
+        <el-form-item label="标定溶液" prop="solutionSelection">
+          <el-select v-model="createForm.solutionSelection" placeholder="请选择标定溶液" class="form-control">
+            <el-option v-for="definition in definitions" :key="definition.id"
+                       :label="definition.solutionName" :value="definition.id" />
+            <el-option label="新建自定义溶液" :value="CUSTOM_SOLUTION" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="createForm.solutionSelection === CUSTOM_SOLUTION"
+                      label="溶液名称" prop="customSolutionName">
+          <el-input v-model="createForm.customSolutionName" maxlength="100" placeholder="请输入新溶液名称" />
         </el-form-item>
         <el-form-item label="标定日期" prop="calibrationDate">
           <el-date-picker
@@ -184,7 +205,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   addSolutionCalibration,
   deleteSolutionCalibration,
+  exportSolutionCalibrations,
   exportSolutionCalibration,
+  getSolutionDefinitions,
   listSolutionCalibration,
   reopenSolutionCalibration,
   restoreSolutionCalibration,
@@ -195,31 +218,37 @@ import CalibrationEditor from './CalibrationEditor.vue'
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
 const creating = ref(false)
+const exporting = ref(false)
 const records = ref([])
+const definitions = ref([])
+const selectedIds = ref([])
 const total = ref(0)
-const dateRange = ref([])
 const createVisible = ref(false)
 const editorVisible = ref(false)
 const currentRecordId = ref('')
 const createFormRef = ref(null)
+const CUSTOM_SOLUTION = '__CUSTOM__'
 
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   recordName: '',
-  status: ''
+  status: '',
+  startDate: '',
+  endDate: ''
 })
 
 const createForm = reactive(defaultCreateForm())
 const createRules = {
-  recordName: [{ required: true, message: '请输入记录名称', trigger: 'blur' }],
+  solutionSelection: [{ required: true, message: '请选择标定溶液', trigger: 'change' }],
+  customSolutionName: [{ required: true, message: '请输入新溶液名称', trigger: 'blur' }],
   calibrationDate: [{ required: true, message: '请选择标定日期', trigger: 'change' }]
 }
 
 onMounted(getList)
 
 function defaultCreateForm() {
-  return { recordName: '', calibrationDate: formatToday(), remark: '' }
+  return { solutionSelection: '', customSolutionName: '', calibrationDate: formatToday(), remark: '' }
 }
 
 function formatToday() {
@@ -230,15 +259,22 @@ function formatToday() {
   return `${year}-${month}-${day}`
 }
 
-function buildQuery() {
-  return {
-    ...queryParams,
-    startDate: dateRange.value?.[0] || undefined,
-    endDate: dateRange.value?.[1] || undefined
+function buildQuery(includePaging = true) {
+  const query = {
+    recordName: queryParams.recordName || undefined,
+    status: queryParams.status || undefined,
+    startDate: queryParams.startDate || undefined,
+    endDate: queryParams.endDate || undefined
   }
+  if (includePaging) {
+    query.pageNum = queryParams.pageNum
+    query.pageSize = queryParams.pageSize
+  }
+  return query
 }
 
 async function getList() {
+  if (!validateDateRange()) return
   loading.value = true
   try {
     const res = await listSolutionCalibration(buildQuery())
@@ -257,12 +293,23 @@ function handleQuery() {
 function resetQuery() {
   queryParams.recordName = ''
   queryParams.status = ''
-  dateRange.value = []
+  queryParams.startDate = ''
+  queryParams.endDate = ''
   handleQuery()
 }
 
-function openCreate() {
+function validateDateRange() {
+  if (queryParams.startDate && queryParams.endDate && queryParams.startDate > queryParams.endDate) {
+    ElMessage.warning('开始日期不能晚于结束日期')
+    return false
+  }
+  return true
+}
+
+async function openCreate() {
   Object.assign(createForm, defaultCreateForm())
+  const res = await getSolutionDefinitions()
+  definitions.value = res.data || []
   createVisible.value = true
   createFormRef.value?.clearValidate()
 }
@@ -270,9 +317,19 @@ function openCreate() {
 async function createRecord() {
   const valid = await createFormRef.value?.validate().catch(() => false)
   if (!valid) return
+  if (createForm.solutionSelection === CUSTOM_SOLUTION && !createForm.customSolutionName.trim()) {
+    ElMessage.warning('请输入新溶液名称')
+    return
+  }
   creating.value = true
   try {
-    const res = await addSolutionCalibration({ ...createForm })
+    const custom = createForm.solutionSelection === CUSTOM_SOLUTION
+    const res = await addSolutionCalibration({
+      solutionDefinitionId: custom ? undefined : createForm.solutionSelection,
+      customSolutionName: custom ? createForm.customSolutionName.trim() : undefined,
+      calibrationDate: createForm.calibrationDate,
+      remark: createForm.remark
+    })
     createVisible.value = false
     currentRecordId.value = res.data.id
     editorVisible.value = true
@@ -357,6 +414,24 @@ async function exportRecord(row) {
   proxy.$download.resource(res.data)
 }
 
+function handleSelectionChange(rows) {
+  selectedIds.value = rows.map(row => row.id)
+}
+
+async function exportRecords() {
+  if (!validateDateRange()) return
+  exporting.value = true
+  try {
+    const payload = selectedIds.value.length
+      ? { ids: selectedIds.value }
+      : buildQuery(false)
+    const res = await exportSolutionCalibrations(payload)
+    proxy.$download.resource(res.data)
+  } finally {
+    exporting.value = false
+  }
+}
+
 function statusText(status) {
   return { '0': '草稿', '1': '已完成', '2': '已作废' }[String(status)] || '-'
 }
@@ -375,6 +450,17 @@ function resultText(value) {
   if (value === null || value === undefined || value === '') return '-'
   const number = Number(value)
   return Number.isFinite(number) ? number.toPrecision(4) : value
+}
+
+function recordResultText(row) {
+  if (Number(row.itemCount) <= 1) return resultText(row.calibrationResult)
+  const results = [
+    ['HCl', row.hclResult],
+    ['NaOH', row.naohResult],
+    ['EDTA', row.edtaResult],
+    ['AgNO3', row.agno3Result]
+  ].filter(([, value]) => value !== null && value !== undefined && value !== '')
+  return results.length ? results.map(([name, value]) => `${name} ${resultText(value)}`).join('；') : '-'
 }
 </script>
 
@@ -400,8 +486,8 @@ function resultText(value) {
   width: 130px;
 }
 
-.query-form :deep(.el-date-editor) {
-  width: 250px;
+.query-form :deep(.query-date-picker) {
+  width: 155px;
 }
 
 .table-wrap {
@@ -431,5 +517,9 @@ function resultText(value) {
 
 .form-control {
   width: 100%;
+}
+
+.legacy-tag {
+  margin-left: 8px;
 }
 </style>
