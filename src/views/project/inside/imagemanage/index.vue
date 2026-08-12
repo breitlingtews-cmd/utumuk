@@ -637,6 +637,8 @@ function handleType(filepath){
     case 'jpg':
     case 'jpeg':
     case 'png':
+    case 'heic':
+    case 'heif':
       return 1
     case 'mp4':
       return 2

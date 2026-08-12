@@ -13,6 +13,7 @@
       :before-remove="handleDelete"
       :show-file-list="true"
       :headers="headers"
+      :accept="uploadAccept"
       :file-list="fileList"
       :on-preview="handlePictureCardPreview"
       :class="{ hide: fileList.length >= limit }"
@@ -63,7 +64,7 @@ const props = defineProps({
   // 文件类型, 例如['png', 'jpg', 'jpeg']
   fileType: {
     type: Array,
-    default: () => ["png", "jpg", "jpeg"],
+    default: () => ["png", "jpg", "jpeg", "heic", "heif"],
   },
   // 是否显示提示
   isShowTip: {
@@ -84,6 +85,15 @@ const headers = ref({ Authorization: "Bearer " + getToken() });
 const fileList = ref([]);
 const showTip = computed(
   () => props.isShowTip && (props.fileType || props.fileSize)
+);
+const uploadAccept = computed(() => props.fileType.length
+  ? props.fileType.map(type => {
+    const normalizedType = String(type).trim();
+    return normalizedType.startsWith('.') || normalizedType.includes('/')
+      ? normalizedType
+      : `.${normalizedType}`;
+  }).join(',')
+  : 'image/*'
 );
 
 watch(() => props.modelValue, val => {
@@ -113,11 +123,12 @@ function handleBeforeUpload(file) {
   if (props.fileType.length) {
     let fileExtension = "";
     if (file.name.lastIndexOf(".") > -1) {
-      fileExtension = file.name.slice(file.name.lastIndexOf(".") + 1);
+      fileExtension = file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase();
     }
     isImg = props.fileType.some(type => {
-      if (file.type.indexOf(type) > -1) return true;
-      if (fileExtension && fileExtension.indexOf(type) > -1) return true;
+      const normalizedType = String(type).replace(/^\./, '').toLowerCase();
+      if (file.type && file.type.toLowerCase().includes(normalizedType)) return true;
+      if (fileExtension && fileExtension === normalizedType) return true;
       return false;
     });
   } else {

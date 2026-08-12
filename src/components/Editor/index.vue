@@ -8,6 +8,7 @@
       name="file"
       :show-file-list="false"
       :headers="headers"
+      accept=".jpg,.jpeg,.png,.svg,.heic,.heif"
       class="editor-img-uploader"
       v-if="type == 'url'"
     >
@@ -129,11 +130,12 @@ onMounted(() => {
 
 // 上传前校检格式和大小
 function handleBeforeUpload(file) {
-  const type = ["image/jpeg", "image/jpg", "image/png", "image/svg"];
-  const isJPG = type.includes(file.type);
+  const type = ["image/jpeg", "image/jpg", "image/png", "image/svg", "image/heic", "image/heif"];
+  const extension = file.name?.split('.').pop()?.toLowerCase();
+  const isJPG = type.includes(file.type) || ["jpg", "jpeg", "png", "svg", "heic", "heif"].includes(extension);
   //检验文件格式
   if (!isJPG) {
-    proxy.$modal.msgError(`图片格式错误!`);
+    proxy.$modal.msgError(`图片格式错误，请上传 jpg、jpeg、png、svg、heic 或 heif!`);
     return false;
   }
   // 校检文件大小

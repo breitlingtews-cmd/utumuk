@@ -123,6 +123,26 @@
       <el-button type="primary" :loading="headerConfigSaving" @click="submitHeaderConfig">保 存</el-button>
     </template>
   </el-dialog>
+
+  <el-dialog
+    v-model="originalExportDialogVisible"
+    title="导出原始记录"
+    width="440px"
+    :close-on-click-modal="false"
+  >
+    <el-form label-width="110px">
+      <el-form-item label="风化程度列">
+        <el-radio-group v-model="weatheringExportOption">
+          <el-radio label="exclude">不导出</el-radio>
+          <el-radio label="include">导出</el-radio>
+        </el-radio-group>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="originalExportDialogVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="originalExporting" @click="confirmOriginalExport">导 出</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -161,6 +181,8 @@ const uploading = ref(false)
 const uploadRef = ref(null)
 const uploadFile = ref(null)
 const originalExporting = ref(false)
+const originalExportDialogVisible = ref(false)
+const weatheringExportOption = ref('exclude')
 
 // 预览相关
 const previewing = ref(false)
@@ -208,7 +230,7 @@ const tableSettings = computed(() => ({
   rowHeights: 35,
   nestedHeaders: [
     [
-      { label: '基本信息', colspan: 5 },
+      { label: '基本信息', colspan: 6 },
       { label: '试验条件', colspan: 2 },
       { label: '加载方向尺寸', colspan: 3 },
       { label: '试样尺寸与质量', colspan: 4 },
@@ -216,7 +238,7 @@ const tableSettings = computed(() => ({
       ''
     ],
     [
-      '试样编号', '钻孔编号', '取样深度(m)', '野外定名', '岩石颜色',
+      '试样编号', '钻孔编号', '取样深度(m)', '野外定名', '岩石颜色', '风化程度',
       '试验类别(轴向，径向，不规则)', '试验状态',
       '加载点高度(mm)', '试样长(mm)', '试样宽(mm)',
       '破坏面高度(mm)', '破坏面宽度(mm)', '质量(g)', 'De(mm)',
@@ -230,6 +252,7 @@ const tableSettings = computed(() => ({
     { data: 'sampleDepth', width: 100, type: 'numeric' },
     { data: 'fieldName', width: 120 },
     { data: 'rockColor', width: 80 },
+    { data: 'weatheringDegree', width: 90 },
     { data: 'testType', width: 100 },
     { data: 'testState', width: 80 },
     { data: 'loadingPointHeight', width: 100, type: 'numeric' },
@@ -385,10 +408,16 @@ async function handleOriginalExport() {
     ElMessage.warning('请先选择项目')
     return
   }
+  weatheringExportOption.value = 'exclude'
+  originalExportDialogVisible.value = true
+}
+
+async function confirmOriginalExport() {
   originalExporting.value = true
   try {
-    const res = await exportRockPointLoadProjectOriginal()
+    const res = await exportRockPointLoadProjectOriginal(weatheringExportOption.value === 'include')
     if (res.code === 200 && res.data) {
+      originalExportDialogVisible.value = false
       window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
       ElMessage.success('原始记录已生成')
     } else {

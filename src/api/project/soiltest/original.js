@@ -258,10 +258,11 @@ export function importRockPointLoadOriginal(file, projectId, entrustId) {
 /**
  * 按当前项目导出岩石点荷载原始记录表
  */
-export function exportRockPointLoadProjectOriginal() {
+export function exportRockPointLoadProjectOriginal(includeWeatheringDegree = false) {
     return request({
         url: '/soil-test/original/rock-point-load/project-original-export',
         method: 'post',
+        params: { includeWeatheringDegree },
         timeout: 60000
     })
 }

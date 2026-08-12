@@ -20,6 +20,7 @@
           ref="imageUpload"
           :show-file-list="true"
           :headers="headers"
+          :accept="uploadAccept"
           :file-list="fileList"
           :on-preview="handlePictureCardPreview"
           :class="{ hide: (fileList.length >= limit)||readonly }">
@@ -119,7 +120,7 @@ const props = defineProps({
   },
   fileType:{
     type: Array,
-    default: () => ["png", "jpg", "jpeg","mp4"]
+    default: () => ["png", "jpg", "jpeg", "heic", "heif", "mp4"]
   },
   isShowTip:{
     type: Boolean,
@@ -128,6 +129,15 @@ const props = defineProps({
 })
 const showTip = computed(
     () => props.isShowTip&&(!props.readonly) && (props.fileType || props.fileSize)
+);
+const uploadAccept = computed(() => props.fileType.length
+    ? props.fileType.map(type => {
+      const normalizedType = String(type).trim();
+      return normalizedType.startsWith('.') || normalizedType.includes('/')
+          ? normalizedType
+          : `.${normalizedType}`;
+    }).join(',')
+    : 'image/*,video/*'
 );
 
 const { proxy } = getCurrentInstance();
@@ -173,6 +183,8 @@ function handleType(filepath){
     case 'jpg':
     case 'jpeg':
     case 'png':
+    case 'heic':
+    case 'heif':
       return 1
     case 'mp4':
       return 2
@@ -221,11 +233,12 @@ function handleBeforeUpload(file) {
   if (props.fileType.length) {
     let fileExtension = "";
     if (file.name.lastIndexOf(".") > -1) {
-      fileExtension = file.name.slice(file.name.lastIndexOf(".") + 1);
+      fileExtension = file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase();
     }
     isImg = props.fileType.some(type => {
-      if (file.type.indexOf(type) > -1) return true;
-      if (fileExtension && fileExtension.indexOf(type) > -1) return true;
+      const normalizedType = String(type).replace(/^\./, '').toLowerCase();
+      if (file.type && file.type.toLowerCase().includes(normalizedType)) return true;
+      if (fileExtension && fileExtension === normalizedType) return true;
       return false;
     });
   } else {

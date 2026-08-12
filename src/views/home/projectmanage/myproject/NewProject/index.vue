@@ -54,6 +54,7 @@
                   :on-success="handleAvatarSuccess"
                   :before-upload="beforeAvatarUpload"
                   :on-error="handleUploadError"
+                  accept=".jpg,.jpeg,.png,.heic,.heif"
               >
                 <img v-if="imageUrl" :src="imageUrl" style="width:60px;height:60px"  />
                 <SvgIcon v-else iconClass="plus" style=" margin: 6px; font-size: 20px" />
@@ -564,8 +565,11 @@ const handleAvatarSuccess = (response, uploadFile) => {
 
 const beforeAvatarUpload = (rawFile) => {
   proxy.$modal.loading("正在上传图片，请稍候...");
-  if (rawFile.type !== 'image/jpeg' && rawFile.type !== 'image/png') {
-    proxy.$message.warning('图片格式为: jpg png!')
+  const fileExtension = rawFile.name?.split('.').pop()?.toLowerCase();
+  const isSupportedImage = ['jpg', 'jpeg', 'png', 'heic', 'heif'].includes(fileExtension)
+    || ['image/jpeg', 'image/jpg', 'image/png', 'image/heic', 'image/heif'].includes(rawFile.type);
+  if (!isSupportedImage) {
+    proxy.$message.warning('图片格式为: jpg、jpeg、png、heic、heif!')
     proxy.$modal.closeLoading();
     return false
 
