@@ -736,6 +736,7 @@
           :lock-scroll="false"
           v-model="dialogMigrationVisible"
           width="30%"
+          @closed="resetMigrationProjectPicker"
       >
         <span style="font-size: 16px; color: #0084ff"
         >选择一个项目,将所选项目的标准层迁移到此项目中。</span
@@ -745,17 +746,39 @@
           <el-form-item label="项目名称" label-width="auto">
             <el-select
                 clearable
+                filterable
+                remote
+                reserve-keyword
+                remote-show-suffix
                 v-model="projectId4Migration"
-                placeholder="请选择项目名称"
-                style="width: 160px"
+                placeholder="请输入项目名称搜索"
+                popper-class="migration-project-select-popper"
+                :remote-method="searchMigrationProjects"
+                :loading="migrationProjectLoading"
+                style="width: min(420px, 100%)"
+                @visible-change="handleMigrationSelectVisibleChange"
             >
               <el-option
                   v-for="item in projectList"
-                  :key="item.projectId"
+                  :key="item.id"
                   :label="item.projectName"
                   :value="item.id"
               >
               </el-option>
+              <el-option
+                  v-if="migrationProjectLoading && projectList.length"
+                  key="migration-project-loading"
+                  label="正在加载..."
+                  value="migration-project-loading"
+                  disabled
+              />
+              <el-option
+                  v-else-if="projectList.length && !migrationProjectHasMore"
+                  key="migration-project-no-more"
+                  label="没有更多项目"
+                  value="migration-project-no-more"
+                  disabled
+              />
             </el-select>
           </el-form-item>
         </el-form>
@@ -1050,6 +1073,13 @@ const projectId = computed(() => useProjectStore().id)
 
 // const projectId = ref(1)
 const projectId4Migration = ref('')
+const migrationProjectLoading = ref(false)
+const migrationProjectHasMore = ref(false)
+const migrationProjectPage = ref(1)
+const migrationProjectPageSize = 20
+const migrationProjectTotal = ref(0)
+const migrationProjectLoadedCount = ref(0)
+const migrationProjectKeyword = ref('')
 const level = ref(1)
 const dialogimageUrl = ref('')
 const dialogimageUrls = ref([])
@@ -1391,16 +1421,135 @@ const insertImagHandleChange = (file, fileList) => {
   insertImgFiles.value.push(file)
 }
 
-const openMigrationDialog = () => {
-  dialogMigrationVisible.value = true
-  getProjectList().then((res) => {
-    if (res.code === 200) {
-      projectList.value = res.rows.filter(project => project.id !== projectId.value);
-      console.log('projectList.value', projectList.value)
+let migrationProjectRequestId = 0
+let migrationProjectSearchTimer = null
+let migrationProjectDropdown = null
+let migrationProjectDropdownTimer = null
+
+const mergeMigrationProjects = (rows, reset) => {
+  const projectMap = new Map()
+  const source = reset ? rows : [...projectList.value, ...rows]
+  source.forEach(item => {
+    if (item.id && item.id !== projectId.value) {
+      projectMap.set(item.id, item)
     }
   })
-
+  projectList.value = Array.from(projectMap.values())
 }
+
+const loadMigrationProjects = async ({reset = false, keyword = migrationProjectKeyword.value} = {}) => {
+  const normalizedKeyword = (keyword || '').trim()
+  if (!reset && (migrationProjectLoading.value || !migrationProjectHasMore.value)) {
+    return
+  }
+
+  const pageNum = reset ? 1 : migrationProjectPage.value + 1
+  if (reset) {
+    migrationProjectKeyword.value = normalizedKeyword
+    migrationProjectPage.value = 1
+    migrationProjectTotal.value = 0
+    migrationProjectLoadedCount.value = 0
+    migrationProjectHasMore.value = false
+    projectList.value = []
+  }
+
+  const requestId = ++migrationProjectRequestId
+  migrationProjectLoading.value = true
+  try {
+    const res = await getProjectList({
+      projectNameFuzzy: normalizedKeyword || undefined,
+      pageNum,
+      pageSize: migrationProjectPageSize,
+      orderByColumn: 'projectName',
+      isAsc: 'asc'
+    })
+    if (requestId !== migrationProjectRequestId || res.code !== 200) {
+      return
+    }
+
+    const rows = Array.isArray(res.rows) ? res.rows : []
+    migrationProjectPage.value = pageNum
+    migrationProjectTotal.value = Number(res.total) || 0
+    migrationProjectLoadedCount.value = reset
+        ? rows.length
+        : migrationProjectLoadedCount.value + rows.length
+    mergeMigrationProjects(rows, reset)
+    migrationProjectHasMore.value = migrationProjectLoadedCount.value < migrationProjectTotal.value
+  } finally {
+    if (requestId === migrationProjectRequestId) {
+      migrationProjectLoading.value = false
+    }
+  }
+}
+
+const searchMigrationProjects = (query) => {
+  clearTimeout(migrationProjectSearchTimer)
+  migrationProjectSearchTimer = setTimeout(() => {
+    loadMigrationProjects({reset: true, keyword: query})
+  }, 300)
+}
+
+const loadMoreMigrationProjects = () => {
+  return loadMigrationProjects()
+}
+
+const handleMigrationProjectScroll = (event) => {
+  const target = event.target
+  if (target.scrollHeight - target.scrollTop - target.clientHeight <= 24) {
+    loadMoreMigrationProjects()
+  }
+}
+
+const detachMigrationProjectScroll = () => {
+  clearTimeout(migrationProjectDropdownTimer)
+  if (migrationProjectDropdown) {
+    migrationProjectDropdown.removeEventListener('scroll', handleMigrationProjectScroll)
+    migrationProjectDropdown = null
+  }
+}
+
+const attachMigrationProjectScroll = () => {
+  detachMigrationProjectScroll()
+  migrationProjectDropdownTimer = setTimeout(() => {
+    const dropdowns = document.querySelectorAll(
+        '.migration-project-select-popper .el-select-dropdown__wrap'
+    )
+    migrationProjectDropdown = dropdowns[dropdowns.length - 1] || null
+    migrationProjectDropdown?.addEventListener('scroll', handleMigrationProjectScroll)
+  })
+}
+
+const handleMigrationSelectVisibleChange = (visible) => {
+  if (visible) {
+    nextTick(attachMigrationProjectScroll)
+  } else {
+    detachMigrationProjectScroll()
+  }
+}
+
+const resetMigrationProjectPicker = () => {
+  clearTimeout(migrationProjectSearchTimer)
+  detachMigrationProjectScroll()
+  migrationProjectRequestId++
+  migrationProjectLoading.value = false
+  migrationProjectKeyword.value = ''
+  migrationProjectPage.value = 1
+  migrationProjectTotal.value = 0
+  migrationProjectLoadedCount.value = 0
+  migrationProjectHasMore.value = false
+  projectList.value = []
+}
+
+const openMigrationDialog = () => {
+  clearTimeout(migrationProjectSearchTimer)
+  projectId4Migration.value = ''
+  dialogMigrationVisible.value = true
+  loadMigrationProjects({reset: true, keyword: ''})
+}
+
+onBeforeUnmount(() => {
+  resetMigrationProjectPicker()
+})
 
 const handleMigration = () => {
   if (!projectId.value) {

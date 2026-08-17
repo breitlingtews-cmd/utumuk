@@ -86,13 +86,14 @@ export function deleteDrillingRig(ids) {
 }
 
 // 查询项目列表
-export function getProjectList() {
+export function getProjectList(query = {}) {
     return request({
         url: '/project/project/list',
         method: 'get',
         params: {
             pageSize: 10000,
-            pageNum: 1
+            pageNum: 1,
+            ...query
         }
     })
 }
