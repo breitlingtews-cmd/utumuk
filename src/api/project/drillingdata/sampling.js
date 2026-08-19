@@ -33,3 +33,11 @@ export function matchStratum(data) {
         data: data
     })
 }
+
+export function getNextSamplingCode(params) {
+    return request({
+        url: '/borehole/sampling/nextSamplingCode',
+        method: 'get',
+        params
+    })
+}

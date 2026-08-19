@@ -79,11 +79,11 @@ export function listSampingByProjectId(query) {
 }
 
 // 查询项目下所有钻孔取样（不依赖委托，直接查 zk_sampling + zk_design）
-export function listAllSampingByProjectId(projectId) {
+export function listAllSampingByProjectId(projectId, includeTemporary = false) {
   return request({
     url: '/soil-test/entrust-samping/listAllByProjectId',
     method: 'get',
-    params: { projectId, pageNum: 1, pageSize: 99999 }
+    params: { projectId, includeTemporary, pageNum: 1, pageSize: 99999 }
   })
 }
 

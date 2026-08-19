@@ -57,8 +57,10 @@
       <el-table v-loading="loading" :data="records" border stripe height="100%">
         <el-table-column prop="preparationDate" label="配制日期" width="118" align="center" />
         <el-table-column prop="solutionName" label="溶液名称" min-width="190" show-overflow-tooltip />
-        <el-table-column label="配制浓度（mol/L）" min-width="150" align="center">
-          <template #default="{ row }">{{ valueText(row.preparedConcentration) }}</template>
+        <el-table-column label="配制浓度" min-width="170" align="center">
+          <template #default="{ row }">
+            {{ concentrationText(row.preparedConcentration, row.concentrationUnit, true) }}
+          </template>
         </el-table-column>
         <el-table-column label="是否标定" width="98" align="center">
           <template #default="{ row }">
@@ -67,8 +69,10 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="标定浓度（mol/L）" min-width="150" align="center">
-          <template #default="{ row }">{{ valueText(row.standardizedConcentration) }}</template>
+        <el-table-column label="标定浓度" min-width="170" align="center">
+          <template #default="{ row }">
+            {{ concentrationText(row.standardizedConcentration, row.concentrationUnit) }}
+          </template>
         </el-table-column>
         <el-table-column prop="operatorName" label="操作人" width="120" align="center" show-overflow-tooltip />
         <el-table-column prop="remark" label="备注" min-width="180" show-overflow-tooltip />
@@ -118,16 +122,19 @@
         <el-form-item label="溶液名称" prop="solutionName">
           <el-input v-model="form.solutionName" maxlength="100" placeholder="请输入溶液名称" />
         </el-form-item>
-        <el-form-item label="配制浓度">
-          <div class="number-with-unit">
-            <el-input-number
+        <el-form-item label="配制浓度" prop="preparedConcentration">
+          <div class="concentration-with-unit">
+            <el-input
               v-model="form.preparedConcentration"
-              :controls="false"
-              :min="0"
-              :precision="10"
-              placeholder="请输入配制浓度"
+              type="text"
+              maxlength="50"
+              :disabled="form.concentrationUnit === UNIT_NONE"
+              :placeholder="form.concentrationUnit === UNIT_NONE ? '固体指示剂无需填写浓度' : '请输入配制浓度'"
             />
-            <span>mol/L</span>
+            <el-select v-model="form.concentrationUnit" class="unit-select" @change="handleUnitChange">
+              <el-option v-for="option in unitOptions" :key="option.value"
+                         :label="option.label" :value="option.value" />
+            </el-select>
           </div>
         </el-form-item>
         <el-form-item label="是否标定">
@@ -137,19 +144,19 @@
             inactive-value="0"
             active-text="是"
             inactive-text="否"
+            :disabled="form.concentrationUnit === UNIT_NONE"
             @change="handleStandardizedChange"
           />
         </el-form-item>
         <el-form-item v-if="form.standardized === '1'" label="标定浓度" prop="standardizedConcentration">
-          <div class="number-with-unit">
-            <el-input-number
+          <div class="concentration-with-unit">
+            <el-input
               v-model="form.standardizedConcentration"
-              :controls="false"
-              :min="0"
-              :precision="10"
+              type="text"
+              maxlength="50"
               placeholder="请输入标定浓度"
             />
-            <span>mol/L</span>
+            <span class="unit-text">{{ unitLabel(form.concentrationUnit) }}</span>
           </div>
         </el-form-item>
         <el-form-item label="备注">
@@ -185,6 +192,14 @@ const records = ref([])
 const total = ref(0)
 const formVisible = ref(false)
 const formRef = ref(null)
+const UNIT_MOL_L = 'MOL_L'
+const UNIT_NONE = 'NONE'
+const unitOptions = [
+  { label: 'mol/L', value: UNIT_MOL_L },
+  { label: 'g/L', value: 'G_L' },
+  { label: '——（固体指示剂）', value: UNIT_NONE }
+]
+const concentrationPattern = /^\d+(?:\.\d+)?$/
 
 const queryParams = reactive({
   pageNum: 1,
@@ -199,7 +214,8 @@ const form = reactive(defaultForm())
 const rules = {
   preparationDate: [{ required: true, message: '请选择配制日期', trigger: 'change' }],
   solutionName: [{ required: true, message: '请输入溶液名称', trigger: 'blur' }],
-  standardizedConcentration: [{ required: true, message: '请输入标定浓度', trigger: 'change' }]
+  preparedConcentration: [{ validator: validateOptionalConcentration, trigger: 'blur' }],
+  standardizedConcentration: [{ validator: validateRequiredConcentration, trigger: 'blur' }]
 }
 
 onMounted(getList)
@@ -209,9 +225,10 @@ function defaultForm() {
     id: '',
     preparationDate: formatToday(),
     solutionName: '',
-    preparedConcentration: null,
+    preparedConcentration: '',
+    concentrationUnit: UNIT_MOL_L,
     standardized: '0',
-    standardizedConcentration: null,
+    standardizedConcentration: '',
     remark: ''
   }
 }
@@ -280,14 +297,42 @@ function openCreate() {
 async function openEdit(row) {
   const res = await getSolutionPreparation(row.id)
   Object.assign(form, defaultForm(), res.data, {
-    standardized: String(res.data?.standardized ?? '0')
+    standardized: String(res.data?.standardized ?? '0'),
+    concentrationUnit: res.data?.concentrationUnit || UNIT_MOL_L
   })
   formVisible.value = true
   formRef.value?.clearValidate()
 }
 
 function handleStandardizedChange(value) {
-  if (value !== '1') form.standardizedConcentration = null
+  if (value !== '1') form.standardizedConcentration = ''
+}
+
+function handleUnitChange(value) {
+  if (value !== UNIT_NONE) return
+  form.preparedConcentration = ''
+  form.standardized = '0'
+  form.standardizedConcentration = ''
+  formRef.value?.clearValidate(['preparedConcentration', 'standardizedConcentration'])
+}
+
+function validPositiveConcentration(value) {
+  const text = String(value ?? '').trim()
+  return concentrationPattern.test(text) && /[1-9]/.test(text)
+}
+
+function validateOptionalConcentration(rule, value, callback) {
+  if (form.concentrationUnit === UNIT_NONE || String(value ?? '').trim() === '') {
+    callback()
+    return
+  }
+  if (validPositiveConcentration(value)) callback()
+  else callback(new Error('配制浓度必须是有效的正数'))
+}
+
+function validateRequiredConcentration(rule, value, callback) {
+  if (validPositiveConcentration(value)) callback()
+  else callback(new Error('标定浓度必须是有效的正数'))
 }
 
 async function saveRecord() {
@@ -296,7 +341,15 @@ async function saveRecord() {
   saving.value = true
   try {
     const payload = { ...form }
-    if (payload.standardized !== '1') payload.standardizedConcentration = null
+    payload.preparedConcentration = String(payload.preparedConcentration ?? '').trim() || null
+    payload.standardizedConcentration = String(payload.standardizedConcentration ?? '').trim() || null
+    if (payload.concentrationUnit === UNIT_NONE) {
+      payload.preparedConcentration = null
+      payload.standardized = '0'
+      payload.standardizedConcentration = null
+    } else if (payload.standardized !== '1') {
+      payload.standardizedConcentration = null
+    }
     if (payload.id) {
       await updateSolutionPreparation(payload)
     } else {
@@ -336,8 +389,13 @@ async function exportRecords() {
   }
 }
 
-function valueText(value) {
-  return value === null || value === undefined || value === '' ? '-' : value
+function unitLabel(unit) {
+  return unitOptions.find(option => option.value === unit)?.label || 'mol/L'
+}
+
+function concentrationText(value, unit, prepared = false) {
+  if (unit === UNIT_NONE) return prepared ? '——' : '-'
+  return value === null || value === undefined || value === '' ? '-' : `${value} ${unitLabel(unit)}`
 }
 </script>
 
@@ -380,19 +438,22 @@ function valueText(value) {
 }
 
 .form-control,
-.number-with-unit,
-.number-with-unit :deep(.el-input-number) {
+.concentration-with-unit {
   width: 100%;
 }
 
-.number-with-unit {
+.concentration-with-unit {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
+  grid-template-columns: minmax(0, 1fr) 144px;
   align-items: center;
   gap: 8px;
 }
 
-.number-with-unit span {
+.unit-select {
+  width: 144px;
+}
+
+.unit-text {
   color: #909399;
 }
 </style>

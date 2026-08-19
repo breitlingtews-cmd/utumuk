@@ -150,11 +150,17 @@
     <el-dialog v-model="createVisible" title="新建标准溶液标定记录" width="560px" :close-on-click-modal="false">
       <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="96px">
         <el-form-item label="标定溶液" prop="solutionSelection">
-          <el-select v-model="createForm.solutionSelection" placeholder="请选择标定溶液" class="form-control">
-            <el-option v-for="definition in definitions" :key="definition.id"
-                       :label="definition.solutionName" :value="definition.id" />
-            <el-option label="新建自定义溶液" :value="CUSTOM_SOLUTION" />
-          </el-select>
+          <div class="definition-field">
+            <el-select v-model="createForm.solutionSelection" placeholder="请选择标定溶液" class="form-control">
+              <el-option v-for="definition in definitions" :key="definition.id"
+                         :label="definition.solutionName" :value="definition.id" />
+              <el-option label="新建自定义溶液" :value="CUSTOM_SOLUTION" />
+            </el-select>
+            <el-button v-if="customDefinitions.length" link type="primary" :icon="Delete"
+                       @click="definitionManagerVisible = true">
+              管理自定义溶液
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item v-if="createForm.solutionSelection === CUSTOM_SOLUTION"
                       label="溶液名称" prop="customSolutionName">
@@ -179,6 +185,25 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="definitionManagerVisible" title="管理自定义溶液" width="520px"
+               append-to-body :close-on-click-modal="false">
+      <el-table v-if="customDefinitions.length" :data="customDefinitions" border>
+        <el-table-column prop="solutionName" label="溶液名称" min-width="260" show-overflow-tooltip />
+        <el-table-column label="操作" width="100" align="center">
+          <template #default="{ row }">
+            <el-button link type="danger" :icon="Delete"
+                       :loading="deletingDefinitionId === row.id"
+                       :disabled="Boolean(deletingDefinitionId)"
+                       @click="removeCustomDefinition(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-empty v-else description="暂无自定义溶液" :image-size="72" />
+      <template #footer>
+        <el-button @click="definitionManagerVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <CalibrationEditor
       v-model="editorVisible"
       :record-id="currentRecordId"
@@ -188,7 +213,7 @@
 </template>
 
 <script setup>
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import {
   CircleClose,
   Delete,
@@ -204,6 +229,7 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   addSolutionCalibration,
+  deleteCustomSolutionDefinition,
   deleteSolutionCalibration,
   exportSolutionCalibrations,
   exportSolutionCalibration,
@@ -224,10 +250,14 @@ const definitions = ref([])
 const selectedIds = ref([])
 const total = ref(0)
 const createVisible = ref(false)
+const definitionManagerVisible = ref(false)
 const editorVisible = ref(false)
 const currentRecordId = ref('')
 const createFormRef = ref(null)
+const deletingDefinitionId = ref('')
 const CUSTOM_SOLUTION = '__CUSTOM__'
+const customDefinitions = computed(() => definitions.value
+  .filter(definition => String(definition.builtIn) !== '1'))
 
 const queryParams = reactive({
   pageNum: 1,
@@ -308,10 +338,42 @@ function validateDateRange() {
 
 async function openCreate() {
   Object.assign(createForm, defaultCreateForm())
-  const res = await getSolutionDefinitions()
-  definitions.value = res.data || []
+  await loadDefinitions()
   createVisible.value = true
   createFormRef.value?.clearValidate()
+}
+
+async function loadDefinitions() {
+  const res = await getSolutionDefinitions()
+  definitions.value = res.data || []
+}
+
+async function removeCustomDefinition(definition) {
+  if (deletingDefinitionId.value) return
+  try {
+    await ElMessageBox.confirm(
+      `确认删除自定义溶液“${definition.solutionName}”？删除后仅从后续下拉选项中移除，已有标定记录仍会保留。`,
+      '删除自定义溶液',
+      {
+        type: 'warning',
+        confirmButtonText: '确认删除',
+        cancelButtonText: '取消'
+      }
+    )
+  } catch (error) {
+    return
+  }
+  deletingDefinitionId.value = definition.id
+  try {
+    await deleteCustomSolutionDefinition(definition.id)
+    if (createForm.solutionSelection === definition.id) {
+      createForm.solutionSelection = ''
+    }
+    await loadDefinitions()
+    ElMessage.success('删除成功')
+  } finally {
+    deletingDefinitionId.value = ''
+  }
 }
 
 async function createRecord() {
@@ -517,6 +579,15 @@ function recordResultText(row) {
 
 .form-control {
   width: 100%;
+}
+
+.definition-field {
+  width: 100%;
+}
+
+.definition-field .el-button {
+  margin-top: 4px;
+  padding-left: 0;
 }
 
 .legacy-tag {

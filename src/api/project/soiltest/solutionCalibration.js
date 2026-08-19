@@ -12,6 +12,10 @@ export function getSolutionDefinitions() {
   return request({ url: '/soil-test/solution-calibration/definitions', method: 'get' })
 }
 
+export function deleteCustomSolutionDefinition(id) {
+  return request({ url: `/soil-test/solution-calibration/definitions/${id}`, method: 'delete' })
+}
+
 export function listSolutionCalibrationResults(query) {
   return request({ url: '/soil-test/solution-calibration/results', method: 'get', params: query })
 }

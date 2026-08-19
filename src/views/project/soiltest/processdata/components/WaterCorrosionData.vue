@@ -26,6 +26,10 @@
           :prefix-icon="Search"
           @input="handleSearch"
         />
+        <div class="temporary-actions">
+          <el-button type="primary" plain :icon="Plus" @click="temporaryDialogRef?.openCreate()">新增临时取样</el-button>
+          <el-button plain :icon="Clock" @click="temporaryDialogRef?.openManage()">待转正式</el-button>
+        </div>
         <el-button
           type="success"
           plain
@@ -50,6 +54,7 @@
               <el-icon v-if="data.type === 'drillHole'" class="node-icon"><Location /></el-icon>
               <el-icon v-else class="node-icon"><Document /></el-icon>
               <span>{{ node.label }}</span>
+              <el-tag v-if="data.data?.temporary" size="small" type="warning" effect="plain">临时</el-tag>
             </span>
           </template>
         </el-tree>
@@ -66,7 +71,11 @@
             <div class="tab-content">
               <div class="info-header">
                 <h3>取样信息</h3>
-                <el-tag type="primary">{{ selectedSample.sampingCode }}</el-tag>
+                <div class="header-actions">
+                  <el-tag v-if="selectedSample.temporary" type="warning">临时取样</el-tag>
+                  <el-tag type="primary">{{ selectedSample.sampingCode }}</el-tag>
+                  <el-button v-if="selectedSample.temporary" type="success" size="small" @click="temporaryDialogRef?.openConvert(selectedSample)">补全并转正式</el-button>
+                </div>
               </div>
               <el-descriptions :column="2" border>
                 <el-descriptions-item label="钻孔编号">{{ selectedSample.zkCode }}</el-descriptions-item>
@@ -199,6 +208,14 @@
   </div>
 
   <SolutionCalibrationPicker ref="calibrationPickerRef" @select="applyCalibrationConcentration" />
+  <TemporarySamplingDialog
+    ref="temporaryDialogRef"
+    :project-id="projectStore.id"
+    business-type="WATER_CORROSION"
+    default-sampling-type="水样"
+    @changed="handleTemporaryChanged"
+    @created="handleTemporaryCreated"
+  />
 
   <!-- 全屏预览组件 -->
   <r-preview v-if="documentServerUrl" ref="previewRef" :baseUrl="documentServerUrl"></r-preview>
@@ -226,6 +243,12 @@
       <el-form-item label="试验日期">
         <el-input v-model="headerConfigForm.testDate" placeholder="例如：2026.06.10" maxlength="20" />
       </el-form-item>
+      <el-form-item label="执行标准">
+        <el-radio-group v-model="headerConfigForm.executionStandard">
+          <el-radio label="NB_T_35052_2015">NB/T 35052-2015</el-radio>
+          <el-radio label="TB_10104_2003">TB 10104-2003</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="试验编号">
         <el-input v-model="headerConfigForm.testNumber" maxlength="255" />
       </el-form-item>
@@ -252,9 +275,10 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Location, Document, Edit, Check, Close, Plus, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
+import { Search, Location, Document, Edit, Check, Close, Plus, Clock, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
 import CompanySelect from '@/components/CompanySelect'
 import SolutionCalibrationPicker from './SolutionCalibrationPicker.vue'
+import TemporarySamplingDialog from './TemporarySamplingDialog.vue'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
@@ -280,6 +304,7 @@ import 'handsontable/dist/handsontable.full.css'
 import { registerAllModules } from 'handsontable/registry'
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import useProjectStore from '@/store/modules/project'
+import { edtaEquivalentConcentration } from '@/utils/solutionCalibration'
 
 registerAllModules()
 registerLanguageDictionary(zhCN)
@@ -317,6 +342,7 @@ const processData = ref(null)
 const formData = ref({})
 const isEditing = ref(false)
 const calibrationPickerRef = ref(null)
+const temporaryDialogRef = ref(null)
 
 async function handleProjectOriginalExport() {
   originalExporting.value = true
@@ -387,7 +413,8 @@ const headerConfigForm = ref({
   sampleNumber: '',
   boreholeCode: '',
   sampleSource: '',
-  sampleDepth: ''
+  sampleDepth: '',
+  executionStandard: 'NB_T_35052_2015'
 })
 
 // Handsontable 相关
@@ -778,7 +805,7 @@ async function fetchSampleData() {
       if (res.code === 200) rows = res.rows || []
     } else {
       // 无委托：查项目下所有钻孔取样（zk_sampling + zk_design）
-      const res = await listAllSampingByProjectId(projectStore.id)
+      const res = await listAllSampingByProjectId(projectStore.id, true)
       if (res.code === 200) rows = res.rows || []
     }
     allSamples.value = rows
@@ -926,7 +953,8 @@ function handleSearch() {}
 function handleNodeClick(nodeData) {
   if (nodeData.type === 'sample') {
     selectedSample.value = nodeData.data
-    fetchBatchInfo(nodeData.data.entrustId, nodeData.data.id)
+    if (nodeData.data.temporary) batchList.value = []
+    else fetchBatchInfo(nodeData.data.entrustId, nodeData.data.id)
     // 如果当前在过程数据tab，加载过程数据
     if (activeTab.value === 'processData') {
       fetchProcessData()
@@ -945,6 +973,23 @@ function startEdit() {
   formData.value = { ...processData.value }
   isEditing.value = true
   refreshTableData()
+}
+
+async function handleTemporaryChanged() {
+  const selectedId = getSamplingId()
+  await fetchSampleData()
+  if (selectedId) selectedSample.value = allSamples.value.find(item => getSamplingId(item) === selectedId) || null
+}
+
+async function handleTemporaryCreated(created) {
+  selectedEntrustId.value = null
+  await fetchSampleData()
+  selectedSample.value = allSamples.value.find(item => getSamplingId(item) === created?.id) || null
+  if (selectedSample.value) {
+    activeTab.value = 'processData'
+    await fetchProcessData()
+    if (!processData.value) createNewProcessData()
+  }
 }
 
 function openCalibrationPicker() {
@@ -972,7 +1017,7 @@ function calibrationNumber(value) {
 function applyCalibrationConcentration(record) {
   const hcl = calibrationNumber(record.hclResult)
   const naoh = calibrationNumber(record.naohResult)
-  const edta = calibrationNumber(record.edtaResult)
+  const edta = edtaEquivalentConcentration(record.edtaResult)
   const agno3 = calibrationNumber(record.agno3Result)
   if ([hcl, naoh, edta, agno3].some(value => value === null)) {
     ElMessage.warning('该标定记录结果不完整')
@@ -1345,7 +1390,7 @@ function calcNh4ContentByAbsorbance(absorbance) {
     return null
   }
   const adjustedA = parseFloat(absorbance) - getNh4BlankV2()
-  return parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(4))
+  return parseFloat(((adjustedA + 0.0034) / 0.3934).toFixed(3))
 }
 
 function calcNh4AbsorbanceByContent(content) {
@@ -1664,7 +1709,7 @@ function getContentMgL(key) {
       // 含量 = (吸光度 - 空白V₂ + 0.0034) / 0.3934
       const absorbance2 = formData.value.nh4Absorbance
       if (absorbance2 == null) return ''
-      return calcNh4ContentByAbsorbance(absorbance2)?.toFixed(4) || ''
+      return calcNh4ContentByAbsorbance(absorbance2)?.toFixed(3) || ''
     
     default:
       return ''
@@ -1765,7 +1810,8 @@ async function handleHeaderConfig() {
         sampleNumber: res.data.sampleNumber || '',
         boreholeCode: res.data.boreholeCode || '',
         sampleSource: res.data.sampleSource || '',
-        sampleDepth: res.data.sampleDepth || ''
+        sampleDepth: res.data.sampleDepth || '',
+        executionStandard: res.data.executionStandard || 'NB_T_35052_2015'
       }
       headerConfigDialogVisible.value = true
     } else {
@@ -1860,6 +1906,18 @@ async function openRPreview(filePath) {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.temporary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .el-button {
+    width: 100%;
+    height: 32px;
+    margin-left: 0;
+  }
 }
 
 .filter-item {

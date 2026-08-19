@@ -26,6 +26,10 @@
           :prefix-icon="Search"
           @input="handleSearch"
         />
+        <div class="temporary-actions">
+          <el-button type="primary" plain :icon="Plus" @click="temporaryDialogRef?.openCreate()">新增临时取样</el-button>
+          <el-button plain :icon="Clock" @click="temporaryDialogRef?.openManage()">待转正式</el-button>
+        </div>
         <el-button
           type="success"
           plain
@@ -50,6 +54,7 @@
               <el-icon v-if="data.type === 'drillHole'" class="node-icon"><Location /></el-icon>
               <el-icon v-else class="node-icon"><Document /></el-icon>
               <span>{{ node.label }}</span>
+              <el-tag v-if="data.data?.temporary" size="small" type="warning" effect="plain">临时</el-tag>
             </span>
           </template>
         </el-tree>
@@ -66,7 +71,11 @@
             <div class="tab-content">
               <div class="info-header">
                 <h3>取样信息</h3>
-                <el-tag type="primary">{{ selectedSample.sampingCode }}</el-tag>
+                <div class="header-actions">
+                  <el-tag v-if="selectedSample.temporary" type="warning">临时取样</el-tag>
+                  <el-tag type="primary">{{ selectedSample.sampingCode }}</el-tag>
+                  <el-button v-if="selectedSample.temporary" type="success" size="small" @click="temporaryDialogRef?.openConvert(selectedSample)">补全并转正式</el-button>
+                </div>
               </div>
               <el-descriptions :column="2" border>
                 <el-descriptions-item label="钻孔编号">{{ selectedSample.zkCode }}</el-descriptions-item>
@@ -184,13 +193,14 @@
                       <div class="basic-title">风干试样含水率</div>
                       <div class="basic-grid moisture-grid">
                         <label>湿土重（含盒）g</label>
-                        <el-input-number v-model="formData.wetSoilBoxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <el-input-number v-model="formData.wetSoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
                         <label>干土重（含盒）g</label>
-                        <el-input-number v-model="formData.drySoilBoxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <el-input-number v-model="formData.drySoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
                         <label>盒重 g</label>
-                        <el-input-number v-model="formData.boxWeight" :controls="false" :precision="4" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                        <el-input-number v-model="formData.boxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
                         <label>含水率ω（%）</label>
-                        <el-input :model-value="waterContentDisplay" disabled />
+                        <el-input-number v-model="formData.waterContent" :controls="false" :precision="1"
+                                         :disabled="!isEditing" @change="syncManualWaterContent" />
                       </div>
                     </div>
                   </div>
@@ -215,6 +225,14 @@
   </div>
 
   <SolutionCalibrationPicker ref="calibrationPickerRef" @select="applyCalibrationConcentration" />
+  <TemporarySamplingDialog
+    ref="temporaryDialogRef"
+    :project-id="projectStore.id"
+    business-type="SOIL_SOLUBLE_SALT"
+    default-sampling-type="土样"
+    @changed="handleTemporaryChanged"
+    @created="handleTemporaryCreated"
+  />
 
 
   <!-- 全屏预览组件 -->
@@ -243,6 +261,13 @@
       <el-form-item label="试验日期">
         <el-input v-model="headerConfigForm.testDate" placeholder="例如：2026.05.09" maxlength="20" />
       </el-form-item>
+      <el-form-item label="执行标准">
+        <el-radio-group v-model="headerConfigForm.executionStandard">
+          <el-radio label="GB_T_50123_2019">GB/T 50123-2019</el-radio>
+          <el-radio label="JTG_3430_2020">JTG 3430-2020</el-radio>
+          <el-radio label="TB_10102_2010">TB 10102-2010</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="试验编号">
         <el-input v-model="headerConfigForm.testNumber" maxlength="255" />
       </el-form-item>
@@ -266,9 +291,10 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Location, Document, Edit, Check, Close, Plus, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
+import { Search, Location, Document, Edit, Check, Close, Plus, Clock, Delete, DataAnalysis, Download } from '@element-plus/icons-vue'
 import CompanySelect from '@/components/CompanySelect'
 import SolutionCalibrationPicker from './SolutionCalibrationPicker.vue'
+import TemporarySamplingDialog from './TemporarySamplingDialog.vue'
 import { listSampingByProjectId, listAllSampingByProjectId } from '@/api/project/soiltest/entrustsamping.js'
 import { listEntrust } from '@/api/project/soiltest/entrust'
 import { listBatch, listBatchBySamplingId } from '@/api/project/soiltest/batch'
@@ -294,6 +320,7 @@ import 'handsontable/dist/handsontable.full.css'
 import { registerAllModules } from 'handsontable/registry'
 import { registerLanguageDictionary, zhCN } from 'handsontable/i18n'
 import useProjectStore from '@/store/modules/project'
+import { edtaEquivalentConcentration } from '@/utils/solutionCalibration'
 
 registerAllModules()
 registerLanguageDictionary(zhCN)
@@ -331,7 +358,7 @@ const processData = ref(null)
 const formData = ref({})
 const isEditing = ref(false)
 const calibrationPickerRef = ref(null)
-const waterContentDisplay = computed(() => calculateWaterContent() ?? formData.value.waterContent ?? '')
+const temporaryDialogRef = ref(null)
 
 async function handleProjectOriginalExport() {
   originalExporting.value = true
@@ -380,11 +407,39 @@ function calculateWaterContent() {
   const wetSoil = Number(wetSoilBoxWeight) - Number(boxWeight)
   const drySoil = Number(drySoilBoxWeight) - Number(boxWeight)
   if (!Number.isFinite(wetSoil) || !Number.isFinite(drySoil) || drySoil <= 0 || wetSoil < drySoil) return null
-  return Number((((wetSoil - drySoil) / drySoil) * 100).toFixed(4))
+  return Number((((wetSoil - drySoil) / drySoil) * 100).toFixed(1))
 }
 
 function syncBasicMeasurements() {
+  normalizeMoistureValues(formData.value, false)
   formData.value.waterContent = calculateWaterContent()
+  refreshTableData()
+}
+
+function syncManualWaterContent() {
+  normalizeMoistureValues(formData.value)
+  refreshTableData()
+}
+
+function normalizeMoistureValues(target, includeWaterContent = true) {
+  if (!target) return
+  normalizeMoistureField(target, 'wetSoilBoxWeight', 2)
+  normalizeMoistureField(target, 'drySoilBoxWeight', 2)
+  normalizeMoistureField(target, 'boxWeight', 2)
+  if (includeWaterContent) normalizeMoistureField(target, 'waterContent', 1)
+}
+
+function normalizeMoistureField(target, key, digits) {
+  const value = target[key]
+  if (value === null || value === undefined || value === '') return
+  const number = Number(value)
+  if (Number.isFinite(number)) target[key] = Number(number.toFixed(digits))
+}
+
+function fixedDecimalValue(value, digits) {
+  if (value === null || value === undefined || value === '') return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number.toFixed(digits) : null
 }
 
 // 试验者和校核者选择相关
@@ -415,7 +470,8 @@ const headerConfigForm = ref({
   sampleNumber: '',
   boreholeCode: '',
   sampleSource: '',
-  sampleDepth: ''
+  sampleDepth: '',
+  executionStandard: 'GB_T_50123_2019'
 })
 
 // Handsontable 相关
@@ -455,7 +511,7 @@ function buildTableData() {
       row[COL.FINAL_A] = '温度℃'
       row[COL.INIT_B] = formData.value.phTemperature ?? null
       row[COL.FINAL_B] = '风干含水率ω(%)'
-      row[COL.BLANK_INIT] = formData.value.waterContent ?? null
+      row[COL.BLANK_INIT] = fixedDecimalValue(formData.value.waterContent, 1)
       row[COL.MOLAR_CONC] = 'N'
     } else if (key === 'co2Free') {
       row[COL.FORMULA] = cfg.formula
@@ -783,7 +839,7 @@ async function fetchSampleData() {
       if (res.code === 200) rows = res.rows || []
     } else {
       // 无委托：查项目下所有钻孔取样（zk_sampling + zk_design）
-      const res = await listAllSampingByProjectId(projectStore.id)
+      const res = await listAllSampingByProjectId(projectStore.id, true)
       if (res.code === 200) rows = res.rows || []
     }
     allSamples.value = rows
@@ -805,8 +861,9 @@ async function fetchProcessData() {
   try {
     const res = await getSoilSolubleSaltProcessBySamplingId(samplingId)
     if (res.code === 200 && res.data) {
-      processData.value = res.data
-      formData.value = { ...res.data }
+      processData.value = { ...res.data }
+      normalizeMoistureValues(processData.value)
+      formData.value = { ...processData.value }
       // 初始化用户选项用于回显
       initUserOptions(res.data)
       refreshTableData()
@@ -931,7 +988,8 @@ function handleSearch() {}
 function handleNodeClick(nodeData) {
   if (nodeData.type === 'sample') {
     selectedSample.value = nodeData.data
-    fetchBatchInfo(nodeData.data.entrustId, nodeData.data.id)
+    if (nodeData.data.temporary) batchList.value = []
+    else fetchBatchInfo(nodeData.data.entrustId, nodeData.data.id)
     // 如果当前在过程数据tab，加载过程数据
     if (activeTab.value === 'processData') {
       fetchProcessData()
@@ -950,6 +1008,23 @@ function startEdit() {
   formData.value = { ...processData.value }
   isEditing.value = true
   refreshTableData()
+}
+
+async function handleTemporaryChanged() {
+  const selectedId = getSamplingId()
+  await fetchSampleData()
+  if (selectedId) selectedSample.value = allSamples.value.find(item => getSamplingId(item) === selectedId) || null
+}
+
+async function handleTemporaryCreated(created) {
+  selectedEntrustId.value = null
+  await fetchSampleData()
+  selectedSample.value = allSamples.value.find(item => getSamplingId(item) === created?.id) || null
+  if (selectedSample.value) {
+    activeTab.value = 'processData'
+    await fetchProcessData()
+    if (!processData.value) createNewProcessData()
+  }
 }
 
 function openCalibrationPicker() {
@@ -976,7 +1051,7 @@ function calibrationNumber(value) {
 
 function applyCalibrationConcentration(record) {
   const hcl = calibrationNumber(record.hclResult)
-  const edta = calibrationNumber(record.edtaResult)
+  const edta = edtaEquivalentConcentration(record.edtaResult)
   const agno3 = calibrationNumber(record.agno3Result)
   if ([hcl, edta, agno3].some(value => value === null)) {
     ElMessage.warning('该标定记录结果不完整')
@@ -989,7 +1064,8 @@ function applyCalibrationConcentration(record) {
     clMolar: agno3,
     totalAlkaliMolar: edta,
     caMolar: edta,
-    so4Molar: edta
+    so4Molar: edta,
+    co3Molar: hcl
   })
   refreshTableData()
   ElMessage.success('已填入标定浓度')
@@ -1349,7 +1425,7 @@ function getDiffVAvgValue(key) {
 async function saveProcessData() {
   saving.value = true
   try {
-    syncBasicMeasurements()
+    normalizeMoistureValues(formData.value)
     // 在保存前计算并赋值结果值字段
     // CO32- 结果值
     const co3MmolKg = getMassMolarConcValue('co3')
@@ -1468,7 +1544,8 @@ async function handleHeaderConfig() {
         sampleNumber: res.data.sampleNumber || '',
         boreholeCode: res.data.boreholeCode || '',
         sampleSource: res.data.sampleSource || '',
-        sampleDepth: res.data.sampleDepth || ''
+        sampleDepth: res.data.sampleDepth || '',
+        executionStandard: res.data.executionStandard || 'GB_T_50123_2019'
       }
       headerConfigDialogVisible.value = true
     } else {
@@ -1563,6 +1640,18 @@ async function openRPreview(filePath) {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.temporary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .el-button {
+    width: 100%;
+    height: 32px;
+    margin-left: 0;
+  }
 }
 
 .filter-item {
