@@ -75,9 +75,20 @@
     </el-dialog>
 
     <div class="add-button">
+      <el-badge :value="pendingTemporaryCount" :hidden="pendingTemporaryCount <= 0" class="temporary-badge">
+        <el-button type="primary" plain round @click="temporaryDialogRef?.openManage()">待转正式</el-button>
+      </el-badge>
       <el-button type="warning" round @click="handleAdd" v-if="zkDesign && zkDesign.boreStatus === 1">添加取样记录
       </el-button>
     </div>
+    <TemporarySamplingDialog
+      v-if="projectId"
+      ref="temporaryDialogRef"
+      :project-id="projectId"
+      :allow-create="false"
+      default-sampling-type="土样"
+      @changed="handleTemporaryChanged"
+    />
     <el-empty description="暂无记录" style="width: 100%" v-if="SamplingList.length === 0"></el-empty>
 
     <!--  取样记录  -->
@@ -130,7 +141,7 @@
 </template>
 
 <script setup>
-import {defineProps} from "vue";
+import {computed, getCurrentInstance, ref, watchEffect} from "vue";
 import Attach from '@/components/Attach'
 import UkUnionInput from '@/views/project/field/drillingdata/component/UkUnionInput';
 import {addOpenHole, getOpenHole, getRigTree} from "@/api/project/drillingdata/openhole.js";
@@ -144,6 +155,8 @@ import {
 } from "@/api/project/drillingdata/stratumdescription.js";
 import {addSampling, getSamplingList, matchStratum} from "@/api/project/drillingdata/sampling.js";
 import {Refresh} from "@element-plus/icons-vue";
+import TemporarySamplingDialog from "@/views/project/soiltest/processdata/components/TemporarySamplingDialog.vue";
+import {getTemporarySamplingPendingCount} from "@/api/project/soiltest/temporarySampling.js";
 
 const projectId = computed(() => useProjectStore().id)
 const {proxy} = getCurrentInstance()
@@ -181,6 +194,8 @@ const zkDesign = ref({})
 const newSmapling = ref({})
 const rigList = ref([])
 const newSmaplingRef = ref(null)
+const temporaryDialogRef = ref(null)
+const pendingTemporaryCount = ref(0)
 const fetchSamplingList = () => {
   getSamplingList(props.boreholeId).then((res) => {
     if (res.code === 200) {
@@ -193,6 +208,23 @@ const fetchSamplingList = () => {
       zkDesign.value = res.data
     }
   })
+  loadPendingTemporaryCount()
+}
+
+const loadPendingTemporaryCount = () => {
+  if (!projectId.value) {
+    pendingTemporaryCount.value = 0
+    return
+  }
+  getTemporarySamplingPendingCount(projectId.value).then((res) => {
+    pendingTemporaryCount.value = Number(res.data?.total || 0)
+  }).catch(() => {
+    pendingTemporaryCount.value = 0
+  })
+}
+
+const handleTemporaryChanged = () => {
+  fetchSamplingList()
 }
 
 watchEffect(() => {
@@ -318,7 +350,15 @@ function parseImages(images) {
 
 .add-button {
   margin-top: 10px;
-  width: 60px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.temporary-badge {
+  line-height: 1;
 }
 
 .infoDiv .infoHeader {

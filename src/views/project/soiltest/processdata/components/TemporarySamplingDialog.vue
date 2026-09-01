@@ -6,7 +6,7 @@
           <el-radio-button label="PENDING">待转正式</el-radio-button>
           <el-radio-button label="VOIDED">已作废</el-radio-button>
         </el-radio-group>
-        <el-button type="primary" :icon="Plus" @click="openCreate">新增临时取样</el-button>
+        <el-button v-if="props.allowCreate" type="primary" :icon="Plus" @click="openCreate">新增临时取样</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" border max-height="480">
         <el-table-column prop="temporaryCode" label="临时编号" min-width="145" />
@@ -75,6 +75,19 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
+            <el-form-item label="取样日期" prop="samplingTime">
+              <el-date-picker
+                v-model="form.samplingTime"
+                type="datetime"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择实际取样日期"
+                style="width:100%"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="18">
+          <el-col :span="12">
             <el-form-item :label="form.samplingType === '水样' ? '取水类型' : '取土类型'">
               <el-select v-if="form.samplingType === '水样'" v-model="form.waterSampleType" filterable allow-create clearable style="width:100%">
                 <el-option v-for="item in water_sample_type" :key="item.value" :label="item.label" :value="item.value" />
@@ -120,8 +133,9 @@ import {
 
 const props = defineProps({
   projectId: { type: String, required: true },
-  businessType: { type: String, required: true },
-  defaultSamplingType: { type: String, default: '水样' }
+  businessType: { type: String, default: '' },
+  defaultSamplingType: { type: String, default: '水样' },
+  allowCreate: { type: Boolean, default: true }
 })
 const emit = defineEmits(['changed', 'created'])
 const { proxy } = getCurrentInstance()
@@ -142,12 +156,13 @@ const rules = {
   samplingType: [{ required: true, message: '请选择取样类型', trigger: 'change' }],
   boreholeId: [{ required: true, message: '请选择所属钻孔', trigger: 'change' }],
   samplingCode: [{ required: true, message: '请输入正式取样编号', trigger: 'blur' }],
+  samplingTime: [{ required: true, message: '请选择取样日期', trigger: 'change' }],
   topDepth: [{ required: true, message: '请输入取样顶深', trigger: 'blur' }],
   bottomDepth: [{ required: true, message: '请输入取样底深', trigger: 'blur' }]
 }
 
 function emptyForm() {
-  return { id: '', projectId: props.projectId, sourceBusinessType: props.businessType, temporaryCode: '', samplingType: props.defaultSamplingType, boreholeId: '', boreholeHint: '', samplingCode: '', topDepth: null, bottomDepth: null, soilSampleType: '', waterSampleType: '', stratumName: '', description: '', sampleRqCode: '', version: 0 }
+  return { id: '', projectId: props.projectId, sourceBusinessType: props.businessType, temporaryCode: '', samplingType: props.defaultSamplingType, boreholeId: '', boreholeHint: '', samplingCode: '', topDepth: null, bottomDepth: null, samplingTime: '', soilSampleType: '', waterSampleType: '', stratumName: '', description: '', sampleRqCode: '', version: 0 }
 }
 
 function resetForm(data = {}) { Object.assign(form, emptyForm(), data) }
@@ -172,6 +187,7 @@ async function loadRows() {
 }
 
 async function openCreate() {
+  if (!props.allowCreate) return
   visible.value = true
   mode.value = 'create'
   resetForm()
@@ -218,7 +234,10 @@ async function submit() {
   saving.value = true
   try {
     let res
-    if (mode.value === 'create') res = await addTemporarySampling({ ...form, projectId: props.projectId, sourceBusinessType: props.businessType })
+    if (mode.value === 'create') {
+      if (!props.businessType) return ElMessage.warning('缺少临时取样来源类型')
+      res = await addTemporarySampling({ ...form, projectId: props.projectId, sourceBusinessType: props.businessType })
+    }
     else if (mode.value === 'edit') res = await updateTemporarySampling({ ...form })
     else res = await convertTemporarySampling(form.id, { ...form })
     ElMessage.success(res.msg || '操作成功')

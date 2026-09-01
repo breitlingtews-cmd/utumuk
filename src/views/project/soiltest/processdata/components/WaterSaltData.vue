@@ -53,8 +53,9 @@
             <span class="tree-node">
               <el-icon v-if="data.type === 'drillHole'" class="node-icon"><Location /></el-icon>
               <el-icon v-else class="node-icon"><Document /></el-icon>
-              <span>{{ node.label }}</span>
-              <el-tag v-if="data.data?.temporary" size="small" type="warning" effect="plain">临时</el-tag>
+              <span class="tree-node-label" :title="node.label">{{ node.label }}</span>
+              <el-tag v-if="data.data?.recorded" class="tree-status-tag" size="small" type="success" effect="plain">已录入</el-tag>
+              <el-tag v-if="data.data?.temporary" class="tree-status-tag" size="small" type="warning" effect="plain">临时</el-tag>
             </span>
           </template>
         </el-tree>
@@ -492,10 +493,24 @@ const rowConfigs = [
   { key: 'co3', label: '1/2CO₃²⁻', formula: '当V₁=0时，CO₃²⁻=0；当V₁≥V₂时，CO₃²⁻=C×2V₂×30×10³/V；当V₁<V₂时，CO₃²⁻=C×2V₁×30×10³/V', equiv: '60.00' }
 ]
 const rowKeys = rowConfigs.map(r => r.key)
+const dilutionKeys = rowKeys.filter(key => key !== 'ph' && key !== 'co2Free')
 
 // 列索引常量（比水腐蚀多了质量摩尔浓度、离子含量%、离子含量mg/kg，去掉了含量mg/L和硬度）
-const COL = { LABEL: 0, INIT_A: 1, FINAL_A: 2, INIT_B: 3, FINAL_B: 4, BLANK_INIT: 5, BLANK_FINAL: 6, DIFF_A: 7, DIFF_B: 8, BLANK_DIFF: 9, DIFF_VA: 10, MOLAR_A: 11, DIFF_VAVG: 12, MOLAR: 13, MASS_MOLAR: 14, ION_PERCENT: 15, ION_MGKG: 16, FORMULA: 17, MOLAR_CONC: 18, EQUIV: 19 }
-const TOTAL_COLS = 20
+const COL = { DILUTION: 0, LABEL: 1, INIT_A: 2, FINAL_A: 3, INIT_B: 4, FINAL_B: 5, BLANK_INIT: 6, BLANK_FINAL: 7, DIFF_A: 8, DIFF_B: 9, BLANK_DIFF: 10, DIFF_VA: 11, MOLAR_A: 12, DIFF_VAVG: 13, MOLAR: 14, MASS_MOLAR: 15, ION_PERCENT: 16, ION_MGKG: 17, FORMULA: 18, MOLAR_CONC: 19, EQUIV: 20 }
+const TOTAL_COLS = 21
+
+function normalizeDilutionFactors(target) {
+  dilutionKeys.forEach(key => {
+    const value = Number(target[key + 'DilutionFactor'])
+    target[key + 'DilutionFactor'] = Number.isFinite(value) && value > 0 ? value : 1
+  })
+  return target
+}
+
+function getDilutionFactor(key) {
+  const value = Number(formData.value[key + 'DilutionFactor'])
+  return Number.isFinite(value) && value > 0 ? value : 1
+}
 
 // 构建表格数据（二维数组）
 function buildTableData() {
@@ -504,6 +519,7 @@ function buildTableData() {
     const cfg = rowConfigs[r]
     const key = cfg.key
     const row = new Array(TOTAL_COLS).fill(null)
+    row[COL.DILUTION] = dilutionKeys.includes(key) ? getDilutionFactor(key) : null
     row[COL.LABEL] = cfg.label
 
     if (key === 'ph') {
@@ -581,6 +597,7 @@ function refreshTableData() {
 // 获取 (row, col) 对应的 formData 字段名
 function getFormDataKey(rowIdx, colIdx) {
   const key = rowKeys[rowIdx]
+  if (colIdx === COL.DILUTION) return dilutionKeys.includes(key) ? key + 'DilutionFactor' : null
   if (key === 'ph') {
     if (colIdx === COL.INIT_A) return 'phValue'
     if (colIdx === COL.INIT_B) return 'phTemperature'
@@ -653,6 +670,7 @@ function handleAfterChange(changes, source) {
 function isCellEditable(rowIdx, colIdx) {
   if (!isEditing.value) return false
   const key = rowKeys[rowIdx]
+  if (colIdx === COL.DILUTION) return dilutionKeys.includes(key)
   if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
   if (key === 'co2Free') return false
   if (key === 'hco3Phenol') return (colIdx >= COL.INIT_A && colIdx <= COL.BLANK_FINAL) || colIdx === COL.MOLAR_CONC
@@ -677,10 +695,11 @@ const hotSettings = computed(() => ({
   manualColumnResize: true,
   contextMenu: false,
   rowHeights: 32,
-  fixedColumnsStart: 1,
+  fixedColumnsStart: 2,
   hiddenColumns: { columns: [COL.FORMULA], indicators: false },
   nestedHeaders: [
     [
+      '样品稀释',
       '项目',
       { label: '平行样A', colspan: 2 },
       { label: '平行样B', colspan: 2 },
@@ -700,11 +719,12 @@ const hotSettings = computed(() => ({
       '备注\nBZ+\n当量'
     ],
     [
-      '', '初读数A\nml', '终读数A\nml', '初读数B\nml', '终读数B\nml', '初读数', '终读数',
+      '', '', '初读数A\nml', '终读数A\nml', '初读数B\nml', '终读数B\nml', '初读数', '终读数',
       '', '', '', '', '', '', '', '', '', '', '', '', ''
     ]
   ],
   columns: [
+    { width: 75, type: 'numeric' },
     { width: 90, type: 'text' },
     { width: 80, type: 'numeric' },
     { width: 80, type: 'numeric' },
@@ -728,6 +748,11 @@ const hotSettings = computed(() => ({
   ],
   cells(row, col) {
     const cp = {}
+    if (col === COL.DILUTION) {
+      cp.readOnly = !isCellEditable(row, col)
+      if (cp.readOnly) cp.className = 'htCalcCell'
+      return cp
+    }
     if (col === COL.LABEL) { cp.readOnly = true; return cp }
     if (col >= COL.DIFF_A && col <= COL.ION_MGKG) { cp.readOnly = true; cp.className = 'htCalcCell'; return cp }
     if (col === COL.FORMULA) { cp.readOnly = true; return cp } // 隐藏但保留只读
@@ -826,7 +851,7 @@ async function fetchSampleData() {
 
   treeLoading.value = true
   try {
-    let rows = []
+    let sampleRequest
     if (selectedEntrustId.value) {
       // 有委托：按委托筛选 zk_entrust_samping
       const params = {
@@ -835,14 +860,23 @@ async function fetchSampleData() {
         pageNum: 1,
         pageSize: 99999
       }
-      const res = await listSampingByProjectId(params)
-      if (res.code === 200) rows = res.rows || []
+      sampleRequest = listSampingByProjectId(params)
     } else {
       // 无委托：查项目下所有钻孔取样（zk_sampling + zk_design）
-      const res = await listAllSampingByProjectId(projectStore.id, true)
-      if (res.code === 200) rows = res.rows || []
+      sampleRequest = listAllSampingByProjectId(projectStore.id, true)
     }
-    allSamples.value = rows
+
+    const processRequest = listSoilSolubleSaltProcess({
+      projectId: projectStore.id,
+      pageNum: 1,
+      pageSize: 99999
+    }).catch(error => {
+      console.warn('获取土易溶盐过程数据状态失败:', error)
+      return { rows: [] }
+    })
+    const [sampleRes, processRes] = await Promise.all([sampleRequest, processRequest])
+    const rows = sampleRes.code === 200 ? (sampleRes.rows || []) : []
+    allSamples.value = mergeRecordedStatus(rows, processRes.rows || [])
     buildTreeData(allSamples.value)
   } catch (error) {
     console.error('获取取样数据失败:', error)
@@ -861,7 +895,7 @@ async function fetchProcessData() {
   try {
     const res = await getSoilSolubleSaltProcessBySamplingId(samplingId)
     if (res.code === 200 && res.data) {
-      processData.value = { ...res.data }
+      processData.value = normalizeDilutionFactors({ ...res.data })
       normalizeMoistureValues(processData.value)
       formData.value = { ...processData.value }
       // 初始化用户选项用于回显
@@ -1005,9 +1039,27 @@ function handleNodeClick(nodeData) {
 
 // 开始编辑
 function startEdit() {
-  formData.value = { ...processData.value }
+  formData.value = normalizeDilutionFactors({ ...processData.value })
   isEditing.value = true
   refreshTableData()
+}
+
+function mergeRecordedStatus(samples, processRows) {
+  const recordedIds = new Set(processRows
+    .map(item => String(item.sampleId || ''))
+    .filter(Boolean))
+  return samples.map(sample => ({
+    ...sample,
+    recorded: recordedIds.has(String(getSamplingId(sample)))
+  }))
+}
+
+function setSelectedSampleRecorded(recorded) {
+  const samplingId = String(getSamplingId())
+  if (!samplingId) return
+  const sample = allSamples.value.find(item => String(getSamplingId(item)) === samplingId)
+  if (sample) sample.recorded = recorded
+  if (selectedSample.value) selectedSample.value.recorded = recorded
 }
 
 async function handleTemporaryChanged() {
@@ -1035,7 +1087,7 @@ function openCalibrationPicker() {
 // 取消编辑
 function cancelEdit() {
   if (processData.value) {
-    formData.value = { ...processData.value }
+    formData.value = normalizeDilutionFactors({ ...processData.value })
   } else {
     formData.value = {}
   }
@@ -1112,6 +1164,7 @@ async function createNewProcessData() {
     sampleNo: selectedSample.value.sampingCode,
     ...concValues
   }
+  normalizeDilutionFactors(formData.value)
   isEditing.value = true
   refreshTableData()
 }
@@ -1138,6 +1191,7 @@ async function deleteProcessData() {
     const res = await delSoilSolubleSaltProcess(processData.value.id)
     if (res.code === 200) {
       ElMessage.success('删除成功')
+      setSelectedSampleRecorded(false)
       processData.value = null
       formData.value = {}
       isEditing.value = false
@@ -1202,20 +1256,17 @@ function getDiffVA(key) {
 
 // 获取(1/Z)B^Z+ 摩尔含量A（统一公式：20 × 差量VA × 摩尔浓度）
 function getMolarContentA(key) {
-  if (key === 'mg') {
-    const total = getMolarContentAValue('totalAlkali')
-    const ca = getMolarContentAValue('ca')
-    return (total !== null && ca !== null) ? (total - ca).toFixed(4) : ''
-  }
-  const diffVA = getDiffVAValue(key)
-  if (diffVA === null) return ''
-  const molar = parseFloat(formData.value[key + 'Molar'])
-  if (isNaN(molar)) return ''
-  return (20 * diffVA * molar).toFixed(4)
+  const value = getMolarContentAValue(key)
+  return value === null ? '' : value.toFixed(4)
 }
 
 // 获取摩尔含量A数值
 function getMolarContentAValue(key) {
+  if (key === 'mg') {
+    const total = getMolarContentAValue('totalAlkali')
+    const ca = getMolarContentAValue('ca')
+    return total === null || ca === null ? null : total - ca
+  }
   const diffVA = getDiffVAValue(key)
   if (diffVA === null) return null
   const molar = parseFloat(formData.value[key + 'Molar'])
@@ -1253,17 +1304,23 @@ function getMolarContent(key) {
 }
 
 // 获取摩尔含量数值（统一公式：20 × V平均 × 摩尔浓度）
-function getMolarContentValue(key) {
+function getBaseMolarContentValue(key) {
   if (key === 'mg') {
-    const total = getMolarContentValue('totalAlkali')
-    const ca = getMolarContentValue('ca')
-    return (total !== null && ca !== null) ? (total - ca) : null
+    const total = getBaseMolarContentValue('totalAlkali')
+    const ca = getBaseMolarContentValue('ca')
+    return (total !== null && ca !== null) ? total - ca : null
   }
   const diffVAvg = getDiffVAvgValue(key)
   if (diffVAvg === null) return null
   const molar = parseFloat(formData.value[key + 'Molar'])
   if (isNaN(molar)) return null
   return 20 * diffVAvg * molar
+}
+
+// 稀释倍数仅作用于最终摩尔含量，不改变摩尔含量A及质量含量结果。
+function getMolarContentValue(key) {
+  const baseMolarContent = getBaseMolarContentValue(key)
+  return baseMolarContent === null ? null : baseMolarContent * getDilutionFactor(key)
 }
 
 // 获取B^Z+ 质量摩尔浓度 (mmol/kg土)
@@ -1275,7 +1332,7 @@ function getMassMolarConc(key) {
 }
 
 function getMassMolarConcValue(key) {
-  const molarContent = getMolarContentValue(key)
+  const molarContent = getBaseMolarContentValue(key)
   if (molarContent === null) return null
 
   const wc = parseFloat(formData.value.waterContent)
@@ -1425,6 +1482,7 @@ function getDiffVAvgValue(key) {
 async function saveProcessData() {
   saving.value = true
   try {
+    normalizeDilutionFactors(formData.value)
     normalizeMoistureValues(formData.value)
     // 在保存前计算并赋值结果值字段
     // CO32- 结果值
@@ -1485,8 +1543,9 @@ async function saveProcessData() {
     
     if (res.code === 200) {
       ElMessage.success('保存成功')
+      setSelectedSampleRecorded(true)
       isEditing.value = false
-      fetchProcessData()
+      await fetchProcessData()
     } else {
       ElMessage.error(res.msg || '保存失败')
     }
@@ -1678,11 +1737,27 @@ async function openRPreview(filePath) {
 .tree-node {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   font-size: 14px;
 
   .node-icon {
+    flex: 0 0 auto;
     margin-right: 6px;
     color: var(--el-color-primary);
+  }
+
+  .tree-node-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tree-status-tag {
+    flex: 0 0 auto;
+    margin-left: 5px;
   }
 }
 

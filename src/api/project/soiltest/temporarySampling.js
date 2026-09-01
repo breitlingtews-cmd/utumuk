@@ -8,6 +8,10 @@ export function getTemporarySampling(id) {
   return request({ url: `/soil-test/temporary-sampling/${id}`, method: 'get' })
 }
 
+export function getTemporarySamplingPendingCount(projectId) {
+  return request({ url: '/soil-test/temporary-sampling/pending-count', method: 'get', params: { projectId } })
+}
+
 export function addTemporarySampling(data) {
   return request({ url: '/soil-test/temporary-sampling', method: 'post', data })
 }

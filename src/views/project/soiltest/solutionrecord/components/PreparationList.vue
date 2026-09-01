@@ -197,7 +197,7 @@ const UNIT_NONE = 'NONE'
 const unitOptions = [
   { label: 'mol/L', value: UNIT_MOL_L },
   { label: 'g/L', value: 'G_L' },
-  { label: '——（固体指示剂）', value: UNIT_NONE }
+  { label: '——', value: UNIT_NONE }
 ]
 const concentrationPattern = /^\d+(?:\.\d+)?$/
 
