@@ -2,7 +2,7 @@
  * 试验子角色映射工具
  *
  * 成果审批第一节点的「试验」确认人按试验类型拆分为三个角色：
- *   - 土工试验 soil_tester  ：业务类型 1（岩土试验）
+ *   - 土工试验 soil_tester  ：业务类型 1（岩土试验）、6（抗剪曲线）、7（e-P/e-logP曲线）
  *   - 岩石试验 rock_tester  ：业务类型 2（岩石单轴）、3（岩石点荷载）
  *   - 水工试验 water_tester ：业务类型 4（水腐蚀性）、5（土可溶盐）
  *
@@ -20,6 +20,8 @@ export const TESTER_ROLES = [
 // 业务类型 -> 试验角色 key
 const BUSINESS_TYPE_TO_ROLE = {
   '1': 'soil_tester',
+  '6': 'soil_tester',
+  '7': 'soil_tester',
   '2': 'rock_tester',
   '3': 'rock_tester',
   '4': 'water_tester',

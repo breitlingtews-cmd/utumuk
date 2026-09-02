@@ -19,7 +19,7 @@
             <el-tag size="small" :type="row.hasProcessData ? 'success' : 'info'">{{ row.hasProcessData ? '已录入' : '未录入' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="225" fixed="right">
+        <el-table-column label="操作" width="265" fixed="right">
           <template #default="{ row }">
             <template v-if="row.status === 'PENDING'">
               <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
@@ -27,6 +27,7 @@
               <el-button link type="danger" :disabled="row.hasProcessData" @click="handleVoid(row)">作废</el-button>
             </template>
             <el-button v-else link type="success" @click="handleRestore(row)">恢复</el-button>
+            <el-button link type="danger" :disabled="row.hasProcessData" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -127,7 +128,7 @@ import { Plus, Refresh, RefreshRight } from '@element-plus/icons-vue'
 import { getBoreHoleListQuery } from '@/api/project/drillingdata'
 import { getNextSamplingCode, matchStratum } from '@/api/project/drillingdata/sampling'
 import {
-  addTemporarySampling, convertTemporarySampling, getTemporarySampling,
+  addTemporarySampling, convertTemporarySampling, deleteTemporarySampling, getTemporarySampling,
   listTemporarySampling, restoreTemporarySampling, updateTemporarySampling, voidTemporarySampling
 } from '@/api/project/soiltest/temporarySampling'
 
@@ -261,6 +262,18 @@ async function handleRestore(row) {
   ElMessage.success('恢复成功')
   emit('changed')
   statusFilter.value = 'PENDING'
+  await loadRows()
+}
+
+async function handleDelete(row) {
+  await ElMessageBox.confirm(
+    `确认删除临时取样“${row.temporaryCode}”吗？删除后不可恢复。`,
+    '删除确认',
+    { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' }
+  )
+  await deleteTemporarySampling(row.id, row.version)
+  ElMessage.success('删除成功')
+  emit('changed')
   await loadRows()
 }
 

@@ -382,7 +382,9 @@
                   >
                     <el-button size="small" type="primary">选择文件</el-button>
                   </el-upload>
-                  <el-tag type="info" size="small" style="margin-left: 8px;">自动生成</el-tag>
+                  <el-tag :type="isCurveBusinessType(bt) ? 'warning' : 'info'" size="small" style="margin-left: 8px;">
+                    {{ isCurveBusinessType(bt) ? '必须上传PDF' : '自动生成' }}
+                  </el-tag>
                 </template>
               </div>
             </div>
@@ -474,9 +476,11 @@
             :limit="1"
             :on-change="handleRevisionFileChange"
             :on-remove="handleRevisionFileRemove"
-            accept=".xls,.xlsx"
+            :accept="isCurveBusinessType(revisionForm.businessType) ? '.pdf' : '.xls,.xlsx'"
           >
-            <el-button size="small" type="primary" :icon="UploadIcon">选择Excel文件</el-button>
+            <el-button size="small" type="primary" :icon="UploadIcon">
+              选择{{ isCurveBusinessType(revisionForm.businessType) ? 'PDF' : 'Excel' }}文件
+            </el-button>
           </el-upload>
         </el-form-item>
         <el-form-item label="修订说明">
@@ -546,6 +550,8 @@ import IconRockUniaxial from '@/components/icons/processdata/IconRockUniaxial.vu
 import IconRockPointLoad from '@/components/icons/processdata/IconRockPointLoad.vue'
 import IconWaterCorrosion from '@/components/icons/processdata/IconWaterCorrosion.vue'
 import IconWaterSalt from '@/components/icons/processdata/IconWaterSalt.vue'
+import IconShearCurve from '@/components/icons/processdata/IconShearCurve.vue'
+import IconCompressionCurve from '@/components/icons/processdata/IconCompressionCurve.vue'
 import { Plus, Search, Refresh, Document, Close, View, Download, CircleClose, Edit, Clock, Upload as UploadIcon } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -578,17 +584,21 @@ const businessTypeOptions = [
   { value: '2', label: '岩石单轴', type: 'success' },
   { value: '3', label: '岩石点荷载', type: 'info' },
   { value: '4', label: '水腐蚀性', type: 'warning' },
-  { value: '5', label: '土可溶盐', type: 'danger' }
+  { value: '5', label: '土可溶盐', type: 'danger' },
+  { value: '6', label: '抗剪曲线', type: 'primary' },
+  { value: '7', label: 'e-P/e-logP曲线', type: 'success' }
 ]
 
-const businessNameMap = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土可溶盐' }
+const businessNameMap = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土可溶盐', '6': '抗剪曲线', '7': 'e-P/e-logP曲线' }
 
 const businessIconMap = {
   '1': IconSoilTest,
   '2': IconRockUniaxial,
   '3': IconRockPointLoad,
   '4': IconWaterCorrosion,
-  '5': IconWaterSalt
+  '5': IconWaterSalt,
+  '6': IconShearCurve,
+  '7': IconCompressionCurve
 }
 
 const businessColorMap = {
@@ -596,7 +606,9 @@ const businessColorMap = {
   '2': 'color-success',
   '3': 'color-info',
   '4': 'color-warning',
-  '5': 'color-danger'
+  '5': 'color-danger',
+  '6': 'color-shear-curve',
+  '7': 'color-compression-curve'
 }
 
 function getBusinessIcon(val) {
@@ -609,6 +621,10 @@ function getBusinessColorClass(val) {
 
 function getBusinessNameByValue(val) {
   return businessNameMap[val] || '未知'
+}
+
+function isCurveBusinessType(val) {
+  return val === '6' || val === '7'
 }
 
 // 获取业务类型对应的 tag 颜色
@@ -1160,6 +1176,7 @@ async function exportPdfFile(bt) {
     if (res.code === 200 && res.data) {
       triggerBrowserDownload(appendNoCacheParam(resolveFileUrl(res.data)), getPdfDownloadName(bt, res.data))
       ElMessage.success('PDF导出成功')
+      if (res.warning) ElMessage.warning(res.warning)
     } else {
       ElMessage.error(res.msg || 'PDF导出失败')
     }
@@ -1608,6 +1625,14 @@ async function submitCreate() {
     return
   }
 
+  const missingCurveTypes = createForm.value.businessTypes.filter(
+    bt => isCurveBusinessType(bt) && !createForm.value.filePaths[bt]
+  )
+  if (missingCurveTypes.length > 0) {
+    ElMessage.warning(`请上传${missingCurveTypes.map(getBusinessNameByValue).join('、')}PDF成果文件`)
+    return
+  }
+
   submitLoading.value = true
 
   try {
@@ -1698,8 +1723,11 @@ function openRevisionUpload(bt) {
 function handleRevisionFileChange(file) {
   const name = file.name || ''
   const ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase()
-  if (ext !== 'xls' && ext !== 'xlsx') {
-    ElMessage.error('只支持上传Excel文件（.xls/.xlsx）')
+  const allowed = isCurveBusinessType(revisionForm.value.businessType)
+    ? ['pdf'] : ['xls', 'xlsx']
+  if (!allowed.includes(ext)) {
+    ElMessage.error(isCurveBusinessType(revisionForm.value.businessType)
+      ? '曲线成果只支持上传PDF文件' : '只支持上传Excel文件（.xls/.xlsx）')
     revisionForm.value.file = null
     return false
   }
@@ -1938,6 +1966,12 @@ onMounted(() => {
   }
   &.color-danger {
     color: var(--el-color-danger, #f56c6c);
+  }
+  &.color-shear-curve {
+    color: #0f766e;
+  }
+  &.color-compression-curve {
+    color: #b45309;
   }
 }
 

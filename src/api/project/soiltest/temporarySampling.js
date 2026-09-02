@@ -28,6 +28,10 @@ export function restoreTemporarySampling(id, version) {
   return request({ url: `/soil-test/temporary-sampling/${id}/restore`, method: 'post', params: { version } })
 }
 
+export function deleteTemporarySampling(id, version) {
+  return request({ url: `/soil-test/temporary-sampling/${id}`, method: 'delete', params: { version } })
+}
+
 export function convertTemporarySampling(id, data) {
   return request({ url: `/soil-test/temporary-sampling/${id}/convert`, method: 'post', data })
 }

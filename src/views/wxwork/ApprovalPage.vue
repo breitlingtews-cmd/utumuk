@@ -256,7 +256,7 @@ const canOperate = computed(() => {
 })
 
 // ---- 成果文件树 ----
-const bizNames = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土易溶盐' }
+const bizNames = { '1': '岩土试验', '2': '岩石单轴', '3': '岩石点荷载', '4': '水腐蚀性', '5': '土可溶盐', '6': '抗剪曲线', '7': 'e-P/e-logP曲线' }
 
 const fileTree = computed(() => {
   if (!approvalData.value?.resultFilePath) return []
@@ -375,6 +375,7 @@ async function previewResultPdf(item) {
         window.location.href = pdfUrl
       }
       ElMessage.success('成果PDF生成成功')
+      if (res.warning) ElMessage.warning(res.warning)
     } else {
       if (previewWindow) previewWindow.close()
       ElMessage.error(res.msg || '成果PDF生成失败')
