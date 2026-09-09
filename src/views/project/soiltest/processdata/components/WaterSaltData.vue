@@ -192,16 +192,26 @@
                   <div class="basic-measurements">
                     <div class="basic-section">
                       <div class="basic-title">风干试样含水率</div>
-                      <div class="basic-grid moisture-grid">
-                        <label>湿土重（含盒）g</label>
-                        <el-input-number v-model="formData.wetSoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
-                        <label>干土重（含盒）g</label>
-                        <el-input-number v-model="formData.drySoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
-                        <label>盒重 g</label>
-                        <el-input-number v-model="formData.boxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
-                        <label>含水率ω（%）</label>
-                        <el-input-number v-model="formData.waterContent" :controls="false" :precision="1"
-                                         :disabled="!isEditing" @change="syncManualWaterContent" />
+                      <div class="moisture-content">
+                        <div class="basic-grid moisture-grid">
+                          <label>湿土重（含盒）g</label>
+                          <el-input-number v-model="formData.wetSoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                          <label>干土重（含盒）g</label>
+                          <el-input-number v-model="formData.drySoilBoxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                          <label>盒重 g</label>
+                          <el-input-number v-model="formData.boxWeight" :controls="false" :precision="2" :disabled="!isEditing" @change="syncBasicMeasurements" />
+                          <label>含水率ω（%）</label>
+                          <el-input-number v-model="formData.waterContent" :controls="false" :precision="1"
+                                           :disabled="!isEditing" @change="syncManualWaterContent" />
+                        </div>
+                        <div class="moisture-help">
+                          <div class="moisture-formula">
+                            计算关系：m湿＝湿土重（含盒）－盒重；m干＝干土重（含盒）－盒重；ω＝（m湿－m干）÷m干×100%。
+                          </div>
+                          <div class="moisture-validation" :class="`is-${moistureState.type}`">
+                            {{ moistureState.message }}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -410,6 +420,57 @@ function calculateWaterContent() {
   if (!Number.isFinite(wetSoil) || !Number.isFinite(drySoil) || drySoil <= 0 || wetSoil < drySoil) return null
   return Number((((wetSoil - drySoil) / drySoil) * 100).toFixed(1))
 }
+
+const moistureState = computed(() => {
+  const fields = [
+    { key: 'wetSoilBoxWeight', label: '湿土重（含盒）' },
+    { key: 'drySoilBoxWeight', label: '干土重（含盒）' },
+    { key: 'boxWeight', label: '盒重' }
+  ]
+  const values = fields.map(field => ({
+    ...field,
+    value: formData.value[field.key]
+  }))
+  const filled = values.filter(item => item.value !== null && item.value !== undefined && item.value !== '').length
+
+  if (filled === 0) {
+    return {
+      type: 'info',
+      message: '请填写三项称量数据后自动计算，也可以直接录入含水率ω结果。'
+    }
+  }
+  if (filled < values.length) {
+    const missing = values.filter(item => item.value === null || item.value === undefined || item.value === '')
+      .map(item => item.label)
+      .join('、')
+    return {
+      type: 'warning',
+      message: `还需填写：${missing}。三项数据完整后才会自动计算ω。`
+    }
+  }
+
+  const wetWithBox = Number(formData.value.wetSoilBoxWeight)
+  const dryWithBox = Number(formData.value.drySoilBoxWeight)
+  const box = Number(formData.value.boxWeight)
+  if (![wetWithBox, dryWithBox, box].every(Number.isFinite)) {
+    return { type: 'error', message: '称量数据必须是有效数字，可直接修改后重新计算。' }
+  }
+
+  const wetSoil = wetWithBox - box
+  const drySoil = dryWithBox - box
+  if (drySoil <= 0) {
+    return { type: 'error', message: '校验失败：干土重（含盒）必须大于盒重，才能计算含水率。' }
+  }
+  if (wetSoil < drySoil) {
+    return { type: 'error', message: '校验失败：湿土重（含盒）去盒后不能小于干土重（含盒）去盒后。' }
+  }
+
+  const result = ((wetSoil - drySoil) / drySoil * 100).toFixed(1)
+  return {
+    type: 'success',
+    message: `m湿＝${wetSoil.toFixed(2)} g，m干＝${drySoil.toFixed(2)} g，自动计算ω＝${result}%。修改任一称量数据会重新计算，也可直接录入ω结果。`
+  }
+})
 
 function syncBasicMeasurements() {
   normalizeMoistureValues(formData.value, false)
@@ -1317,7 +1378,7 @@ function getBaseMolarContentValue(key) {
   return 20 * diffVAvg * molar
 }
 
-// 稀释倍数仅作用于最终摩尔含量，不改变摩尔含量A及质量含量结果。
+// 稀释倍数作用于最终摩尔含量，质量摩尔浓度、离子含量等派生结果均基于稀释后的摩尔含量计算。
 function getMolarContentValue(key) {
   const baseMolarContent = getBaseMolarContentValue(key)
   return baseMolarContent === null ? null : baseMolarContent * getDilutionFactor(key)
@@ -1332,7 +1393,7 @@ function getMassMolarConc(key) {
 }
 
 function getMassMolarConcValue(key) {
-  const molarContent = getBaseMolarContentValue(key)
+  const molarContent = getMolarContentValue(key)
   if (molarContent === null) return null
 
   const wc = parseFloat(formData.value.waterContent)
@@ -1484,6 +1545,11 @@ async function saveProcessData() {
   try {
     normalizeDilutionFactors(formData.value)
     normalizeMoistureValues(formData.value)
+    if (moistureState.value.type === 'error'
+      && (formData.value.waterContent === null || formData.value.waterContent === undefined || formData.value.waterContent === '')) {
+      ElMessage.warning(moistureState.value.message)
+      return
+    }
     // 在保存前计算并赋值结果值字段
     // CO32- 结果值
     const co3MmolKg = getMassMolarConcValue('co3')
@@ -1901,6 +1967,81 @@ async function openRPreview(filePath) {
 
     .el-input-number {
       width: 100%;
+    }
+  }
+
+  .moisture-grid {
+    grid-template-columns: max-content minmax(140px, 180px) max-content minmax(140px, 180px);
+    justify-content: start;
+    column-gap: 12px;
+    padding: 0;
+
+    .el-input-number {
+      width: 180px;
+      max-width: 100%;
+    }
+  }
+
+  .moisture-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px;
+  }
+
+  .moisture-help {
+    flex: 1;
+    min-width: 280px;
+    padding: 0;
+    color: #909399;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .moisture-formula {
+    padding: 8px 10px;
+    border: 1px solid #ebeef5;
+    border-radius: 3px;
+    background: #fafafa;
+  }
+
+  .moisture-validation {
+    margin-top: 6px;
+
+    &.is-info {
+      color: #909399;
+    }
+
+    &.is-warning {
+      color: #e6a23c;
+    }
+
+    &.is-error {
+      color: #f56c6c;
+    }
+
+    &.is-success {
+      color: #67c23a;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .moisture-content {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .moisture-grid {
+      grid-template-columns: max-content minmax(120px, 1fr);
+
+      .el-input-number {
+        width: 160px;
+      }
+    }
+
+    .moisture-help {
+      min-width: 0;
     }
   }
 

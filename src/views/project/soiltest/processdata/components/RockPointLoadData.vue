@@ -127,10 +127,33 @@
   <el-dialog
     v-model="originalExportDialogVisible"
     title="导出原始记录"
-    width="440px"
+    width="500px"
     :close-on-click-modal="false"
+    :close-on-press-escape="!originalExporting"
+    :show-close="!originalExporting"
   >
-    <el-form label-width="110px">
+    <el-form v-loading="originalExportConfigLoading" label-width="110px" :disabled="originalExporting">
+      <el-form-item label="导出格式">
+        <el-radio-group v-model="originalExportFormat">
+          <el-radio label="excel">Excel</el-radio>
+          <el-radio label="pdf">PDF</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="执行标准">
+        <el-select v-model="originalExportExecutionStandard" style="width: 100%">
+          <el-option
+            v-for="item in rockPointLoadStandardOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="仪器设备">
+        <el-checkbox v-model="originalExportInstrumentChecked">
+          点荷载试验仪(DHY-2型/KSY-Y12)
+        </el-checkbox>
+      </el-form-item>
       <el-form-item label="风化程度列">
         <el-radio-group v-model="weatheringExportOption">
           <el-radio label="exclude">不导出</el-radio>
@@ -139,8 +162,11 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="originalExportDialogVisible = false">取 消</el-button>
-      <el-button type="primary" :loading="originalExporting" @click="confirmOriginalExport">导 出</el-button>
+      <el-button :disabled="originalExporting" @click="originalExportDialogVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="originalExporting"
+                 :disabled="originalExportConfigLoading" @click="confirmOriginalExport">
+        {{ originalExporting ? (originalExportFormat === 'pdf' ? '正在生成 PDF...' : '正在生成 Excel...') : '导 出' }}
+      </el-button>
     </template>
   </el-dialog>
 </template>
@@ -162,6 +188,7 @@ import {
 } from '@/api/project/soiltest/original'
 import { previewRockPointLoadReport, getRockPointLoadReportHeaderConfig, saveRockPointLoadReportHeaderConfig } from '@/api/project/soiltest/reportPreview'
 import { getConfigKey } from '@/api/manage/system/config'
+import download from '@/plugins/download'
 import '@ranui/preview'
 import useProjectStore from '@/store/modules/project'
 
@@ -182,7 +209,18 @@ const uploadRef = ref(null)
 const uploadFile = ref(null)
 const originalExporting = ref(false)
 const originalExportDialogVisible = ref(false)
+const originalExportConfigLoading = ref(false)
+const originalExportFormat = ref('excel')
 const weatheringExportOption = ref('exclude')
+const rockPointLoadStandardOptions = [
+  { value: 'GB_T_50266_2013', label: 'GB/T 50266-2013' },
+  { value: 'JTG_E41_2005', label: 'JTG E41-2005' },
+  { value: 'TB_10115_2014', label: 'TB 10115-2014' },
+  { value: 'SL_T_264_2020', label: 'SL/T 264-2020' },
+  { value: 'OTHER', label: '其它' }
+]
+const originalExportExecutionStandard = ref(rockPointLoadStandardOptions[0].value)
+const originalExportInstrumentChecked = ref(true)
 
 // 预览相关
 const previewing = ref(false)
@@ -199,7 +237,9 @@ const headerConfigForm = ref({
   entrustingOrganization: '',
   projectName: '',
   testNumber: '',
-  reportDate: ''
+  reportDate: '',
+  executionStandard: rockPointLoadStandardOptions[0].value,
+  instrumentChecked: true
 })
 
 
@@ -404,28 +444,53 @@ async function handleDeleteAll() {
 }
 
 async function handleOriginalExport() {
+  if (originalExporting.value || originalExportConfigLoading.value) return
   if (!projectStore.id) {
     ElMessage.warning('请先选择项目')
     return
   }
   weatheringExportOption.value = 'exclude'
+  originalExportFormat.value = 'excel'
+  originalExportExecutionStandard.value = rockPointLoadStandardOptions[0].value
+  originalExportInstrumentChecked.value = true
   originalExportDialogVisible.value = true
+  originalExportConfigLoading.value = true
+  try {
+    const res = await getRockPointLoadReportHeaderConfig(projectStore.id)
+    if (res.code === 200 && res.data) {
+      originalExportExecutionStandard.value = res.data.executionStandard || rockPointLoadStandardOptions[0].value
+      originalExportInstrumentChecked.value = res.data.instrumentChecked !== false
+    } else {
+      ElMessage.warning(res.msg || '未读取到已保存配置，已使用默认值')
+    }
+  } catch (error) {
+    console.error('获取原始记录导出配置失败:', error)
+    ElMessage.warning('未读取到已保存配置，已使用默认值')
+  } finally {
+    originalExportConfigLoading.value = false
+  }
 }
 
 async function confirmOriginalExport() {
+  if (originalExporting.value || originalExportConfigLoading.value) return
   originalExporting.value = true
   try {
-    const res = await exportRockPointLoadProjectOriginal(weatheringExportOption.value === 'include')
+    const res = await exportRockPointLoadProjectOriginal({
+      format: originalExportFormat.value,
+      includeWeatheringDegree: weatheringExportOption.value === 'include',
+      executionStandard: originalExportExecutionStandard.value,
+      instrumentChecked: originalExportInstrumentChecked.value
+    })
     if (res.code === 200 && res.data) {
+      download.resource(res.data)
       originalExportDialogVisible.value = false
-      window.open(import.meta.env.VITE_APP_BASE_API + res.data, '_blank')
-      ElMessage.success('原始记录已生成')
+      ElMessage.success('原始记录已生成，开始下载')
     } else {
       ElMessage.error(res.msg || '导出失败')
     }
   } catch (error) {
     console.error('导出岩石点荷载原始记录失败:', error)
-    ElMessage.error('导出失败')
+    ElMessage.error(error?.message || '导出失败，请重试')
   } finally {
     originalExporting.value = false
   }
@@ -468,7 +533,9 @@ async function handleHeaderConfig() {
         entrustingOrganization: res.data.entrustingOrganization || '',
         projectName: res.data.projectName || '',
         testNumber: res.data.testNumber || '',
-        reportDate: res.data.reportDate || ''
+        reportDate: res.data.reportDate || '',
+        executionStandard: res.data.executionStandard || rockPointLoadStandardOptions[0].value,
+        instrumentChecked: res.data.instrumentChecked !== false
       }
       headerConfigDialogVisible.value = true
     } else {

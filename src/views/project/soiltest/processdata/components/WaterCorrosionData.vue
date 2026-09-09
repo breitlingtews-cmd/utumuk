@@ -450,6 +450,7 @@ function normalizeDilutionFactors(target) {
     const value = Number(target[key + 'DilutionFactor'])
     target[key + 'DilutionFactor'] = Number.isFinite(value) && value > 0 ? value : 1
   })
+  target.nh4BlankInit = 0
   return target
 }
 
@@ -480,8 +481,9 @@ function buildTableData() {
       row[COL.FINAL_A] = formData.value.nh4Absorbance ?? null
       row[COL.INIT_B] = '含量(mg/L)'
       row[COL.FINAL_B] = getContentMgLValue(key) ?? null
-      row[COL.BLANK_INIT] = formData.value.nh4BlankInit ?? null
-      row[COL.BLANK_FINAL] = formData.value.nh4BlankFinal ?? null
+      // NH4+ 空白只有一个值，使用合并区域左上角保存/显示终读数；初值仍在表单中固定保留为 0。
+      row[COL.BLANK_INIT] = formData.value.nh4BlankFinal ?? null
+      row[COL.BLANK_FINAL] = null
       const blankDiff = getBlankDiff('nh4'); row[COL.BLANK_DIFF] = blankDiff || null
       row[COL.CONTENT] = getContentMgL(key) || null
       row[COL.MOLAR] = getMolarContent(key) || null
@@ -544,8 +546,8 @@ function getFormDataKey(rowIdx, colIdx) {
   if (key === 'nh4') {
     if (colIdx === COL.FINAL_A) return 'nh4Absorbance'
     if (colIdx === COL.FINAL_B) return 'nh4Content'
-    if (colIdx === COL.BLANK_INIT) return 'nh4BlankInit'
-    if (colIdx === COL.BLANK_FINAL) return 'nh4BlankFinal'
+    if (colIdx === COL.BLANK_INIT) return 'nh4BlankFinal'
+    if (colIdx === COL.BLANK_FINAL) return null
     if (colIdx === COL.MOLAR_CONC) return 'nh4Molar'
     if (colIdx === COL.EQUIV) return 'nh4Equiv'
     return null
@@ -594,7 +596,7 @@ function handleAfterChange(changes, source) {
         formData.value.nh4Content = calcNh4ContentByAbsorbance(parsed)
       }
       // NH4+ 空白值变化时重算含量
-      if ((fdKey === 'nh4BlankInit' || fdKey === 'nh4BlankFinal') && formData.value.nh4Absorbance != null) {
+      if (fdKey === 'nh4BlankFinal' && formData.value.nh4Absorbance != null) {
         formData.value.nh4Content = calcNh4ContentByAbsorbance(formData.value.nh4Absorbance)
       }
     }
@@ -628,8 +630,8 @@ function isCellEditable(rowIdx, colIdx) {
   if (colIdx === COL.DILUTION) return key !== 'ph'
   // PH 行：只有 phValue(col1) 和 phTemperature(col3) 可编辑
   if (key === 'ph') return colIdx === COL.INIT_A || colIdx === COL.INIT_B
-  // NH4 行：吸光度(col2)、含量(col4)、空白初读数(col5)、空白终读数(col6)、摩尔浓度(col17)、当量(col18)
-  if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.BLANK_INIT, COL.BLANK_FINAL, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
+  // NH4 行：吸光度、含量、合并后的空白值、摩尔浓度、当量
+  if (key === 'nh4') return [COL.FINAL_A, COL.FINAL_B, COL.BLANK_INIT, COL.MOLAR_CONC, COL.EQUIV].includes(colIdx)
   // Mg 行：只有摩尔浓度和当量
   if (key === 'mg') return colIdx === COL.MOLAR_CONC || colIdx === COL.EQUIV
   if (isWaterAlkalinityLinkedKey(key) && colIdx === COL.DIFF_VAVG) return false
@@ -655,6 +657,9 @@ const hotSettings = computed(() => ({
   rowHeights: 32,
   fixedColumnsStart: 2,
   hiddenColumns: { columns: [COL.FORMULA], indicators: false },
+  mergeCells: [
+    { row: 10, col: COL.BLANK_INIT, rowspan: 1, colspan: 2 }
+  ],
   nestedHeaders: [
     [
       '样品稀释',
@@ -676,7 +681,8 @@ const hotSettings = computed(() => ({
       '备注\n(1/2)B²⁺\n当量'
     ],
     [
-      '', '', '初读数A\nml', '终读数A\nml', '初读数B\nml', '终读数B\nml', '初读数', '终读数',
+      '', '', '初读数A\nml', '终读数A\nml', '初读数B\nml', '终读数B\nml',
+      { label: '空白值\nml', colspan: 2 },
       '', '', '', '', '', '', '', '', '', '', ''
     ]
   ],
@@ -1114,7 +1120,7 @@ async function createNewProcessData() {
   const blankKeys = [
     'clBlankInit', 'clBlankFinal',
     'so4BlankInit', 'so4BlankFinal',
-    'nh4BlankInit', 'nh4BlankFinal'
+    'nh4BlankFinal'
   ]
 
   // 查询当前项目已有的同类型过程数据，复用浓度和空白值
@@ -1220,14 +1226,14 @@ function syncWaterAlkalinityLinkedFields() {
 // 获取硬度 ρ(CaCO₃) 的数值（用于保存）
 // 硬度 = 摩尔含量 * 50.05
 function getHardnessValueForSave(key) {
-  const molarContent = getBaseMolarContentValue(key)
+  const molarContent = getMolarContentValue(key)
   if (molarContent === null) return null
   return parseFloat((molarContent * 50.05).toFixed(6))
 }
 
 // 获取含量 mg/L 的数值（用于保存）
 function getContentMgLValue(key) {
-  const molarContent = getBaseMolarContentValue(key)
+  const molarContent = getMolarContentValue(key)
   
   switch (key) {
     case 'hco3Phenol':
@@ -1681,7 +1687,7 @@ function getBaseMolarContentValue(key) {
   return 20 * diffVAvg * molarConc
 }
 
-// 稀释倍数仅作用于最终摩尔含量，不改变摩尔含量A及其他派生结果。
+// 稀释倍数作用于最终摩尔含量，后续含量、硬度等派生结果均基于稀释后的摩尔含量计算。
 function getMolarContentValue(key) {
   const baseMolarContent = getBaseMolarContentValue(key)
   return baseMolarContent === null ? null : baseMolarContent * getDilutionFactor(key)
@@ -1689,8 +1695,8 @@ function getMolarContentValue(key) {
 
 // 含量 ρ mg/L - 根据项目类型有不同计算公式
 function getContentMgL(key) {
-  // 获取摩尔含量的数值
-  const molarContent = getBaseMolarContentValue(key)
+  // 获取稀释后的摩尔含量数值
+  const molarContent = getMolarContentValue(key)
   
   switch (key) {
     case 'hco3Phenol':  // HCO3-酚酞
@@ -1742,8 +1748,8 @@ function getContentMgL(key) {
 
 // 硬度 ρ(CaCO₃) - 根据项目类型有不同计算公式
 function getHardness(key) {
-  // 获取摩尔含量的数值
-  const molarContent = getBaseMolarContentValue(key)
+  // 获取稀释后的摩尔含量数值
+  const molarContent = getMolarContentValue(key)
   
   switch (key) {
     case 'hco3Phenol':  // HCO3-酚酞

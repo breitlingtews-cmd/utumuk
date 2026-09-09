@@ -258,12 +258,13 @@ export function importRockPointLoadOriginal(file, projectId, entrustId) {
 /**
  * 按当前项目导出岩石点荷载原始记录表
  */
-export function exportRockPointLoadProjectOriginal(includeWeatheringDegree = false) {
+export function exportRockPointLoadProjectOriginal(options = {}) {
     return request({
         url: '/soil-test/original/rock-point-load/project-original-export',
         method: 'post',
-        params: { includeWeatheringDegree },
-        timeout: 60000
+        params: options,
+        // PDF预留LibreOffice启动、排队和转换时间；Excel保持原超时。
+        timeout: options.format === 'pdf' ? 420000 : 60000
     })
 }
 
