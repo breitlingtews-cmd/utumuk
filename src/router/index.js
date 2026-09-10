@@ -135,6 +135,12 @@ export const constantRoutes = [
     hidden: true,
     meta: { title: '成果审批' }
   },
+  {
+    path: '/wxwork/original-approval',
+    component: () => import('@/views/wxwork/OriginalApprovalPage.vue'),
+    hidden: true,
+    meta: { title: '原始记录校核' }
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载

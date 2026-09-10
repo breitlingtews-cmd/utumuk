@@ -371,6 +371,19 @@ const isEditing = ref(false)
 const calibrationPickerRef = ref(null)
 const temporaryDialogRef = ref(null)
 
+async function prepareOriginalApproval() {
+  if (saving.value || processLoading.value) { ElMessage.warning('请等待数据保存或加载完成'); return null }
+  if (isEditing.value) {
+    try {
+      await ElMessageBox.confirm('当前处于过程数据编辑状态，保存后继续打开原始记录校核？', '保存过程数据', { confirmButtonText: '保存并继续', cancelButtonText: '返回编辑', type: 'warning' })
+    } catch { return null }
+    await saveProcessData()
+    if (isEditing.value) return null
+  }
+  return { entrustId: selectedEntrustId.value || '', keyword: searchKeyword.value || '' }
+}
+defineExpose({ prepareOriginalApproval })
+
 async function handleProjectOriginalExport() {
   originalExporting.value = true
   try {

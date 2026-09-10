@@ -252,6 +252,11 @@ const queryParams = ref({
   isAsc: 'asc'
 })
 
+function prepareOriginalApproval() {
+  return { keyword: queryParams.value.sampleNo || queryParams.value.drillHoleNo || '' }
+}
+defineExpose({ prepareOriginalApproval })
+
 // 岩石-点荷载表头配置
 const tableSettings = computed(() => ({
   data: tableData.value,

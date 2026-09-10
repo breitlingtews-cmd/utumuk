@@ -345,6 +345,19 @@ const isEditing = ref(false)
 const calibrationPickerRef = ref(null)
 const temporaryDialogRef = ref(null)
 
+async function prepareOriginalApproval() {
+  if (saving.value || processLoading.value) { ElMessage.warning('请等待数据保存或加载完成'); return null }
+  if (isEditing.value) {
+    try {
+      await ElMessageBox.confirm('当前处于过程数据编辑状态，保存后继续打开原始记录校核？', '保存过程数据', { confirmButtonText: '保存并继续', cancelButtonText: '返回编辑', type: 'warning' })
+    } catch { return null }
+    await saveProcessData()
+    if (isEditing.value) return null
+  }
+  return { entrustId: selectedEntrustId.value || '', keyword: searchKeyword.value || '' }
+}
+defineExpose({ prepareOriginalApproval })
+
 async function handleProjectOriginalExport() {
   originalExporting.value = true
   try {
@@ -1110,12 +1123,12 @@ async function createNewProcessData() {
     'mgMolar', 'so4Molar', 'co2CorrMolar',
     'ohMolar', 'co3Molar', 'nh4Molar'
   ]
-  const equivKeys = [
-    'hco3PhenolEquiv', 'hco3MethylEquiv', 'co2FreeEquiv',
-    'clEquiv', 'totalAlkaliEquiv', 'caEquiv',
-    'mgEquiv', 'so4Equiv', 'co2CorrEquiv',
-    'ohEquiv', 'co3Equiv', 'nh4Equiv'
-  ]
+  const equivDefaults = {
+    hco3PhenolEquiv: '61.02', hco3MethylEquiv: '61.02', co2FreeEquiv: '44',
+    clEquiv: '35.46', totalAlkaliEquiv: '50.05', caEquiv: '40.08/2',
+    mgEquiv: '24.31/2', so4Equiv: '96.06/2', co2CorrEquiv: '22',
+    ohEquiv: '17', co3Equiv: '30', nh4Equiv: '18.04'
+  }
   // 需要复用的空白初终读数字段
   const blankKeys = [
     'clBlankInit', 'clBlankFinal',
@@ -1129,12 +1142,19 @@ async function createNewProcessData() {
     const res = await listWaterCorrosionProcess({ projectId: projectStore.id, pageNum: 1, pageSize: 1 })
     if (res.code === 200 && res.rows && res.rows.length > 0) {
       const existing = res.rows[0]
-      for (const k of [...molarKeys, ...equivKeys, ...blankKeys]) {
+      for (const k of [...molarKeys, ...Object.keys(equivDefaults), ...blankKeys]) {
         if (existing[k] != null) concValues[k] = existing[k]
       }
     }
   } catch (e) {
     console.warn('查询已有过程数据失败', e)
+  }
+
+  // 无历史记录或历史当量为空时，使用与移动端及原始记录导出一致的常数。
+  for (const [key, value] of Object.entries(equivDefaults)) {
+    if (concValues[key] == null || String(concValues[key]).trim() === '') {
+      concValues[key] = value
+    }
   }
 
   formData.value = {
