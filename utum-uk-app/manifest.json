@@ -111,36 +111,7 @@
                 }
             }
         },
-        "nativePlugins" : {
-            "PBeidouProbePlugin" : {
-                "__plugin_info__" : {
-                    "name" : "北斗探针",
-                    "description" : "北斗探针SDK",
-                    "platforms" : "iOS",
-                    "url" : "",
-                    "android_package_name" : "",
-                    "ios_bundle_id" : "",
-                    "isCloud" : false,
-                    "bought" : -1,
-                    "pid" : "",
-                    "parameters" : {}
-                }
-            },
-            "PCropWeChat" : {
-                "__plugin_info__" : {
-                    "name" : "企业微信",
-                    "description" : "企业微信SDK",
-                    "platforms" : "iOS",
-                    "url" : "",
-                    "android_package_name" : "",
-                    "ios_bundle_id" : "",
-                    "isCloud" : false,
-                    "bought" : -1,
-                    "pid" : "",
-                    "parameters" : {}
-                }
-            }
-        }
+        "nativePlugins" : {}
     },
     /* 快应用特有相关 */
     "quickapp" : {},

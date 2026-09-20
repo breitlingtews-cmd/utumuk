@@ -79,8 +79,6 @@ public class SysRegisterService
 //        {
 //            validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
 //        }
-        validateSms(registerBody);
-
         if(!userService.checkPhoneUnique(sysUser)){
            throw new ServiceException("手机号码已存在");
         }
@@ -135,22 +133,6 @@ public class SysRegisterService
             }
         }
         return msg;
-    }
-
-    /**
-     * 验证短信验证码
-     * @param registerBody
-     */
-    private void validateSms(RegisterBody registerBody) {
-        if(!redisCache.hasKey(registerBody.getPhonenumber())||redisCache.getExpire(registerBody.getPhonenumber())<=0){
-            throw new ServiceException("短信验证码过期");
-        }
-       String code = redisCache.getCacheObject(registerBody.getPhonenumber());
-        log.info("redis短信验证码：{}", code);
-        log.info("请求短信验证码：{}", registerBody.getCode());
-        if(!registerBody.getCode().equals(code)){
-            throw new ServiceException("短信验证码不匹配");
-        }
     }
 
     /**

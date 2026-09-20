@@ -4,6 +4,7 @@
       <image style="width: 150rpx;height: 150rpx;" src="/static/logo200.png" mode="widthFix">
       </image>
       <uni-title type="h2" title="优勘移动端"></uni-title>
+      <view class="company-name">武汉优土优木科技有限公司</view>
     </view>
 
     <view class="content-section">
@@ -38,7 +39,7 @@
     </view>
 
     <view class="copyright">
-      <view>Copyright &copy; 2023 utum.cn All Rights Reserved.</view>
+      <view>Copyright &copy; 2023 武汉优土优木科技有限公司 All Rights Reserved.</view>
     </view>
   </view>
 </template>
@@ -95,5 +96,10 @@
     padding: 30rpx 0 0;
     flex-direction: column;
     align-items: center;
+  }
+  .company-name {
+    margin-top: 8rpx;
+    font-size: 26rpx;
+    color: #666;
   }
 </style>

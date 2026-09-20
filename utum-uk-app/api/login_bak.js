@@ -20,24 +20,6 @@ export function login(type,username, password, code, uuid) {
   })
 }
 
-// 登录方法
-export function cropWeChatLogin(type,userId, state) {
-
-  const data = {
-    type,
-    userId,
-    state,
-  }
-  return request({
-    'url': '/login',
-    headers: {
-      isToken: false
-    },
-    'method': 'post',
-    'data': data
-  })
-}
-
 // 获取用户详细信息
 export function getInfo() {
   return request({

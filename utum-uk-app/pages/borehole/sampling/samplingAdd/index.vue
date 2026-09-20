@@ -101,7 +101,7 @@
       </view>
     </view>
     <view class="d-flex mt-3 pb-3" :class="{ 'conversion-actions': conversionMode }">
-      <button v-if="conversionMode" class="cancel-button" @click="saveTemporaryDraft">保存临时信息</button>
+
       <button v-debounce class="primary-button" @click="submit">{{ conversionMode ? '转为正式取样' : '提交' }}</button>
     </view>
 
@@ -157,7 +157,6 @@ import {v4 as uuidv4} from 'uuid';
 
 import * as math from 'mathjs'
 import { scan as hwScan } from '@/uni_modules/hw-scankit'
-import { getTemporarySampling, convertTemporarySampling, updateTemporarySampling } from '@/api/soiltest/temporarySampling'
 
 const currentProject = ref()
 const boreholeCode = ref('')
@@ -165,7 +164,6 @@ const userName = ref('')
 const fileUrl = ref()
 const formData = ref({} as DrillSampling)
 const conversionMode = ref(false)
-const temporaryId = ref('')
 const backDelta = ref(2)
 const boreholeOptions = ref([])
 const pageTitle = computed(() => conversionMode.value ? '补全并转正式取样' : '添加取样记录')
@@ -251,25 +249,6 @@ onLoad(async (option) => {
   await initDict()
   currentProject.value = JSON.parse(JSON.stringify(store.getters.projectInfo))
   userName.value = store.getters.name
-  if (option.temporaryId) {
-    conversionMode.value = true
-    temporaryId.value = decodeURIComponent(option.temporaryId)
-    backDelta.value = Number(option.backDelta || 2)
-    const [temporaryRes, boreholeRes] = await Promise.all([
-      getTemporarySampling(temporaryId.value),
-      getBoreHoleList(store.getters.projectId)
-    ])
-    boreholeOptions.value = boreholeRes?.rows || []
-    formData.value = { ...(temporaryRes.data || {}) } as DrillSampling
-    boreholeId.value = formData.value.boreholeId || ''
-    if (boreholeId.value) {
-      const resBore = await getDesign(boreholeId.value)
-      boreholeCode.value = resBore?.data?.boreholeCode || ''
-      if (!formData.value.samplingCode) await refreshFormalSamplingCode()
-    }
-    return
-  }
-
   boreholeId.value = option.boreholeId
   formData.value.boreholeId = boreholeId.value
   formData.value.samplingType = '土样'
@@ -338,13 +317,8 @@ const submit = async () => {
             console.error('Error parsing JSON:', e);
           }
         }*/
-    let res: any
-    if (conversionMode.value) {
-      res = await convertTemporarySampling(temporaryId.value, formData.value)
-    } else {
-      formData.value.id = uuidv4().replace(/-/g, '') // 生成 UUID 并去除所有的破折号
-      res = await addSampling(formData.value)
-    }
+    formData.value.id = uuidv4().replace(/-/g, '') // 生成 UUID 并去除所有的破折号
+    const res: any = await addSampling(formData.value)
     if (res.code == 200) {
       uni.showToast({
         title: conversionMode.value ? '已转为正式取样' : '添加成功',
@@ -506,15 +480,6 @@ async function refreshFormalSamplingCode() {
   if (!boreholeId.value || !formData.value.samplingType) return
   const res: any = await getNextSamplingCode({ boreholeId: boreholeId.value, samplingType: formData.value.samplingType })
   if (res.code === 200) formData.value.samplingCode = res.samplingCode || ''
-}
-
-async function saveTemporaryDraft() {
-  const res: any = await updateTemporarySampling(formData.value)
-  if (res.code === 200) {
-    formData.value = { ...(res.data || formData.value) } as DrillSampling
-    boreholeId.value = formData.value.boreholeId || ''
-    uni.showToast({ title: '临时信息已保存', icon: 'success' })
-  }
 }
 
 async function onBoreholeChange(event) {

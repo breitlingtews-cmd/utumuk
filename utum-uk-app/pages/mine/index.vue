@@ -87,14 +87,6 @@
 <!--            <view>应用设置</view>-->
 <!--          </view>-->
 <!--        </view>-->
-        <!-- #ifdef APP-PLUS -->
-    		<view class="list-cell list-cell-arrow" @click="bdProbe">
-    		  <view class="menu-item-box">
-    		    <view class="iconfont icon-beidouqixing menu-icon"></view>
-    		    <view>北斗探针连接</view>
-    		  </view>
-    		</view>
-        <!-- #endif -->
         <view class="list-cell list-cell-arrow" @click="handleAbout">
           <view class="menu-item-box">
             <view class="iconfont icon-guanyuwomen menu-icon"></view>
@@ -192,25 +184,6 @@
 	  });
   };
   
-  function bdProbe() {
-
-    let sysInfo = uni.getSystemInfoSync()
-    if(sysInfo.platform === 'android'){
-      uni.navigateTo({
-        url: '/pages/mine/bdProbe/RTKindex'
-      });
-    }else if(sysInfo.platform === 'ios'){
-
-      uni.navigateTo({
-        url: '/pages/mine/bdProbe/RTKindex'
-      });
-    }
-
-
-
-
-  };
-
   function dialogClose() {
   	//console.log('点击关闭')
   };

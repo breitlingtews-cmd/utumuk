@@ -1,6 +1,5 @@
 import systemLocation from '@/public/common/systemLocation.js'
 import BluetoothManager from '@/public/common/bluetooth.js'
-import RTK from '@/public/common/RTK.js'
 import store from "../index";
 
 const location = {
@@ -87,18 +86,17 @@ const location = {
     address: '',
 	
 	/**
-	 * 类型，描述位置信息的类型，如GPS坐标、北斗等 。
+	 * 类型，描述位置信息的类型。
 	 */
 	type: '',
     /**
-     * 数据来源，例如GPS、网络等。GPS  / BDTZ 北斗探针
+     * 数据来源，例如 GPS、网络等。
      */
     source: '',
  
     
     timer: null, // 定时器句柄
-    bluetoothManager: null,
-    RTKManager:null
+    bluetoothManager: null
   },
   mutations: {
     SET_LOCATION_INFO: (state, info) => {
@@ -140,9 +138,6 @@ const location = {
 	SET_BLUE_TOOTH: (state) => {
 	  state.bluetoothManager = new BluetoothManager();
 	},
-    SET_RTK: (state) => {
-      state.RTKManager = new RTK();
-    },
   },
   actions: {
     startLocationUpdates({ commit, state, dispatch }) {
@@ -166,11 +161,6 @@ const location = {
         mode = 'bluetooth';
       }
 
-      //北斗连接状态，使用rtk模式
-      if(state.RTKManager&&state.RTKManager.isConnected){
-        mode = 'rtk';
-      }
-
       commit('SET_MODE', mode);
 
       if (mode === 'system') {
@@ -190,11 +180,6 @@ const location = {
           state.bluetoothManager.getDataReturn(this)
         }, 1000); // 每秒获取一次
         commit('SET_TIMER', timer);
-      } else {
-        const timer = setInterval(() => {
-          state.RTKManager.getProbeData(this)
-        }, 1000); // 每秒获取一次
-        commit('SET_TIMER', timer);
       }
     },
     stopLocationUpdates({ commit, state }) {
@@ -211,8 +196,6 @@ const location = {
       } else if (state.mode === 'bluetooth') {
         // Add any necessary cleanup for bluetooth mode here
 		commit('CLEAR_TIMER');
-      } else if (state.mode === 'rtk') {
-        commit('CLEAR_TIMER');
       }
     }
   }

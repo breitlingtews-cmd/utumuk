@@ -1,7 +1,6 @@
 package com.utum.filemanage.service;
 
 import com.utum.common.core.domain.AjaxResult;
-import com.utum.filemanage.domain.SoilTestFileDiffRequest;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,10 +19,6 @@ public interface FileManageService {
     AjaxResult loadFolder(String path);
 
     AjaxResult uploadFile(String path, MultipartFile file);
-
-    AjaxResult syncSoilTestDataFile(String projectId, String relativePath, String fileName, MultipartFile file);
-
-    AjaxResult diffSoilTestDataFiles(SoilTestFileDiffRequest request);
 
     AjaxResult addFolder(String path,String folderName);
 

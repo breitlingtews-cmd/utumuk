@@ -1,6 +1,0 @@
-framework module LiteRTK {
-  umbrella header "LiteRTK.h"
-  export *
-
-  module * { export * }
-}

@@ -9,7 +9,7 @@
             width="100%">
           <el-carousel-item v-for="item in rotatePic" :key="item">
 <!--            <a href="http://www.utum.cn/" target="_blank">-->
-            <a href="http://www.gdadri.com/" target="_blank">
+            <a href="http://www.utum.cn/" target="_blank">
               <el-image
                   :src="item"
                   fit="cover"

@@ -201,12 +201,12 @@ export default {
     initMap() {
 			var tdt = new TileLayer({
 				source: new XYZ({
-					url: 'http://t2.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98',
+					url: 'http://t2.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY',
 				}),
 			})
 			var tdtLabel = new TileLayer({
 				source: new XYZ({
-					url: 'http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98',
+					url: 'http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY',
 				}),
 			})
 			map = new Map({

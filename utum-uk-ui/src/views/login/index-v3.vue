@@ -117,7 +117,6 @@ import Logo from '@/assets/logo/logo.png'
 import VueQrcode from 'vue-qrcode'
 import {ref} from "vue";
 //企业微信登录
-import * as ww from "@wecom/jssdk";
 
 const userStore = useUserStore()
 const route = useRoute();

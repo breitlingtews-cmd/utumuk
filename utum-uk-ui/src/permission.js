@@ -12,7 +12,7 @@ import useProjectStore from '@/store/modules/project'
 
 NProgress.configure({ showSpinner: false });
 
-const whiteList = ['/login', '/register','/cropWechatLogin',"/cropWeChatLoginSuccess","/cropWechatBinding","/cropWeChatBindingSuccess","/wxwork/approval","/wxwork/original-approval"];
+const whiteList = ['/login', '/register'];
 
 /**
  * 路由检测菜单变化

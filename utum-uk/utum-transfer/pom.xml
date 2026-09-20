@@ -24,12 +24,6 @@
             <artifactId>utum-borehole</artifactId>
         </dependency>
 
-        <!-- 土工试验模块 -->
-        <dependency>
-            <groupId>com.utum</groupId>
-            <artifactId>utum-soiltest</artifactId>
-        </dependency>
-
         <dependency>
             <groupId>com.utum</groupId>
             <artifactId>utum-inside</artifactId>

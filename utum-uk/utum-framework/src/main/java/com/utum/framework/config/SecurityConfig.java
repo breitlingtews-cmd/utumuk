@@ -1,6 +1,5 @@
 package com.utum.framework.config;
 
-import com.utum.framework.security.authentication.CropWeiXinAuthenticationProvider;
 import com.utum.framework.security.authentication.PhoneAndPwdAuthenticationProvider;
 import com.utum.framework.security.authentication.PhoneAndUserNamePwdAuthenticationProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,13 +52,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter
     @Qualifier("userDetailsByUsername")
     private UserDetailsService userDetailsService;
 
-    /**
-     * 自定义企业微信认证认证逻辑
-     */
-    @Autowired
-    @Qualifier("userDetailsByCropUserId")
-    private UserDetailsService userDetailsByCropUserId;
-    
     /**
      * 认证失败处理类
      */
@@ -137,7 +129,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter
                 // 过滤请求
                 .authorizeRequests()
                 // 对于登录login 注册register 验证码captchaImage 允许匿名访问
-                .antMatchers("/login", "/register", "/captchaImage","/borehole/**","/project/**","/transfer/**","/borehole-design/**","/system/config/list","/getSmsVcode","/getAuth2Url","/getAuth2LoginState","/getCropWechatPrivateUserInfo","/authLogin","/getAuth2BindingUrl","/getCropWechatPrivateUserInfoForBinding","/authBinding","/wxwork/approvalLogin","/wxwork/approvalOAuthUrl","/wxwork/originalApprovalOAuthUrl").permitAll()
+                .antMatchers("/login", "/register", "/captchaImage","/borehole/**","/project/**","/transfer/**","/borehole-design/**","/system/config/list").permitAll()
                 // 静态资源，可匿名访问
                 .antMatchers(HttpMethod.GET, "/", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js", "/profile/**").permitAll()
                 .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
@@ -171,7 +163,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter
     {
         auth.authenticationProvider(new PhoneAndPwdAuthenticationProvider(userDetailsByPhoneAndPwd));
         auth.authenticationProvider(new PhoneAndUserNamePwdAuthenticationProvider(userDetailsByPhoneAndUserNamePwd));
-        auth.authenticationProvider(new CropWeiXinAuthenticationProvider(userDetailsByCropUserId));
         auth.userDetailsService(userDetailsService).passwordEncoder(bCryptPasswordEncoder());
     }
 }

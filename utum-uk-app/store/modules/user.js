@@ -1,7 +1,7 @@
 import config from '@/config'
 import storage from '@/utils/storage'
 import constant from '@/utils/constant'
-import { login, logout, getInfo,cropWeChatLogin } from '@/api/login_bak'
+import { login, logout, getInfo } from '@/api/login_bak'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const baseUrl = config.baseUrl
@@ -58,21 +58,7 @@ const user = {
       const type = userInfo.type
       const code = userInfo.code
       const uuid = userInfo.uuid
-      const userId = userInfo.userId
-      const state = userInfo.state
       return new Promise((resolve, reject) => {
-        //授权扫码登录
-        if(type === 4){
-          cropWeChatLogin(type,userId, state).then(res => {
-            console.log(res);
-            setToken(res.token)
-            commit('SET_TOKEN',res.token )
-            resolve()
-          }).catch(error => {
-            reject(error)
-          })
-        } else{
-          // 其它方式登录
           login(type,username, password, code, uuid).then(res => {
             console.log(res);
             setToken(res.token)
@@ -81,8 +67,6 @@ const user = {
           }).catch(error => {
             reject(error)
           })
-        }
-
       })
     },
 

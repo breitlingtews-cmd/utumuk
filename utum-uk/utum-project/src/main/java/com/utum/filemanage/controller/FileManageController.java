@@ -5,7 +5,6 @@ import com.utum.common.core.domain.AjaxResult;
 import com.utum.common.utils.StringUtils;
 import com.utum.common.utils.file.FileUploadUtils;
 import com.utum.common.utils.file.FileUtils;
-import com.utum.filemanage.domain.SoilTestFileDiffRequest;
 import com.utum.filemanage.service.FileManageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -59,36 +58,6 @@ public class FileManageController {
     @PostMapping("/uploadFileByPath")
     public AjaxResult uploadFile(@RequestParam("path") String path, @RequestParam("file") MultipartFile file) {
         return fileManageService.uploadFile(path, file);
-    }
-
-    /**
-     * @Description 桌面端同步土工试验数据文件到项目资料归档。
-     * @param projectId 项目ID。
-     * @param relativePath 本地同步目录内的相对路径。
-     * @param fileName 文件名。
-     * @param file 待同步文件。
-     * @return 返回同步结果。
-     */
-    @PreAuthorize("@ss.hasPermi('filemanage:uploadfile')")
-    @ProjectDataWriteAuthScope
-    @PostMapping("/syncSoilTestDataFile")
-    public AjaxResult syncSoilTestDataFile(@RequestParam("projectId") String projectId,
-                                           @RequestParam(value = "relativePath", required = false) String relativePath,
-                                           @RequestParam(value = "fileName", required = false) String fileName,
-                                           @RequestParam("file") MultipartFile file) {
-        return fileManageService.syncSoilTestDataFile(projectId, relativePath, fileName, file);
-    }
-
-    /**
-     * @Description 比对桌面端本地清单与项目资料归档中的土工试验数据文件。
-     * @param request 本地文件清单。
-     * @return 返回远端缺失或内容不同的文件列表。
-     */
-    @PreAuthorize("@ss.hasPermi('filemanage:uploadfile')")
-    @ProjectDataWriteAuthScope
-    @PostMapping("/diffSoilTestDataFiles")
-    public AjaxResult diffSoilTestDataFiles(@RequestBody SoilTestFileDiffRequest request) {
-        return fileManageService.diffSoilTestDataFiles(request);
     }
 
     /**

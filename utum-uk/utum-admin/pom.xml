@@ -91,10 +91,6 @@
             <groupId>com.utum</groupId>
             <artifactId>utum-stratum</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.utum</groupId>
-            <artifactId>utum-soiltest</artifactId>
-        </dependency>
 
         <!-- 地图模块-->
         <dependency>
@@ -112,13 +108,6 @@
         <dependency>
             <groupId>com.utum</groupId>
             <artifactId>utum-inside</artifactId>
-        </dependency>
-
-
-        <!-- 三维地图-->
-        <dependency>
-            <groupId>com.utum</groupId>
-            <artifactId>utum-geoscene</artifactId>
         </dependency>
 
     </dependencies>

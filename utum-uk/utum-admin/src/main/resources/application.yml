@@ -285,11 +285,4 @@ user:
     maxRetryCount: 5
     # 密码锁定时间（默认10分钟）
     lockTime: 10
-# 短信
-sms:
-  url: https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1
-  appKey: a4h88Z8ruAvC0N2eM11PVd815Yp1
-  appSecret: QUkV9sxjfNJ98tEaFJigBr4dA1fc
-  sender: 8822062025671
-  templateId: 3ecfecc971d34ba49eefe0bc4c601669
-  signature: 武汉优土优木科技
+

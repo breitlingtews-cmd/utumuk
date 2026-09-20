@@ -3,7 +3,7 @@
 -- 创建时间: 2026-06-23
 -- 说明: real_dept_id 存储第三方系统部门ID。
 --      第三方 ID 来源:
---        D:/我的项目/广东院/广东院用户部门对接/部门.xlsx
+--        D:/我的项目/用户部门对接/部门.xlsx
 --      当前系统与第三方系统部门通过 sys_dept.dept_name 匹配。
 -- ----------------------------
 
@@ -12,7 +12,7 @@ COMMENT ON COLUMN sys_dept.real_dept_id IS '真实系统部门ID';
 
 WITH tmp_sys_dept_real_mapping (dept_name, real_dept_id) AS (
     VALUES
-('广东省建筑设计研究院集团股份有限公司', 'a1b10168-61a9-44b5-92ca-c5659456deb5'),
+('武汉优土优木科技有限公司', 'a1b10168-61a9-44b5-92ca-c5659456deb5'),
 ('粤建勘测院', 'b0b60120-57c8-497e-bd46-d452fa23fe33'),
 ('粤建勘测院综合办公室', 'b0fc00ff-7f8d-44b8-a391-74e0d631a7df'),
 ('粤建勘测院总师室', 'b0fc0100-2467-4152-96e2-4051e6a3152a'),

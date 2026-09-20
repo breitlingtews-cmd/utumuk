@@ -178,7 +178,7 @@ function basemapThumbUrl(type) {
     'image': 'img',
     'terrain': 'ter'
   }
-  return `https://t0.tianditu.gov.cn/DataServer?T=${mapT[type]}_w&x=6&y=3&l=3&tk=26d2e97bdbaa68c5a47117f95eff0d98`
+  return `https://t0.tianditu.gov.cn/DataServer?T=${mapT[type]}_w&x=6&y=3&l=3&tk=YOUR_TIANDITU_KEY`
 }
 
 onMounted(() => {
@@ -234,7 +234,7 @@ function initMap() {
 
   //tdtxyz
   let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
-  url = `${url}&T=vec_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`
+  url = `${url}&T=vec_w&tk=YOUR_TIANDITU_KEY`
   const source = new XYZ({
     url: url,
     projection: "EPSG:3857",
@@ -244,7 +244,7 @@ function initMap() {
   })
 
   let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
-  url2 = `${url2}&T=cva_w&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
+  url2 = `${url2}&T=cva_w&tk=YOUR_TIANDITU_KEY`;
   const sourceCVA = new XYZ({
     url: url2,
     projection: "EPSG:3857",
@@ -440,7 +440,7 @@ function initMap() {
   })
 
   // 先添加底图和注记图层
-  let vecUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=vec_w'
+  let vecUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=vec_w'
   const vecSource = new XYZ({
     url: vecUrl,
     projection: "EPSG:3857",
@@ -451,7 +451,7 @@ function initMap() {
     zIndex: 0  // 设置最低层级
   })
 
-  let imgUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=img_w'
+  let imgUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=img_w'
   const imgSource = new XYZ({
     url: imgUrl,
     projection: "EPSG:3857",
@@ -462,7 +462,7 @@ function initMap() {
     zIndex: 0  // 设置最低层级
   })
 
-  let vecAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cva_w"
+  let vecAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=cva_w"
   const vecAnnoSource = new XYZ({
     url: vecAnnoUrl,
     projection: "EPSG:3857",
@@ -473,7 +473,7 @@ function initMap() {
     zIndex: 1  // 注记层级高于底图
   })
 
-  let imgAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cia_w"
+  let imgAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=cia_w"
   const imgAnnoSource = new XYZ({
     url: imgAnnoUrl,
     projection: "EPSG:3857",
@@ -484,7 +484,7 @@ function initMap() {
     zIndex: 1  // 注记层级高于底图
   })
 
-  let terUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=ter_w'
+  let terUrl = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=ter_w'
   const terSource = new XYZ({
     url: terUrl,
     projection: "EPSG:3857",
@@ -495,7 +495,7 @@ function initMap() {
     zIndex: 0
   })
 
-  let terAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98&T=cta_w"
+  let terAnnoUrl = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY&T=cta_w"
   const terAnnoSource = new XYZ({
     url: terAnnoUrl,
     projection: "EPSG:3857",

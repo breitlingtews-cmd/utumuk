@@ -60,21 +60,3 @@ export function getCodeImg() {
   })
 }
 
-// 获取授权登录链接
-export function getAuth2Url() {
-  return request({
-    url: '/getAuth2Url',
-    method: 'get'
-  })
-}
-
-export function getAuth2LoginState(data) {
-  return request({
-    url: '/getAuth2LoginState',
-    headers: {
-      isToken: false
-    },
-    method: 'post',
-    data: data
-  })
-}

@@ -239,7 +239,7 @@ public class CorePhotoPdfDataExportServiceImpl implements IDataExportService {
                 filePath = urlPreFix+ arr[0].replace("/profile","");
                 log.info("===============公司logo:{}==============",filePath);
             }
-            File file = FileExportUtils.createFullHolePhotographPdf(ukProjectVo.getProjectName(), "广东省建筑设计研究院集团股份有限公司",filePath, fullPhotos, pageFormat);
+            File file = FileExportUtils.createFullHolePhotographPdf(ukProjectVo.getProjectName(), "武汉优土优木科技有限公司",filePath, fullPhotos, pageFormat);
             if (Boolean.TRUE.equals(returnDownloadLink)) {
                 writeDownloadLink(file, response);
             } else {
@@ -266,7 +266,7 @@ public class CorePhotoPdfDataExportServiceImpl implements IDataExportService {
                  filePath = urlPreFix+ arr[0].replace("/profile","");
                 log.info("===============调整后编录文件路径:{}==============",filePath);
             }
-            File file = FileExportUtils.createCoreJointPhotographPdf(ukProjectVo.getProjectName(), "广东省建筑设计研究院集团股份有限公司",filePath, map, pageFormat);
+            File file = FileExportUtils.createCoreJointPhotographPdf(ukProjectVo.getProjectName(), "武汉优土优木科技有限公司",filePath, map, pageFormat);
             if (Boolean.TRUE.equals(returnDownloadLink)) {
                 writeDownloadLink(file, response);
             } else {

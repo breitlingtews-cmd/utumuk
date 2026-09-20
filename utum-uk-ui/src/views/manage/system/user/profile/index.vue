@@ -37,13 +37,6 @@
                         <svg-icon icon-class="date" />创建日期
                         <div class="pull-right">{{ state.user.createTime }}</div>
                      </li>
-                      <li class="list-group-item">
-                      <svg-icon icon-class="wechat" />微信号
-                        <el-tooltip  effect="dark" :content="state.user.cropUserId?'解除绑定':'点击绑定企业微信'" placement="top">
-                          <div style="cursor: pointer" @click="bindCropWeChat" class="pull-right">{{ state.user.cropUserId?state.user.cropUserId:'未绑定' }}</div>
-                        </el-tooltip>
-
-                      </li>
 
                   </ul>
                </div>
@@ -67,49 +60,6 @@
             </el-card>
          </el-col>
       </el-row>
-     
-<!--     绑定企业微信二维码-->
-     <!-- 添加或修改岗位对话框 -->
-     <el-dialog :title="'扫码绑定企业微信'"
-                v-model="open"
-                draggable
-                center align-center
-                class="new-bindwechat-dialog"
-                :lock-scroll="false">
-       <div  id="qr_login"  >
-         <div class="wwLogin_qrcode_head" ><img src="https://wwcdn.weixin.qq.com/node/wework/images/WWLogo.04d21e9183.svg" class="wwLogin_qrcode_head_logo" > <h2 >企业微信扫码绑定</h2></div>
-
-         <section class="wwLogin_qrcode_content">
-           <div class="wwLogin_qrcode_box" >
-             <!--              <img src="" class="wwLogin_qrcode_img" >-->
-             <vue-qrcode  :value="auth2Url" width="192" :color="qrCodeColor"></vue-qrcode>
-             <div v-show="auth2QrCodeState === 1" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-               <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-               <h4 >已扫码</h4>
-             </div>
-             </div>
-             <div v-show="auth2QrCodeState === 2" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-               <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-               <h4 >二维码已过期</h4> <a @click="getAuth2URL()"  href="javascript:;">刷新</a>
-             </div>
-             </div>
-             <div v-show="auth2QrCodeState === 3" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-               <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-               <h4 >已授权</h4>
-             </div>
-             </div>
-           </div>
-         </section>
-
-         <div class="wwLogin_qrcode_desc" >
-           请使用企业微信扫描二维码登录
-         </div>
-
-       </div>
-       <template #footer>
-         <el-button @click="bindCancel()">取消</el-button>
-       </template>
-     </el-dialog>
    </div>
 </template>
 
@@ -117,13 +67,8 @@
 import userAvatar from "./userAvatar";
 import userInfo from "./userInfo";
 import resetPwd from "./resetPwd";
-import VueQrcode from 'vue-qrcode'
-import useUserStore from '@/store/modules/user'
 import { getUserProfile } from "@/api/manage/system/user";
-import {getAuth2BindingUrl,getAuth2LoginState,cropWechatBinding,unbindCropWechat} from "@/api/manage/login";
-import {ref} from "vue";
 const {proxy} = getCurrentInstance();
-const userStore = useUserStore()
 const activeTab = ref("userinfo");
 
 const router = useRouter()
@@ -135,17 +80,6 @@ const state = reactive({
   postGroup: {}
 });
 
-const open = ref(false)
-
-const auth2Url = ref("")
-const auth2QrCodeState = ref(0)
-const auth2State = ref("");
-const auth2UserId = ref("");
-let auth2Timer = null
-//dark: '#bbbbbb'  '#363636'
-const qrCodeColor = ref({ dark: '#363636', light: '#ffffffff' })
-
-
 function getUser() {
   getUserProfile().then(response => {
     state.user = response.data;
@@ -153,96 +87,6 @@ function getUser() {
     state.postGroup = response.postGroup;
   });
 };
-
-
-//绑定微信
-function bindCropWeChat(){
-  //解除绑定
-  if(state.user.cropUserId){
-    unbindCropWechat().then(res=>{
-      if (res.code === 200){
-        proxy.$modal.msgSuccess("解除成功,请重新登录");
-        setTimeout(()=>{
-          userStore.logOut().then(() => {
-            location.href = '/index';
-          })
-        },1000)
-
-      }
-    })
-  }else {
-    //绑定微信
-    open.value = true
-    //请求auth2Url
-    auth2QrCodeState.value = 0
-    getAuth2BindingUrl().then(res => {
-      console.log("Auth2链接返回:",res)
-      auth2Url.value = res.url
-      auth2State.value = res.state
-      //开启轮训
-      auth2Timer = setInterval(()=>getAuth2UrlBinddingState(),2000)
-      qrCodeColor.value.dark = '#363636'
-    })
-  }
-
-  
-}
-
-// 获取当前登录二维码状态
-function getAuth2UrlBinddingState(){
-  let params = {
-    state: auth2State.value
-  }
-  getAuth2LoginState(params).then(res => {
-    console.log('状态返回',res)
-    if(res.code === 200){
-      auth2QrCodeState.value = res.data.qrcodeState
-      auth2UserId.value = res.data.userId
-      auth2State.value = res.data.state
-    }
-    if(auth2QrCodeState.value === 1){
-      qrCodeColor.value.dark = '#bbbbbb'
-    }
-    else if(auth2QrCodeState.value === 2){
-      //已过期
-      auth2Timer && clearInterval(auth2Timer)
-      //重新获取二维码
-      qrCodeColor.value.dark = '#bbbbbb'
-    }else if(auth2QrCodeState.value === 3){
-      //用户已在企业微信授权
-      auth2Timer && clearInterval(auth2Timer)
-      qrCodeColor.value.dark = '#bbbbbb'
-      // 执行绑定操作
-      setCropWechatBinding()
-    }
-  })
-}
-
-function bindCancel(){
-  open.value = false
-  auth2Timer && clearInterval(auth2Timer)
-}
-
-function setCropWechatBinding() {
-  let params = {
-    state: auth2State.value,
-    userId: auth2UserId.value
-  }
-  console.log('企业微信绑定参数：{}',params)
-  cropWechatBinding(params).then(res =>{
-    proxy.$modal.msgSuccess("绑定成功,请重新登录");
-    open.value = false
-    setTimeout(()=>{
-      userStore.logOut().then(() => {
-        location.href = '/index';
-      })
-    },1000)
-
-
-  })
-
-}
-
 
 watch(route, (newRoute) => {
   //监听路由参数

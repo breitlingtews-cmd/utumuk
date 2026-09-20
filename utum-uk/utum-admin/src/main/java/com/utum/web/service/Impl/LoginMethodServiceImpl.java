@@ -87,18 +87,6 @@ public class LoginMethodServiceImpl implements ILoginMethodService {
                     loginBody.getUuid());
             ajax.put(Constants.TOKEN, token);
             return ajax;
-        //企业微信扫码登录
-        } else if (loginBody.getType() == 4){
-            AjaxResult ajax = AjaxResult.success();
-            String token = loginService.cropWeiXinlogin(loginBody.getState(),loginBody.getUserId());
-            ajax.put(Constants.TOKEN, token);
-            return ajax;
-        // 移动端企业微信授权登录
-        } else if(loginBody.getType() == 5) {
-            AjaxResult ajax = AjaxResult.success();
-            String token = loginService.cropWeiXinmobilelogin(loginBody.getCode());
-            ajax.put(Constants.TOKEN, token);
-            return ajax;
         } else {
             throw new ServiceException("登录方法未确定");
         }

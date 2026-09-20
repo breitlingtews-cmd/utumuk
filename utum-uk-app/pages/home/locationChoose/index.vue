@@ -108,7 +108,7 @@ export default {
       console.log('renderjs返回的值-->', val);
       if(val.x&&val.y){
         uni.request({
-          url: "http://api.tianditu.gov.cn/geocoder?postStr={'lon':" + val.x + ",'lat':" + val.y + ",'ver':1}&type=geocode&tk=875d21df8695479411a73970aa2bf7cf", //仅为示例，并非真实接口地址。
+          url: "http://api.tianditu.gov.cn/geocoder?postStr={'lon':" + val.x + ",'lat':" + val.y + ",'ver':1}&type=geocode&tk=YOUR_TIANDITU_KEY", //仅为示例，并非真实接口地址。
           success: (res) => {
             console.log('请求结果：',res)
             if(res.statusCode == 200){
@@ -196,7 +196,7 @@ export default {
       }
       let _this = this
       console.log('查询地址')
-      let url = `http://api.tianditu.gov.cn/v2/search?postStr={'keyWord':"${this.address}",'level':${this.zoomLevel < 12 ? 12 : this.zoomLevel},'mapBound':"73.66,3.86,135.05,53.55",'queryType':"${this.queryType}",'start':${(this.pageNum-1) * this.pageSize},'count':${this.pageSize}}&type=query&tk=875d21df8695479411a73970aa2bf7cf`;
+      let url = `http://api.tianditu.gov.cn/v2/search?postStr={'keyWord':"${this.address}",'level':${this.zoomLevel < 12 ? 12 : this.zoomLevel},'mapBound':"73.66,3.86,135.05,53.55",'queryType':"${this.queryType}",'start':${(this.pageNum-1) * this.pageSize},'count':${this.pageSize}}&type=query&tk=YOUR_TIANDITU_KEY`;
       uni.request({
         url: url,
         success: (res) => {
@@ -377,12 +377,12 @@ export default {
     initMap() {
 			var tdt = new TileLayer({
 				source: new XYZ({
-					url: 'http://t2.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98',
+					url: 'http://t2.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY',
 				}),
 			})
 			var tdtLabel = new TileLayer({
 				source: new XYZ({
-					url: 'http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98',
+					url: 'http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY',
 				}),
 			})
 			map = new Map({

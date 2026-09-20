@@ -63,14 +63,11 @@
               <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
             </el-input>
           </el-form-item>
-          <el-form-item prop="code" >
-            <el-input class="input_code" v-model="registerForm.code" @keyup.enter="handleRegister"  placeholder="请输入短信验证码" clearable>
+          <el-form-item prop="code">
+            <el-input class="input_code" v-model="registerForm.code" @keyup.enter="handleRegister"  placeholder="请输入图形验证码" clearable>
               <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
             </el-input>
-
-            <el-button type="primary" :key="'1' +new Date()"  class="send_code_btn" :disabled="vcodebtn" v-preReClick   @click="sendCode">{{ vcodeText }}</el-button>
-
-
+            <img :src="codeUrl" @click="getCode" class="login-code-img" style="height: 40px; margin-left: 8px; cursor: pointer;"/>
           </el-form-item>
         </el-form>
         <!-- 手机登录-->
@@ -99,7 +96,7 @@
 
 <script setup>
 import {listConfig } from "@/api/manage/system/config";
-import { getCodeImg, register,getSmsVcode } from "@/api/manage/login";
+import { getCodeImg, register } from "@/api/manage/login";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from "@/utils/jsencrypt";
 import useUserStore from '@/store/modules/user'
@@ -113,16 +110,6 @@ const route = useRoute();
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 const companyLogo = ref()
-
-//验证码按钮状态
-const vcodebtn = ref(true)
-// 验证码按钮定时器
-let timer = null; // 定时器
-// 验证码按钮文本
-const vcodeText = ref('发送验证码')
-// 发送倒计时
-const cooldown = ref(30); // 初始倒计时秒数
-
 
 const registerForm = ref({
   phonenumber: "",
@@ -164,59 +151,8 @@ const registerRules = {
 
 onMounted(() => {
   getCompanyLogo()
+  getCode()
 })
-
-watch(() => registerForm.value.phonenumber, (newValue, oldValue) => {
-  vcodebtn.value = !RegularExpression.phone.test(newValue);
-})
-
-// 倒计时函数
-function startCooldown() {
-  cooldown.value = 30;
-  clearInterval(timer);
-  timer = setInterval(() => {
-    cooldown.value--;
-    vcodeText.value = `${cooldown.value}秒后重试`;
-    if (cooldown.value <= 0) {
-      vcodeText.value="发送验证码"
-      vcodebtn.value = false
-      clearInterval(timer);
-    }
-  }, 1000);
-}
-
-// 验证码按钮可用倒计时
-function enableSendAfter() {
-  startCooldown();
-  vcodebtn.value = true; // 禁用按钮
-  vcodeText.value = `${cooldown.value}秒后重试`;
-}
-
-// 重置倒计时函数
-function resetCooldown() {
-  vcodebtn.value = false; // 启用按钮
-  vcodeText.value = "发送验证码";
-  clearInterval(timer);
-}
-
-/**
- * 发送验证码
- */
-function sendCode() {
-  if(registerForm.value.phonenumber !== null){
-    let par = {phonenumber: registerForm.value.phonenumber,type: 1}
-    console.log('手机号:',par)
-    getSmsVcode(par).then(response => {
-      console.log('验证码发送结果',response)
-      if(response.code == 200){
-        enableSendAfter()
-        proxy.$modal.msgSuccess("发送成功");
-      } else {
-        proxy.$modal.msgWarning("发送失败");
-      }
-    });
-  }
-}
 
 
 

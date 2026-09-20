@@ -90,12 +90,6 @@
                       <el-icon @click="downloadFile(row)" v-if="row.isDirectory == 0">
                         <Download />
                       </el-icon>
-                      <el-icon
-                        @click="viewCtws(row)"
-                        v-if="row.isDirectory == 0 && row.name.endsWith('.ctws')"
-                      >
-                        <View />
-                      </el-icon>
                     </template>
                   </el-table-column>
                   <!-- 文件大小列 -->
@@ -246,14 +240,6 @@
               <el-button type="primary" @click="fileRename">确 定</el-button>
             </span>
           </template>
-        </el-dialog>
-
-        <el-dialog style="height: 90vh; width: 90%" :model-value="ctwsViewVisable">
-          <iframe
-            v-if="ctwsViewVisable"
-            :src="ctwsPath"
-            style="width: 100%; height: 80vh"
-          ></iframe>
         </el-dialog>
 
         <!-- 文件上传列表 -->

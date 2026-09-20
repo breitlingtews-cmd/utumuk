@@ -2,7 +2,6 @@ package com.utum.transfer.service.impl.combineData;
 
 import com.utum.borehole.domain.ZkInsituTest;
 import com.utum.common.utils.bean.BeanUtils;
-import com.utum.soiltest.domain.UkProjectSoilTestGeoOriginal;
 import com.utum.transfer.common.FieldHandler;
 import com.utum.transfer.domain.dto.uk2LiZhengTxt.BoreholeData;
 import com.utum.transfer.domain.dto.uk2LiZhengTxt.Uk2LiZhengTxtRowDTO;
@@ -86,21 +85,11 @@ public class LZV85CombineDataServiceImpl implements ILZV85CombineDataService {
                 children.add(strataRecoveryRateInfoDTO);
             });
 
-            Map<String, List<UkProjectSoilTestGeoOriginal>> soilBySampleNo = groupSoilBySampleNo(
-                    boreholeData.getSoilTestGeoOriginalList()
-            );
-
             // 添加取样子信息
             boreholeData.getZkSamplingList().forEach(zkSampling -> {
                 Uk2LiZhengTxtRowDTO samplingDto = new Uk2LiZhengTxtRowDTO();
-                // 设置类别为 QY
                 samplingDto.setCategory("QY");
                 fieldHandler.handleObj(zkSampling, samplingDto);
-                UkProjectSoilTestGeoOriginal soilOriginal = pickPreferredSoilOriginal(
-                        soilBySampleNo.get(normalizeKey(zkSampling.getSamplingCode()))
-                );
-                mergeSoilTestAngleIntoQyMap(soilOriginal, samplingDto.getMap());
-                addConsolidationRow(samplingDto, soilOriginal);
                 children.add(samplingDto);
             });
 
@@ -177,66 +166,6 @@ public class LZV85CombineDataServiceImpl implements ILZV85CombineDataService {
         }).collect(Collectors.toList());
 
         return uk2LiZhengTxtRowDTOList;
-    }
-
-    private void mergeSoilTestAngleIntoQyMap(UkProjectSoilTestGeoOriginal soilOriginal, Map<Integer, String> map) {
-        if (soilOriginal == null) {
-            return;
-        }
-        putNumber(map, QY_INDEX_ANGLE_DRY, soilOriginal.getAngleOfReposeDry());
-        putNumber(map, QY_INDEX_ANGLE_WET, soilOriginal.getAngleOfReposeWet());
-    }
-
-    private void addConsolidationRow(Uk2LiZhengTxtRowDTO samplingDto, UkProjectSoilTestGeoOriginal soilOriginal) {
-        if (samplingDto == null || soilOriginal == null) {
-            return;
-        }
-        if (soilOriginal.getCompressionIndexCc() == null
-                && soilOriginal.getSwellingIndexCs() == null
-                && soilOriginal.getPreConsolidationPressure() == null) {
-            return;
-        }
-
-        Uk2LiZhengTxtRowDTO gjRow = new Uk2LiZhengTxtRowDTO();
-        gjRow.setCategory("GJ");
-        Map<Integer, String> map = gjRow.getMap();
-        putNumber(map, GJ_INDEX_COMPRESSION_INDEX, soilOriginal.getCompressionIndexCc());
-        putNumber(map, GJ_INDEX_SWELLING_INDEX, soilOriginal.getSwellingIndexCs());
-        putNumber(map, GJ_INDEX_PRE_CONSOLIDATION_PRESSURE, soilOriginal.getPreConsolidationPressure());
-        samplingDto.getChildren().add(gjRow);
-    }
-
-    private Map<String, List<UkProjectSoilTestGeoOriginal>> groupSoilBySampleNo(List<UkProjectSoilTestGeoOriginal> source) {
-        if (source == null || source.isEmpty()) {
-            return Collections.emptyMap();
-        }
-        return source.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.groupingBy(item -> normalizeKey(item.getSampleNo())))
-                .entrySet()
-                .stream()
-                .filter(entry -> !entry.getKey().isEmpty())
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        Map.Entry::getValue,
-                        (a, b) -> a,
-                        LinkedHashMap::new
-                ));
-    }
-
-    private UkProjectSoilTestGeoOriginal pickPreferredSoilOriginal(List<UkProjectSoilTestGeoOriginal> recordList) {
-        if (recordList == null || recordList.isEmpty()) {
-            return null;
-        }
-        return recordList.stream()
-                .filter(Objects::nonNull)
-                .sorted(
-                        Comparator
-                                .comparing((UkProjectSoilTestGeoOriginal item) -> normalizeSort(item.getSortOrder()))
-                                .thenComparing(item -> normalizeDate(item.getCreateTime()), Comparator.reverseOrder())
-                )
-                .findFirst()
-                .orElse(null);
     }
 
     private Integer normalizeSort(Integer sortOrder) {

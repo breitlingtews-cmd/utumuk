@@ -252,25 +252,19 @@
       }
     },
     {
-      "path": "pages/borehole/batchInfo/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/common/watermarkCamera/watermark",
       "style": {
         "navigationStyle": "custom",
         "backgroundColor": "#000000"
       }
     },
-	{
-	  "path": "pages/common/watermarkCamera/normal",
-	  "style": {
-	    "navigationStyle": "custom",
-	    "backgroundColor": "#000000"
-	  }
-	},
+    {
+      "path": "pages/common/watermarkCamera/normal",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#000000"
+      }
+    },
     {
       "path": "pages/common/watermarkCamera/corePhotos",
       "style": {
@@ -345,12 +339,6 @@
       }
     },
     {
-      "path": "pages/borehole/manualReceive/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/home/standardstratum/index",
       "style": {
         "navigationStyle": "custom"
@@ -416,19 +404,6 @@
         "navigationStyle": "custom"
       }
     },
-    {
-      "path": "pages/mine/bdProbe/index",
-      "style": {
-        "navigationBarTitleText": "北斗探针"
-      }
-    },
-    {
-      "path": "pages/mine/bdProbe/RTKindex",
-      "style": {
-        "navigationBarTitleText": "北斗探针"
-      }
-    },
-
     {
       "path": "pages/mine/manual/index",
       "style": {
@@ -513,24 +488,24 @@
         "navigationBarTitleText": "我的签名"
       }
     },
-	{
-	  "path": "pages/borehole/corephoto/index",
-	  "style": {
-	    "navigationStyle": "custom"
-	  }
-	},
-	{
-	  "path": "pages/borehole/corephoto/corephotoAdd/index",
-	  "style": {
-	    "navigationStyle": "custom"
-	  }
-	},
-	{
-	  "path": "pages/borehole/boreholeHistogram/index",
-	  "style": {
-	    "navigationStyle": "custom"
-	  }
-	},
+    {
+      "path": "pages/borehole/corephoto/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/corephoto/corephotoAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/boreholeHistogram/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
     {
       "path": "pages/common/pdfViewer/index",
       "style": {
@@ -538,93 +513,7 @@
       }
     },
     {
-      "path": "pages/approval/index",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "成果审批"
-      }
-    },
-    {
-      "path": "pages/approval/detail",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "审批详情"
-      }
-    },
-    {
-      "path": "pages/soiltest/originalApproval/index",
-      "style": { "navigationStyle": "custom", "navigationBarTitleText": "原始记录校核" }
-    },
-    {
-      "path": "pages/soiltest/originalApproval/create",
-      "style": { "navigationStyle": "custom", "navigationBarTitleText": "发起原始记录校核" }
-    },
-    {
-      "path": "pages/soiltest/originalApproval/detail",
-      "style": { "navigationStyle": "custom", "navigationBarTitleText": "原始记录校核详情" }
-    },
-    {
-      "path": "pages/soiltest/solutionCalibration/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/solutionCalibration/detail",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/solutionPreparation/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/solutionPreparation/edit",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/processData/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/processData/edit",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/processData/resultPreview",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
       "path": "pages/reminder/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/temporarySampling/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/rockPointLoad/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/soiltest/rockPointLoad/edit",
       "style": {
         "navigationStyle": "custom"
       }

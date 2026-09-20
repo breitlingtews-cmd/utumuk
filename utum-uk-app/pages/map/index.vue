@@ -11,16 +11,6 @@
       <view class="location" @click="locationchange()" :locationonchange="locationonchange"
             :change:locationonchange="leaflet.receivelocation"></view>
       <view class="reflesh" @click="getmapdata()"></view>
-      <view :class="beidoucolor()">
-        <view class="beidouImg" @click="dialogtwoShow=true">
-
-        </view>
-        <view class="beidouStatus">
-          {{ beidouStaus }}
-        </view>
-      </view>
-
-      <!-- <view class="beidouStatus" >{{beidouStaus}}</view> -->
       <view class="addProject" @click="addDrillHole()"></view>
       <view class="search" @click="mapfly()" :flycor="flycor" :change:flycor="leaflet.receiveflycor">请输入搜索</view>
       <view class="layer" @click="layerchange()" :layernowshow="layernowshow"
@@ -57,21 +47,6 @@
       <view :tocord="tocord" :change:tocord="leaflet.receivetocord"></view>
       <!-- 钻孔弹窗数据传递给renderjs -->
       <view :popupData="popupData" :change:popupData="leaflet.receivePopupData"></view>
-      <view class="dialog" v-if="Beidoucolor=='green'&&dialogtwoShow">
-        <view class="dialogcontent">
-          <view>信息</view>
-          <view @click="dialogtwoShow=false">x</view>
-        </view>
-        <view class="dialogcontent">
-          <view>X</view>
-          <view>{{ highll[0].toFixed(8) }}</view>
-        </view>
-        <view class="dialogcontent">
-          <view>Y</view>
-          <view>{{ highll[1].toFixed(8) }}</view>
-        </view>
-      </view>
-
       <view :direction="direction" :change:direction="leaflet.receivedirection"></view>
       <view :highll="highll" :change:highll="leaflet.receivehighll"></view>
     </view>
@@ -120,22 +95,16 @@ export default {
       radioOne: true,
       radioTwo: true,
       direction: '',
-      //北斗
       highll: [],
-      dialogtwoShow: false,
-      errorMap: '',
       filterRes: '', //经过经纬度判断后的点位信息
       errList: [], //错误列表信息
       jump: false, //点击单个钻孔允许跳转是否
-      beidouStaus: '' ,//北斗状态
-	  Beidoucolor: ''
     };
   },
   components: {},
   onLoad: async function (option) {
 
     //option为object类型，会序列化上个页面传递的参数
-    this.beidouStaus = "未连接"
     if (option.lat) {
       let lat = parseFloat(option.lat)
       let lon = parseFloat(option.lon)
@@ -222,74 +191,14 @@ export default {
 		store.state.location.bluetoothManager = new BluetoothManager()
 	
 	}
-    this.getBeidou()
+    this.time = setInterval(() => {
+      this.highll = [
+        store.state.location.longitude,
+        store.state.location.latitude
+      ]
+    }, 5000)
     // this.ProjectId = uni.getStorageSync("ProjectId")
     this.ProjectId = store.getters.projectId
-    this.errorMap = new Map([
-      [1001, '串口断开'],
-      [1101, '初始化失败'],
-      [1102, '初始化失败'],
-      [1121, '账号出错'],
-      [1122, '账号出错'],
-      [1123, '账号出错'],
-      [1124, '账号出错'],
-      [1126, '账号出错'],
-      [1127, '账号出错'],
-      [1201, '差分服务无响应'],
-      [1211, '网络错误'],
-      [1212, '密码错误'],
-      [1213, '账号过期'],
-      [1214, '账号待激活'],
-      [1215, '账号无效'],
-      [1216, '服务端认证失败'],
-      [1217, 'ID错误'],
-      [1218, '账号已登录'],
-      [1219, '账号被禁用'],
-      [1220, '挂载点无效'],
-      [1221, '失败次数超限'],
-      [1222, '服务覆盖，但无差分'],
-      [1223, 'DNS解析异常'],
-      [1224, '账号池鉴权入参为空'],
-      [1225, '频繁登录'],
-      [1226, '登录类型错误'],
-      [1227, '账号过期'],
-      [1228, 'Cors鉴权失败'],
-      [1229, '设备ID无效'],
-      [1230, '账号类型错误'],
-      [1231, 'SDK启动失败'],
-      [1311, '网络错误'],
-      [1312, '获取能力信息失败'],
-      [1313, '能力需要手动激活'],
-      [1314, '能力需要设备端激活'],
-      [1315, '能力系统错误'],
-      [1316, '账号未包含该能力'],
-      [1317, '鉴权失败'],
-      [1318, '无可用账号'],
-      [1319, '需要手动绑定账号'],
-      [1320, '账号正在绑定中'],
-      [1321, '账号尚未绑定'],
-      [1322, '账号已过期'],
-      [1323, '账号数不够'],
-      [1324, '当前账号不允许此操作'],
-      [1325, '账号或秘钥错误'],
-      [1326, 'OPENAPI失败'],
-      [1327, 'OPENAPI响应报应错误'],
-      [1331, '启动失败'],
-      [1341, '网络错误'],
-      [1342, 'GGA超出服务范围'],
-      [1343, 'GGA格式错误'],
-      [1344, '账号重复登录'],
-      [1345, 'SDK内部错误'],
-      [1346, '服务端错误'],
-      [1347, 'NOSR服务停止'],
-      [1348, '未知异常'],
-      [1351, '网络错误'],
-      [1352, '账号尚未绑定'],
-      [2001, '获取账号失败'],
-      [2002, '获取星历失败'],
-      [3101, '差分账号'],
-    ])
-    console.log(this.errorMap.get(1352));
   },
   mounted() {
     // this.getmapdata()
@@ -303,61 +212,6 @@ export default {
         icon: 'none',
         duration: 2000
       })
-    },
-    getBeidou() {
-	  // const bluetoothManager = computed(() => store.state.location.bluetoothManager);
-      this.Beidoucolor = 'none'
-      let sysInfo = uni.getSystemInfoSync()
-      if(sysInfo.platform === 'android'){
-        this.time = setInterval(()=>{
-          if(store.state.location.RTKManager&&store.state.location.RTKManager.isConnected){
-            //北斗已连接
-            this.Beidoucolor = 'green'
-            this.beidouStaus = "已连接"
-          }  else {
-            this.beidouStaus = "未连接"
-            this.Beidoucolor = 'none'
-            console.log('未连接')
-          }
-          this.highll = [
-            store.state.location.longitude,
-            store.state.location.latitude
-          ]
-        }, 5000)
-
-      }else if(sysInfo.platform === 'ios'){
-         this.time = setInterval(() => {
-          let positionStatus=store.state.location.bluetoothManager.positionStatus;
-          if(positionStatus=='Complete Data'){
-            this.Beidoucolor = 'green'
-            this.beidouStaus = "已连接"
-          }else if(positionStatus=='Partial Data'){
-            this.beidouStaus = "连接中"
-            this.Beidoucolor = 'blue'
-          }else{
-            this.beidouStaus = "未连接"
-            this.Beidoucolor = 'none'
-          }
-           this.highll = [
-             store.state.location.longitude,
-             store.state.location.latitude
-           ]
-        }, 5000)
-      }
-
-
-    },
-    beidoucolor() {
-      let color = this.Beidoucolor
-      if (color == 'green') {
-        return 'BeidouGreen'
-      }
-      if (color == 'none') {
-        return 'Beidounone'
-      }
-      if (color == 'blue') {
-        return 'BeidouBlue'
-      }
     },
     callback(res) {
       // console.log(res.direction,'方向');
@@ -602,48 +456,10 @@ export default {
       console.log(e, 'ssssss');
       this.locationonchange = ''
       if (e == 'own') {
-        this.locationonchange = ''
-        if (this.Beidoucolor == 'blue') {
-          console.log('不是绿色');
-          // let probeDataErr = store.getters["GET_PROBEDATAERR"]
-          // let errorMes = this.errorMap.get(probeDataErr)
-          let errorMes = ''
-          uni.showToast({
-            title: errorMes ? errorMes : '北斗探针未连接',
-            icon: 'none',
-            duration: 2000
-          })
-          this.locationonchange = 'leaflet_Location'
-          console.log(this.locationonchange, '变化');
-          setTimeout(() => {
-            this.locationonchange = 'initNoChange'
-          }, 100)
-
-        }
-        if (this.Beidoucolor == 'none') {
-          console.log('不是绿色');
-          // let probeDataErr = store.getters["GET_PROBEDATAERR"]
-          // let errorMes = this.errorMap.get(probeDataErr)
-          // console.log(probeDataErr, 'probeDataErr');
-          let errorMes = ''
-          /*uni.showToast({
-            title: errorMes ? errorMes : '北斗探针未插入',
-            icon: 'none',
-            duration: 2000
-          })*/
-          this.locationonchange = 'leaflet_Location'
-          console.log(this.locationonchange, '变化');
-          setTimeout(() => {
-            this.locationonchange = 'initNoChange'
-          }, 100)
-        }
-
-        if (this.Beidoucolor == 'green') {
-          this.locationonchange = e
-          setTimeout(() => {
-            this.locationonchange = 'initNoChange'
-          }, 100)
-        }
+        this.locationonchange = 'leaflet_Location'
+        setTimeout(() => {
+          this.locationonchange = 'initNoChange'
+        }, 100)
         this.radioOne = false
       } else {
         console.log(this.projectLocation, '点击项目定位');
@@ -809,14 +625,14 @@ export default {
     },
     addlayer() {
       // let tdt_vec = L.tileLayer(
-      // 	// "http://t0.tianditu.com/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=875d21df8695479411a73970aa2bf7cf",{}
+      // 	// "http://t0.tianditu.com/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY",{}
       // 	"http://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}"
       // 	, { subdomains: "1234"}
       // )
 
       let tdt_vec = L.tileLayer.chinaProvider('GaoDe.Normal.Map')
       let tdt_cva = L.tileLayer(
-        "http://t0.tianditu.com/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=875d21df8695479411a73970aa2bf7cf", {}
+        "http://t0.tianditu.com/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY", {}
       )
       tdt_vec.addTo(this.map);
       // tdt_cva.addTo(this.map);
@@ -824,7 +640,7 @@ export default {
       this.tdtGroup = L.layerGroup([tdt_vec])
       //天地图
       // this.tdt_sat = L.tileLayer(
-      // 	"http://t0.tianditu.com/DataServer?T=img_w&X={x}&Y={y}&L={z}&tk=875d21df8695479411a73970aa2bf7cf", {}
+      // 	"http://t0.tianditu.com/DataServer?T=img_w&X={x}&Y={y}&L={z}&tk=YOUR_TIANDITU_KEY", {}
       // )
       //高德
       this.tdt_sat = L.tileLayer.chinaProvider('GaoDe.Satellite.Map')
@@ -990,14 +806,11 @@ export default {
         console.log(newValue[1], newValue[0], '收到项目坐标后执行定位');
         this.map.setZoom(10);
       } else if (newValue == 'leaflet_Location') {
-        console.log('北斗探针未插入的定位');
         this.map.locate({
           setView: true,
-          // watch: true, // 持续监听位置
-          enableHighAccuracy: true, // 精准定位
+          enableHighAccuracy: true,
         });
         this.map.once('locationfound', (e) => {
-          console.log(e.latlng, '北斗探针未插入的定位');
           this.markerNew.setLatLng(e.latlng)
           this.map.setView(e.latlng);
           this.map.setZoom(18)
@@ -1247,104 +1060,6 @@ export default {
 
 .borehole-popup .leaflet-popup-tip {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-}
-
-/* 北斗状态文字 */
-.beidouStatus {
-  width: 36px;
-  height: 16px;
-  font-size: 9px;
-  font-weight: 500;
-  color: #333;
-  text-align: center;
-  line-height: 16px;
-}
-
-/* 北斗图标 */
-.beidouImg {
-  background-image: url('@/static/img/gisimg/application.png');
-  background-size: 22px 22px;
-  background-repeat: no-repeat;
-  background-position: center;
-  width: 28px;
-  height: 28px;
-  transition: all 0.3s ease;
-}
-
-/* 北斗已连接状态 */
-.BeidouGreen {
-  border-radius: 10px;
-  width: 36px;
-  height: 54px;
-  background: linear-gradient(135deg, #7bff53 0%, #5dd43a 100%);
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  text-align: center;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-shadow: 0 3px 10px rgba(123, 255, 83, 0.35);
-  transition: all 0.3s ease;
-  padding: 4px 2px;
-}
-
-.BeidouGreen:active {
-  transform: scale(0.95);
-}
-
-/* 北斗未连接状态 */
-.Beidounone {
-  border-radius: 10px;
-  width: 36px;
-  height: 54px;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  text-align: center;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e8e8e8;
-  transition: all 0.3s ease;
-  padding: 4px 2px;
-}
-
-.Beidounone:active {
-  transform: scale(0.95);
-}
-
-/* 北斗连接中状态 */
-.BeidouBlue {
-  border-radius: 10px;
-  width: 36px;
-  height: 54px;
-  background: linear-gradient(135deg, #55ffff 0%, #3dd5d5 100%);
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  text-align: center;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-shadow: 0 3px 10px rgba(85, 255, 255, 0.35);
-  transition: all 0.3s ease;
-  padding: 4px 2px;
-}
-
-.BeidouBlue:active {
-  transform: scale(0.95);
 }
 
 /* 定位图标 */
@@ -1818,7 +1533,7 @@ export default {
   background: #eee;
 }
 
-/* 对话框通用内容行（北斗信息用） */
+/* 对话框通用内容行 */
 .dialogcontent {
   margin-top: 6px;
   width: 100%;

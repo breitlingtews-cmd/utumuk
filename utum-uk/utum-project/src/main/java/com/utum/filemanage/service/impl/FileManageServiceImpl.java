@@ -7,8 +7,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.utum.common.core.domain.AjaxResult;
 import com.utum.common.exception.base.BaseException;
 import com.utum.common.utils.StringUtils;
-import com.utum.filemanage.domain.SoilTestFileDiffRequest;
-import com.utum.filemanage.domain.SoilTestFileSyncItem;
 import com.utum.filemanage.service.FileManageService;
 import com.utum.filemanage.utils.FileHandlerUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,7 +36,6 @@ import java.util.regex.Pattern;
 public class FileManageServiceImpl implements FileManageService {
 
     private static final String PROJECT_ROOT_FOLDER = "项目文件夹";
-    private static final String SOIL_TEST_DATA_FOLDER = "土工试验数据";
 
     @Value("${utum.profile}")
     private  String basePath;
@@ -134,107 +131,6 @@ public class FileManageServiceImpl implements FileManageService {
             return ajax;
         } catch (Exception e) {
             throw new BaseException("上传失败");
-        }
-    }
-
-    /**
-     * @Description 桌面端同步土工试验数据文件到：项目ID/项目文件夹/土工试验数据。
-     * @param projectId 项目ID。
-     * @param relativePath 本地同步目录内的相对路径。
-     * @param fileName 文件名。
-     * @param file 待同步文件。
-     * @return 返回同步结果。
-     */
-    @Override
-    public AjaxResult syncSoilTestDataFile(String projectId, String relativePath, String fileName, MultipartFile file) {
-        try {
-            if (file == null || file.isEmpty()) {
-                return AjaxResult.error("未选择文件");
-            }
-
-            String safeProjectId = sanitizePathSegment(projectId, "项目ID");
-            String normalizedRelativePath = normalizeRelativePath(relativePath);
-            String finalFileName = sanitizeFileName(firstNotBlank(fileName, file.getOriginalFilename()));
-            String relativeDirectory = getRelativeDirectory(normalizedRelativePath);
-
-            File projectFileRoot = new File(basePath + "/projectFile").getCanonicalFile();
-            File targetDirectory = buildSoilTestTargetDirectory(projectFileRoot, safeProjectId, relativeDirectory);
-            if (!targetDirectory.exists() && !targetDirectory.mkdirs()) {
-                return AjaxResult.error("创建同步目录失败");
-            }
-
-            File targetFile = new File(targetDirectory, finalFileName).getCanonicalFile();
-            ensureInsideRoot(projectFileRoot, targetFile);
-
-            try (InputStream inputStream = file.getInputStream()) {
-                Files.copy(inputStream, targetFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            String archivePath = buildArchivePath(safeProjectId, relativeDirectory, finalFileName);
-            return AjaxResult.success("同步成功")
-                    .put("path", archivePath)
-                    .put("fileName", finalFileName)
-                    .put("originalFilename", file.getOriginalFilename());
-        } catch (BaseException e) {
-            throw e;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new BaseException("同步土工试验数据文件失败");
-        }
-    }
-
-    /**
-     * @Description 比对桌面端本地清单与项目资料归档中的土工试验数据文件。
-     * @param request 本地文件清单。
-     * @return 返回远端缺失或内容不同的文件列表。
-     */
-    @Override
-    public AjaxResult diffSoilTestDataFiles(SoilTestFileDiffRequest request) {
-        try {
-            if (request == null) {
-                return AjaxResult.error("同步清单不能为空");
-            }
-
-            String safeProjectId = sanitizePathSegment(request.getProjectId(), "项目ID");
-            List<SoilTestFileSyncItem> localFiles = request.getFiles() == null
-                    ? Collections.emptyList()
-                    : request.getFiles();
-
-            File projectFileRoot = new File(basePath + "/projectFile").getCanonicalFile();
-            List<Map<String, Object>> needUploadFiles = new ArrayList<>();
-            List<Map<String, Object>> missingFiles = new ArrayList<>();
-            List<Map<String, Object>> changedFiles = new ArrayList<>();
-            List<Map<String, Object>> unchangedFiles = new ArrayList<>();
-
-            for (SoilTestFileSyncItem item : localFiles) {
-                Map<String, Object> diffItem = compareSoilTestFile(projectFileRoot, safeProjectId, item);
-                boolean needUpload = Boolean.TRUE.equals(diffItem.get("needUpload"));
-                String reason = String.valueOf(diffItem.get("reason"));
-
-                if (needUpload) {
-                    needUploadFiles.add(diffItem);
-                    if ("missing".equals(reason)) {
-                        missingFiles.add(diffItem);
-                    } else {
-                        changedFiles.add(diffItem);
-                    }
-                } else {
-                    unchangedFiles.add(diffItem);
-                }
-            }
-
-            return AjaxResult.success("差异比对完成")
-                    .put("needUploadFiles", needUploadFiles)
-                    .put("missingFiles", missingFiles)
-                    .put("changedFiles", changedFiles)
-                    .put("unchangedFiles", unchangedFiles)
-                    .put("total", localFiles.size())
-                    .put("needUploadCount", needUploadFiles.size());
-        } catch (BaseException e) {
-            throw e;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new BaseException("比对土工试验数据文件失败");
         }
     }
 
@@ -518,85 +414,6 @@ public class FileManageServiceImpl implements FileManageService {
 
     private String getExtension(String fileName) {
         return fileName.substring(fileName.lastIndexOf(".") + 1);
-    }
-
-    private Map<String, Object> compareSoilTestFile(File projectFileRoot, String projectId, SoilTestFileSyncItem item) throws Exception {
-        if (item == null) {
-            throw new BaseException("同步清单项不能为空");
-        }
-
-        String normalizedRelativePath = normalizeRelativePath(item.getRelativePath());
-        String itemFileName = firstNotBlank(item.getFileName(), getFileNameFromRelativePath(normalizedRelativePath));
-        String finalFileName = sanitizeFileName(itemFileName);
-        String relativeDirectory = getRelativeDirectory(normalizedRelativePath);
-
-        File targetDirectory = buildSoilTestTargetDirectory(projectFileRoot, projectId, relativeDirectory);
-        File targetFile = new File(targetDirectory, finalFileName).getCanonicalFile();
-        ensureInsideRoot(projectFileRoot, targetFile);
-
-        boolean exists = targetFile.exists() && targetFile.isFile();
-        boolean needUpload = false;
-        String reason = "same";
-        Long remoteSize = null;
-        String remoteSha256 = null;
-
-        if (!exists) {
-            needUpload = true;
-            reason = "missing";
-        } else {
-            remoteSize = targetFile.length();
-            if (item.getSize() != null && !item.getSize().equals(remoteSize)) {
-                needUpload = true;
-                reason = "size";
-            } else if (!isBlank(item.getSha256())) {
-                remoteSha256 = calculateSha256(targetFile);
-                if (!item.getSha256().equalsIgnoreCase(remoteSha256)) {
-                    needUpload = true;
-                    reason = "hash";
-                }
-            }
-        }
-
-        String archivePath = buildArchivePath(projectId, relativeDirectory, finalFileName);
-        Map<String, Object> diffItem = new HashMap<>();
-        diffItem.put("relativePath", isBlank(normalizedRelativePath) ? finalFileName : normalizedRelativePath);
-        diffItem.put("fileName", finalFileName);
-        diffItem.put("archivePath", archivePath);
-        diffItem.put("needUpload", needUpload);
-        diffItem.put("reason", reason);
-        diffItem.put("remoteExists", exists);
-        diffItem.put("localSize", item.getSize());
-        diffItem.put("remoteSize", remoteSize);
-        diffItem.put("localSha256", item.getSha256());
-        diffItem.put("remoteSha256", remoteSha256);
-        diffItem.put("lastModified", item.getLastModified());
-        return diffItem;
-    }
-
-    private File buildSoilTestTargetDirectory(File projectFileRoot, String projectId, String relativeDirectory) throws IOException {
-        File targetDirectory = new File(projectFileRoot,
-                projectId + File.separator + PROJECT_ROOT_FOLDER + File.separator + SOIL_TEST_DATA_FOLDER);
-        if (!isBlank(relativeDirectory)) {
-            targetDirectory = new File(targetDirectory, relativeDirectory.replace("/", File.separator));
-        }
-
-        File canonicalDirectory = targetDirectory.getCanonicalFile();
-        ensureInsideRoot(projectFileRoot, canonicalDirectory);
-        return canonicalDirectory;
-    }
-
-    private String buildArchivePath(String projectId, String relativeDirectory, String fileName) {
-        StringBuilder pathBuilder = new StringBuilder();
-        pathBuilder.append(projectId)
-                .append("/")
-                .append(PROJECT_ROOT_FOLDER)
-                .append("/")
-                .append(SOIL_TEST_DATA_FOLDER);
-        if (!isBlank(relativeDirectory)) {
-            pathBuilder.append("/").append(relativeDirectory);
-        }
-        pathBuilder.append("/").append(fileName);
-        return pathBuilder.toString();
     }
 
     private String getRelativeDirectory(String relativePath) {

@@ -31,8 +31,6 @@
 			<view class="action-btn">
 				<button v-debounce @click="handleLogin" class="login-btn cu-btn block bg-blue lg round" style="background: #F23F58;color: white">登录</button>
         <!-- #ifdef APP-PLUS -->
-        <button v-debounce @click="cropWeChatLogin" v-show="weChatEnabled" class="cropwechat-btn cu-btn block bg-blue lg round" style="background: #3875C6;color: white">企业微信</button>
-        <button v-debounce @click="cropWeChatQrCodeLogin" v-show="weChatEnabled" class="cropwechat-btn cu-btn block bg-blue lg round" style="background: #c638b3;color: white">二维码登录</button>
 				<button v-debounce @click="handleOffline" class="offline-btn cu-btn block  lg round" style="background: grey;color: white">离线进入</button>
         <!-- #endif -->
 			</view>
@@ -64,36 +62,6 @@
 			<view>Type: {{ location.type }}</view> -->
 		</view>
 
-    <!-- 弹窗-->
-    <uni-popup ref="popup" type="center" :animation="true" @maskClick="popUpClick">
-      <div class="wwLogin_qrcode_box">
-<!--        <VueQrcode  :value="auth2Url" width="192" :color="qrCodeColor"></VueQrcode>-->
-        <ikun-qrcode
-            width="200"
-            height="200"
-            unit="px"
-            :color="qrCodeColor"
-            :data="auth2Url"
-        />
-        <div v-show="auth2QrCodeState === 1" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-          <img  src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-          <h4 >已扫码</h4>
-        </div>
-        </div>
-        <div v-show="auth2QrCodeState === 2" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-          <img src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-          <h4 >二维码已过期</h4> <a @click="cropWeChatQrCodeLogin()"  href="javascript:;">刷新</a>
-        </div>
-        </div>
-        <div v-show="auth2QrCodeState === 3" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-          <img  src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-          <h4 >已授权</h4>
-        </div>
-        </div>
-      </div>
-
-    </uni-popup>
-	</view>
 </template>
 
 <script setup>
@@ -115,10 +83,6 @@
   import {
     listConfig
   } from "@/api/home/sysconfig";
-  //引入微信登录
-  import { cropWeChatLoginSync } from "@/uni_modules/p-crop-wechat"
-  import { getAuth2Url ,getAuth2LoginState} from "@/api/login"
-
   import {encrypt} from "@/utils/jsencrypt.js";
 
 	const codeUrl = ref("");
@@ -127,7 +91,6 @@
 	const globalConfig = ref(config);
 	const logo = ref(null);
 
-  const weChatEnabled = ref(false)
 	const loginForm = ref({
     type:3,
 		username: "",
@@ -315,8 +278,7 @@
 		// 	// }
 		// });
     initLogo()
-    initWeChatLoginEnabled()
-	})
+    	})
   const isOffline = computed(() => store.state.settings.offline)
 
   watch(()=>isOffline.value , (newValue, oldValue) => {
@@ -348,204 +310,6 @@
 	// }
 
   //企业微信登录
-   function cropWeChatLogin(){
-
-
-     let sysInfo = uni.getSystemInfoSync()
-     if(sysInfo.platform === 'android'){
-       let res =  cropWeChatLoginSync( {
-         AppId : 'wx20e548e69d0f4575',
-         agentId: '1000347',
-         schema: 'wwauth20e548e69d0f4575000347'
-       })
-       console.log('测试企业微信结果',res)
-       if(res.success){
-         if(!res.code||!res.code){
-           uni.showToast({
-             title: '请切换企业',
-             icon: 'error',
-             mask: false,
-             duration: 2000
-           });
-           return
-         }
-         //执行登录操作
-         uni.showLoading({
-           title: '登录中...'
-         })
-         //设置移动端企业微信登录参数
-         loginForm.value.code = res.code
-         loginForm.value.type = 5
-         store.dispatch('Login', loginForm.value).then(() => {
-           uni.hideLoading();
-           loginSuccess()
-           //隐藏加载框
-         }).catch((err) => {
-           console.log(err);
-         })
-
-       } else {
-         uni.showToast({
-           title: res.msg,
-           icon: 'error',
-           mask: false,
-           duration: 2000
-         });
-       }
-     } else if(sysInfo.platform === 'ios'){
-       let appid = plus.runtime.appid
-       console.log('appid:',appid)
-       const pCropWeChatModule = uni.requireNativePlugin('PCropWeChat-PCropWeChatModule');
-       // 先注册
-       let res =  pCropWeChatModule.registerCropWeChat({
-         appid : 'wx20e548e69d0f4575',
-         agentid: '1000347',
-         schema: 'wwauth20e548e69d0f4575000347'}
-       );
-       // let res =  pCropWeChatModule.registerCropWeChat({
-       //   appid : 'wwaabc6dd143c2a826',
-       //   agentid: '1000011',
-       //   schema: 'wwauthaabc6dd143c2a826000011'}
-       // );
-
-       console.log('企业微信注册结果:',res)
-       // 登录
-       let res2 =  pCropWeChatModule.loginCropWeChat();
-       console.log('企业微信登录结果:',res2);
-       //执行登录操作
-       uni.showLoading({
-         title: '登录中...'
-       })
-       //设置移动端企业微信登录参数
-       loginForm.value.code = res2
-       loginForm.value.type = 5
-       store.dispatch('Login', loginForm.value).then(() => {
-         uni.hideLoading();
-         loginSuccess()
-         //隐藏加载框
-       }).catch((err) => {
-         console.log(err);
-       })
-     }
-  }
-
-
-
-  //参数
-  const auth2Url = ref("")
-  const auth2QrCodeState = ref(0)
-  const auth2State = ref("");
-  const auth2UserId = ref("");
-  //dark: '#bbbbbb'  '#363636'
-  // const qrCodeColor = ref({ dark: '#363636', light: '#ffffffff' })
-
-  let auth2Timer = null
-
-  //移动端企业微信扫码登录
-   function cropWeChatQrCodeLogin(){
-     uni.showLoading({
-       mask: true,
-       title: '获取登录二维码'
-     });
-     auth2QrCodeState.value = 0
-     getAuth2Url().then(res =>{
-       console.log('登录授权返回auth2链接',res)
-       uni.hideLoading()
-       popup.value.open()
-       auth2Url.value = res.url
-       auth2State.value = res.state
-       auth2Timer = setInterval(()=>getAuth2UrlLoginState(),2000)
-       qrCodeColor.value = '#363636'
-     })
-   }
-
-  // 获取当前登录二维码状态
-  function getAuth2UrlLoginState(){
-    let params = {
-      state: auth2State.value
-    }
-    getAuth2LoginState(params).then(res => {
-      console.log('状态返回',res)
-      if(res.code === 200){
-        auth2QrCodeState.value = res.data.qrcodeState
-        auth2UserId.value = res.data.userId
-        auth2State.value = res.data.state
-      }
-      if(auth2QrCodeState.value === 1){
-        qrCodeColor.value = '#bbbbbb'
-      }
-      else if(auth2QrCodeState.value === 2){
-        //已过期
-        auth2Timer && clearInterval(auth2Timer)
-        //重新获取二维码
-        qrCodeColor.value = '#bbbbbb'
-      }else if(auth2QrCodeState.value === 3){
-        //用户已在企业微信授权
-        auth2Timer && clearInterval(auth2Timer)
-        qrCodeColor.value = '#bbbbbb'
-        // 执行登录操作
-        popup.value.close()
-        cropWechatLogin()
-      }
-    })
-  }
-
-  //企业微信1登录
-  function cropWechatLogin() {
-    loginForm.value.type = 4
-    loginForm.value.state = auth2State.value
-    loginForm.value.userId = auth2UserId.value
-    uni.showLoading({
-      title: '登录中...'
-    })
-    console.log('企业微信登录参数：{}',loginForm.value)
-    store.dispatch('Login', loginForm.value).then(() => {
-      uni.hideLoading();
-      loginSuccess()
-      //隐藏加载框
-    }).catch((err) => {
-      console.log(err);
-    })
-
-  }
-
-  //蒙层点击时间
-  function popUpClick(){
-    console.log('点击popup')
-    // 手动点击蒙层，取消轮训
-    auth2Timer && clearInterval(auth2Timer)
-  }
-
-  //获取系统配置logo
-  function initLogo() {
-    listConfig({
-      configKey: 'system.companyLogo'
-    }).then(res => {
-      if (res.code == 200 && res.rows && res.rows.length > 0) {
-        console.log('log返回', res.rows[0])
-        logo.value = res.rows[0].configResource? globalConfig.value.fileUrl + res.rows[0].configResource :globalConfig.value.appInfo.logo
-      } else {
-        logo.value = globalConfig.value.appInfo.logo
-      }
-      console.log('logo url',logo.value)
-    })
-  }
-  function initWeChatLoginEnabled() {
-    listConfig({
-      configKey: 'sys.corpWeixinLogin'
-    }).then(res => {
-      if (res.code == 200 && res.rows && res.rows.length>0 ) {
-        console.log('sys.corpWeixinLogin返回', res.rows[0].configValue)
-        let enabled = res.rows[0].configValue
-        weChatEnabled.value = (enabled === 'true')
-      } else {
-        weChatEnabled.value = false
-      }
-      console.log('sys.corpWeixinLogin',weChatEnabled.value)
-    })
-  }
-
-
   function  isStrongPassword(value) {
     if (!value) {
       return false;

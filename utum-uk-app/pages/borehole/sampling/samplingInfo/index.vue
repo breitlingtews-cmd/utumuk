@@ -95,9 +95,6 @@
         </uni-popup-dialog>
       </uni-popup>
     </view>
-    <view class="d-flex mt2" v-if="isReceiving">
-      <button class="primary-button"  @click="alertDialog.open()">收样</button>
-    </view>
     <view class="d-flex mt-2">
       <button class="primary-button"  @click="del">删除</button>
     </view>
@@ -131,9 +128,6 @@ import {
   getInfo,
   deleteSampling
 } from "@/api/borehole/sampling";
-import {
-  receiveSampling,
-} from "@/api/soiltest/entrustsamping";
 import config from '@/config'
 
 const ukGlobalImageUrl = ref(config.fileUrl);
@@ -141,18 +135,12 @@ const currentId = ref('')
 
 const currentInfo = ref({} as DrillSampling)
 const imageUrls = ref([])
-const isReceiving = ref(false)
 const alertDialog = ref(null)
 const currentPackage = ref('0')
 const currentLabel = ref('0')
 onLoad((option) => {
   console.log(option);
-  // currentInfo.value = JSON.parse(option.info)
   currentId.value = option.id
-  if (option.isReceiving === 'true') {
-    console.log('扫码跳转此页面收样：',option.isReceiving )
-    isReceiving.value = true
-  }
 })
 
 /**
@@ -256,18 +244,6 @@ function onChangeLabel(event) {
 }
 
 async function dialogConfirm() {
-  let res = await receiveSampling({
-    sampingId: currentId.value,
-    isPackagingIntact: currentPackage.value,
-    areLabelsComplete: currentLabel.value
-  })
-  if (res.code == 200) {
-    uni.showToast({
-      title: '收样成功',
-      duration: 2000,
-    })
-    isReceiving.value = false
-  }
 }
 </script>
 

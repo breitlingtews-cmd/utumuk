@@ -113,7 +113,7 @@
               <image :src="'../static/images/ico/'+item.icon+'.png'" style="width: 80rpx;height:80rpx;">
               </image>
               <text style="font-family: PingFang SC-Medium, PingFang SC;margin-top:7px">
-                {{ item.label === '批次管理' ? '样品开土' : item.label }}
+                {{ item.label }}
               </text>
             </view>
 
@@ -163,17 +163,7 @@ import {
   parseTime
 } from '@/utils/common'
 import offline from "@/utils/offline";
-import {
-  getInfoByRqCode
-} from "@/api/borehole/sampling";
-
-import {
-  listSamping
-} from "@/api/soiltest/entrustsamping";
 import synchronization from "@/utils/synchronization";
-
-import { scan as hwScan } from '@/uni_modules/hw-scankit'
-import { getReceiveContextBySampleCode, receiveBySamplingId } from '@/utils/sampleReceiveFlow'
 import { loadBusinessReminders } from '@/utils/businessReminder'
 
 const statusBarHeight = computed(() => {
@@ -236,54 +226,6 @@ const menuList = ref([{
     label: '影像管理',
     icon: 'ImageManagement',
     url: '/pages/home/imagemanage/imagemanage'
-  },
-  {
-    name: 'ManualSamplingReceive',
-    label: '手动收样',
-    icon: 'subSamping',
-    url: '/pages/borehole/manualReceive/index?source=home'
-  },
-  {
-    name: 'ResultApproval',
-    label: '成果审批',
-    icon: 'ResultApproval',
-    url: '/pages/approval/index'
-  },
-  {
-    name: 'OriginalApproval',
-    label: '原始记录校核',
-    icon: 'OriginalApproval',
-    url: '/pages/soiltest/originalApproval/index'
-  },
-  {
-    name: 'SolutionCalibration',
-    label: '标准溶液标定',
-    icon: 'SolutionCalibration',
-    url: '/pages/soiltest/solutionCalibration/index'
-  },
-  {
-    name: 'SolutionPreparation',
-    label: '溶液配制记录',
-    icon: 'SolutionPreparation',
-    url: '/pages/soiltest/solutionPreparation/index'
-  },
-  {
-    name: 'WaterCorrosionProcess',
-    label: '水腐蚀数据',
-    icon: 'WaterCorrosionProcess',
-    url: '/pages/soiltest/processData/index?type=water'
-  },
-  {
-    name: 'SoilSolubleSaltProcess',
-    label: '土易溶盐数据',
-    icon: 'SoilSolubleSaltProcess',
-    url: '/pages/soiltest/processData/index?type=salt'
-  },
-  {
-    name: 'RockPointLoad',
-    label: '岩石点荷载',
-    icon: 'RockPointLoad',
-    url: '/pages/soiltest/rockPointLoad/index'
   },
   // {
   // 	name: 'CoreSamplePhoto',
@@ -507,206 +449,11 @@ function navtionItem(item) {
 // }
 
 function scan() {
-  hwScan({titleType: 0, ScanType: scanType.value}, (res) => {
-    console.log('收样扫码返回', JSON.stringify(res))
-    if (res.code === 0 && res.data.scanType === "QR_CODE") {
-      let qrObj;
-      try {
-        qrObj = JSON.parse(res.data.originalValue)
-      } catch (e) {
-        uni.showToast({
-          duration: 2000,
-          icon: 'none',
-          title: "请扫描正确的二维码"
-        })
-        return
-      }
-      console.log("qrObj", qrObj);
-      let projectName = currentProject.value?.projectName
-      let codeType = qrObj.codeType;
-      if (codeType == "rockOrSoil" || codeType == "water") {
-        // 二维码里面不再存储项目信以简化二维码复杂程度
-        // if (qrObj.belongProjectName == projectName) {
-          let code = qrObj.sampleQRCode;
-          //跳转页面进行收样
-          // sampleCode2Info(code);
-          automaticSampling(code);
-        // } else {
-        //   uni.showToast({
-        //     duration: 2000,
-        //     icon: 'none',
-        //     title: "样品码不属于该项目"
-        //   })
-        // }
-      } else {
-        uni.showToast({
-          duration: 2000,
-          icon: 'none',
-          title: "请扫描正确的二维码"
-        })
-      }
-    } else if(res.code === 0 && res.data.scanType === "CODE128_CODE"){
-      //条形码 无法存储复制数据，只能存一段字符串 格式为 codeType#code
-      let strText = res.data.originalValue
-      let arr = null
-      let codeType = null
-      let code = null
-      if(strText){
-        try {
-          arr = strText.split('#')
-          codeType   = arr[0]
-          code = arr[1]
-        } catch (e) {
-          uni.showToast({
-            duration: 2000,
-            icon: 'none',
-            title: "请扫描正确的条形码"
-          })
-          return
-        }
-        if (codeType == "0" || codeType == "1" || codeType == "2") {
-          // 二维码里面不再存储项目信以简化二维码复杂程度
-          //跳转页面进行收样
-          // sampleCode2Info(code);
-          automaticSampling(code);
-
-        } else {
-          uni.showToast({
-            duration: 2000,
-            icon: 'none',
-            title: "请扫描正确的条形码"
-          })
-        }
-      } else {
-        uni.showToast({
-          duration: 2000,
-          icon: 'none',
-          title: "条形码中数据为空"
-        })
-      }
-    }
-  });
-}
-
-
-
-
-async function sampleCode2Info(sampleRqCode) {
-  let res = await getInfoByRqCode(store.state.project.projectId,sampleRqCode)
-  // 根据二维码查询取样记录
-  if (res.code == 200 && res.data) {
-    let sampling = res.data
-    let navigateUrl = `/pages/borehole/sampling/samplingInfo/index?id=${sampling.id}`;
-    let enRes = await listSamping({pageNum: 1, pageSize: 1, sampingId: sampling.id})
-    if (enRes.code == 200 && enRes.rows && enRes.rows.length > 0 && enRes.rows[0].smapingStatus === 0) {
-      navigateUrl += "&isReceiving=true";
-    }
-    uni.navigateTo({
-      url: navigateUrl
-    });
-  } else {
-    uni.showToast({
-      duration: 2000,
-      icon: 'none',
-      title: "该二维码未绑定样品"
-    })
-  }
-}
-
-
-async function automaticSampling(sampleRqCode) {
-  const context = await getReceiveContextBySampleCode(store.state.project.projectId, sampleRqCode)
-  if (context.status === 'invalid-code') {
-    uni.showToast({
-      duration: 3600,
-      icon: 'none',
-      title: "二维码未绑定样品或样品码不属于该项目"
-    })
-    setTimeout(() => {
-      scan()
-    }, 1500)
-    return
-  }
-  if (context.status === 'no-entrust') {
-    uni.showToast({
-      duration: 2500,
-      icon: 'none',
-      title: "样品不属于任何委托"
-    })
-    return
-  }
-  if (context.status === 'need-batch') {
-    const sampling = context.sampling
-    if (sampling && sampling.id) {
-      uni.navigateTo({
-        url: `/pages/borehole/batchInfo/index?sampingId=${sampling.id}`
-      })
-    }
-    return
-  }
-
-  const sampling = context.sampling
-  const entrust = context.entrust
-  if (!sampling || !entrust) {
-    uni.showToast({
-      duration: 2500,
-      icon: 'none',
-      title: "样品不属于任何委托"
-    })
-    return
-  }
-
-  if (entrust.smapingStatus === 0) {
-    uni.showModal({
-      title: `样品${entrust.sampingCode}试验信息`,
-      content: `生成试样编号:${context.nextBatchSampleNumber}\n${context.testInfo || ''}`,
-      confirmText: '收样',
-      success: async (res) => {
-        if (res.confirm) {
-          let receiveRes = await receiveBySamplingId(sampling.id, 0, 0)
-          if (receiveRes.code == 200) {
-            uni.showToast({
-              title: `${entrust.sampingCode} 收样成功(编号:${receiveRes.data})`,
-              icon: 'none',
-              duration: 3500,
-            })
-            setTimeout(() => {
-              scan()
-            }, 1000)
-          }
-        }
-      }
-    });
-    return
-  }
-
-  if (entrust.smapingStatus === 1) {
-    let content = `${entrust.sampingCode} 已收样 \n ${context.testInfo || ''}`
-    if (entrust.batchSampleNumber) {
-      content = `${entrust.sampingCode} 已收样(试样编号:${entrust.batchSampleNumber})\n实验信息:\n${context.testInfo || ''}`
-    }
-    uni.showModal({
-      title: '提示',
-      content,
-      confirmText: '继续扫码',
-      success: async (res) => {
-        if (res.confirm) {
-          setTimeout(() => {
-            scan()
-          }, 600)
-        }
-      }
-    });
-    return
-  }
-
   uni.showToast({
-    duration: 2500,
     icon: 'none',
-    title: "样品不属于任何委托"
+    title: '收样功能已移除'
   })
 }
-
 
 
 //项目地图

@@ -115,7 +115,7 @@ async function queryAddress(first){
     pageNum.value = 1
   }
   console.log('查询地址')
-  let url = `https://api.tianditu.gov.cn/v2/search?postStr={'keyWord':"${address.value}",'level':${zoomLevel.value < 12 ? 12 : zoomLevel.value},'mapBound':"73.66,3.86,135.05,53.55",'queryType':"2",'start':${(pageNum.value-1) * pageSize.value},'count':${pageSize.value}}&type=query&tk=875d21df8695479411a73970aa2bf7cf`;
+  let url = `https://api.tianditu.gov.cn/v2/search?postStr={'keyWord':"${address.value}",'level':${zoomLevel.value < 12 ? 12 : zoomLevel.value},'mapBound':"73.66,3.86,135.05,53.55",'queryType':"2",'start':${(pageNum.value-1) * pageSize.value},'count':${pageSize.value}}&type=query&tk=YOUR_TIANDITU_KEY`;
   let res = await  axios.get(url)
    if(res){
      addressList.value = res.data.pois
@@ -175,7 +175,7 @@ function initMap() {
 
   //tdtxyz
   let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
-  url = `${url}&T=vec_c&tk=26d2e97bdbaa68c5a47117f95eff0d98`
+  url = `${url}&T=vec_c&tk=YOUR_TIANDITU_KEY`
   const source = new XYZ({
     url: url,
     projection: 'EPSG:4326'
@@ -185,7 +185,7 @@ function initMap() {
   })
 
   let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
-  url2 = `${url2}&T=cva_c&tk=26d2e97bdbaa68c5a47117f95eff0d98`;
+  url2 = `${url2}&T=cva_c&tk=YOUR_TIANDITU_KEY`;
   const sourceCVA = new XYZ({
     url: url2,
     projection: "EPSG:4326",
@@ -314,7 +314,7 @@ function closeModal() {
 
 function queryLoctionParms(x, y) {
 
-  axios.get("https://api.tianditu.gov.cn/geocoder?postStr={'lon':" + x + ",'lat':" + y + ",'ver':1}&type=geocode&tk=875d21df8695479411a73970aa2bf7cf").then((response) => {
+  axios.get("https://api.tianditu.gov.cn/geocoder?postStr={'lon':" + x + ",'lat':" + y + ",'ver':1}&type=geocode&tk=YOUR_TIANDITU_KEY").then((response) => {
     // console.log(response)
     if(response.status == 200){
       projectLocation.value =   response.data.result.formatted_address
@@ -325,7 +325,7 @@ function queryLoctionParms(x, y) {
 
   // $.ajax({
   //   type:"GET",
-  //   url : "https://api.tianditu.gov.cn/geocoder?postStr={'lon':" + x + ",'lat':" + y + ",'ver':1}&type=geocode&tk=875d21df8695479411a73970aa2bf7cf",
+  //   url : "https://api.tianditu.gov.cn/geocoder?postStr={'lon':" + x + ",'lat':" + y + ",'ver':1}&type=geocode&tk=YOUR_TIANDITU_KEY",
   //   contentType: "application/x-www-form-urlencoded; charset=utf-8",
   //   success:(res)=>{
   //     res = JSON.parse(res)

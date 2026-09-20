@@ -109,38 +109,6 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/cropWeChatLogin',
-    component: () => import('@/views/login/cropWechatLogin'),
-    hidden: true
-  },
-  {
-    path: '/cropWeChatLoginSuccess',
-    component: () => import('@/views/login/cropWeChatLoginSuccess'),
-    hidden: true
-  },
-  {
-    path: '/cropWechatBinding',
-    component: () => import('@/views/login/cropWechatBinding'),
-    hidden: true
-  },
-  {
-    path: '/cropWeChatBindingSuccess',
-    component: () => import('@/views/login/cropWeChatBindingSuccess'),
-    hidden: true
-  },
-  {
-    path: '/wxwork/approval',
-    component: () => import('@/views/wxwork/ApprovalPage.vue'),
-    hidden: true,
-    meta: { title: '成果审批' }
-  },
-  {
-    path: '/wxwork/original-approval',
-    component: () => import('@/views/wxwork/OriginalApprovalPage.vue'),
-    hidden: true,
-    meta: { title: '原始记录校核' }
-  },
 ]
 
 // 动态路由，基于用户权限动态去加载

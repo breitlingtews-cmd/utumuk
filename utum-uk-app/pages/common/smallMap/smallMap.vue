@@ -140,14 +140,14 @@
 
 				// 添加天地图矢量图层
 				let tdt_vec = L.tileLayer(
-					"http://t2.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98", {
+					"http://t2.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY", {
 
 					}
 				);
 
 				// 添加天地图标注图层
 				let tdt_cva = L.tileLayer(
-					"http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=26d2e97bdbaa68c5a47117f95eff0d98", {}
+					"http://t2.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=YOUR_TIANDITU_KEY", {}
 				);
 
 				tdt_vec.addTo(this.map);

@@ -1,1 +1,1 @@
-广东院安卓打包请使用包名：  cn.utum.gdadri
+优勘安卓打包请使用包名：cn.utum.uk

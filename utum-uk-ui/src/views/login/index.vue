@@ -7,12 +7,7 @@
 
       <!-- 登录模式 -->
       <div class="loginMode">
-        <el-menu v-show ="cropLogin === 'true'" :default-active="currentIndex" :ellipsis="false" class="login-type" mode="horizontal"
-                 @select="handleSelect">
-          <el-menu-item v-show="cropLogin === 'true'" class="login-type-item" index="4">企业微信登录</el-menu-item>
-          <el-menu-item class="login-type-item" index="3">用户名登录</el-menu-item>
-        </el-menu>
-        <el-divider v-show ="cropLogin === 'false'"  content-position="left"><span style="font-size: 16px;font-weight: bold;">用户登录</span>
+        <el-divider content-position="left"><span style="font-size: 16px;font-weight: bold;">用户登录</span>
         </el-divider>
       </div>
 
@@ -99,37 +94,6 @@
           </div>
         </el-form>
 
-        <div  id="qr_login" v-show="logoinType === 4" >
-          <div class="wwLogin_qrcode_head" data-v-5b686f02=""><img src="https://wwcdn.weixin.qq.com/node/wework/images/WWLogo.04d21e9183.svg" class="wwLogin_qrcode_head_logo" data-v-5b686f02=""> <h2 data-v-5b686f02="">企业微信扫码登录</h2></div>
-
-          <section class="wwLogin_qrcode_content">
-            <div class="wwLogin_qrcode_box" >
-<!--              <img src="" class="wwLogin_qrcode_img" >-->
-              <vue-qrcode  :value="auth2Url" width="192" :color="qrCodeColor"></vue-qrcode>
-              <div v-show="auth2QrCodeState === 1" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-                <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-                <h4 >已扫码</h4>
-              </div>
-              </div>
-              <div v-show="auth2QrCodeState === 2" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-                <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-                <h4 >二维码已过期</h4> <a @click="getAuth2URL()"  href="javascript:;">刷新</a>
-              </div>
-              </div>
-              <div v-show="auth2QrCodeState === 3" class="wwLogin_qrcode_tips"><div  class="wwLogin_qrcode_tips_cnt">
-                  <img data-v-5b686f02="" src="https://wwcdn.weixin.qq.com/node/wework/images/IconWarn.ebf07b08cd.svg" class="wwLogin_qrcode_tips_icon">
-                  <h4 >已授权</h4>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <div class="wwLogin_qrcode_desc" >
-            请使用企业微信扫描二维码登录
-          </div>
-
-        </div>
-
       </div>
 
       <!--登录选项-->
@@ -155,7 +119,7 @@
 
 <script setup>
 import {listConfig} from "@/api/manage/system/config";
-import {getCodeImg,getAuth2Url,getAuth2LoginState} from "@/api/manage/login";
+import {getCodeImg} from "@/api/manage/login";
 import Cookies from "js-cookie";
 import {encrypt, decrypt} from "@/utils/jsencrypt";
 import useUserStore from '@/store/modules/user'
@@ -163,9 +127,6 @@ import Logo from '@/assets/logo/logo.png'
 import VueQrcode from 'vue-qrcode'
 import {ref} from "vue";
 import {WarningFilled} from '@element-plus/icons-vue'
-//企业微信登录
-import * as ww from "@wecom/jssdk";
-
 const userStore = useUserStore()
 const route = useRoute();
 const router = useRouter();
@@ -173,9 +134,9 @@ const {proxy} = getCurrentInstance();
 const companyLogo = ref(null)
 
 // 手机号或用户名均可方式
-const logoinType = ref(4)
+const logoinType = ref(3)
 
-const currentIndex = ref('4');
+const currentIndex = ref('3');
 
 
 const userNameOrPhoneLoginRef = ref(null)
@@ -256,7 +217,6 @@ const loading = ref(false);
 const captchaEnabled = ref(true);
 // 注册开关
 const register = ref(false);
-const cropLogin = ref(false);
 const redirect = ref(undefined);
 // 密码可见性控制
 const passwordVisible = ref(false);
@@ -267,91 +227,11 @@ const loginErrorMsg = ref('');
 onMounted(() => {
   getCompanyLogo()
   getRegisterEnable()
-  getCropWeicLoginEnable()
 })
 
 watch(route, (newRoute) => {
   redirect.value = newRoute.query && newRoute.query.redirect;
 }, {immediate: true});
-
-
-// 获取扫码登录Auth2链接
-function getAuth2URL() {
-  auth2QrCodeState.value = 0
-  getAuth2Url().then(res => {
-    console.log("Auth2链接返回:",res)
-    auth2Url.value = res.url
-    auth2State.value = res.state
-    //开启轮训
-    auth2Timer = setInterval(()=>getAuth2UrlLoginState(),2000)
-    qrCodeColor.value.dark = '#363636'
-  })
-
-}
-
-//企业微信1登录
-function cropWechatLogin() {
-  let params = {
-    type: logoinType.value,
-    state: auth2State.value,
-    userId: auth2UserId.value
-  }
-  console.log('企业微信登录参数：{}',params)
-  userStore.login(params).then(() => {
-    const query = route.query;
-    const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
-      if (cur !== "redirect") {
-        acc[cur] = query[cur];
-      }
-      return acc;
-    }, {});
-    router.push({path: redirect.value || "/", query: otherQueryParams});
-  }).catch(() => {
-
-  });
-}
-
-// 获取当前登录二维码状态
-function getAuth2UrlLoginState(){
-  let params = {
-    state: auth2State.value
-  }
-  getAuth2LoginState(params).then(res => {
-    console.log('状态返回',res)
-    if(res.code === 200){
-      auth2QrCodeState.value = res.data.qrcodeState
-      auth2UserId.value = res.data.userId
-      auth2State.value = res.data.state
-    }
-    if(auth2QrCodeState.value === 1){
-      qrCodeColor.value.dark = '#bbbbbb'
-    }
-    else if(auth2QrCodeState.value === 2){
-      //已过期
-      auth2Timer && clearInterval(auth2Timer)
-      //重新获取二维码
-      qrCodeColor.value.dark = '#bbbbbb'
-    }else if(auth2QrCodeState.value === 3){
-      //用户已在企业微信授权
-      auth2Timer && clearInterval(auth2Timer)
-      qrCodeColor.value.dark = '#bbbbbb'
-      // 执行登录操作
-      cropWechatLogin()
-    }
-  })
-}
-
-function handleSelect(e) {
-  console.log('选择登录方式', e)
-  logoinType.value = Number(e)
-  //企业微信登录
-  if(logoinType.value !== 4){
-    // 卸载企业微信登录组件
-    auth2Timer && clearInterval(auth2Timer)
-  } else{
-    getAuth2URL()
-  }
-}
 
 
 function isStrongPassword  (value)  {
@@ -505,28 +385,6 @@ function getRegisterEnable() {
       register.value = 'false'
     }
     console.log('是否开启注册', register.value)
-  })
-}
-
-function getCropWeicLoginEnable() {
-  listConfig({configKey: 'sys.corpWeixinLogin'}).then(res => {
-    if (res.code == 200 && res.rows && res.rows.length > 0) {
-      console.log('是否开启企业微信登录', res.rows[0])
-      cropLogin.value = res.rows[0].configValue
-      logoinType.value = cropLogin.value === 'true' ? 4 : 3
-    } else {
-      cropLogin.value = 'false'
-      logoinType.value = 3
-    }
-
-    // 是否开启企业微信面板
-    if(cropLogin.value === 'true'){
-      //获取sso auth2登录链接
-      getAuth2URL()
-
-    }
-
-    console.log('是否开启企业微信登录', register.value)
   })
 }
 
