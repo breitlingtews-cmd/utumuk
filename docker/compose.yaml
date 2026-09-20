@@ -1,0 +1,57 @@
+version: '3.8'
+networks:
+  mynetwork:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+services:
+  # nginx 前端服务
+  nginx:
+    image: nginx:latest
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./nginx/data:/usr/share/nginx/data
+      - ./nginx/conf:/etc/nginx/conf.d
+      - ./nginx/dist:/usr/share/nginx/html
+      - ./nginx/logs:/var/log/nginx
+    networks:
+      mynetwork:
+        ipv4_address: 172.28.0.2
+  # 数据库服务
+  postgres:
+    image: kartoza/postgis:9.6-2.4
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: utum@1009
+      POSTGRES_USER: postgres
+      TZ: Asia/Shanghai
+    volumes:
+      - ./postgres:/var/lib/postgresql
+    ports:
+      - 5432:5432
+    networks:
+      mynetwork:
+        ipv4_address: 172.28.0.3
+  # Redis 缓存
+  redis:
+    image: redis:latest
+    ports:
+      - 6379:6379
+    networks:
+      mynetwork:
+        ipv4_address: 172.28.0.4
+  # Java 后台
+  java_app:
+    image: openjdk:17-jdk
+    volumes:
+      - ./jar:/app
+      - ./nginx/data:/home/utum/uploadPath
+    environment:
+      TZ: Asia/Shanghai
+    command: ["java", "-jar", "/app/utum-admin.jar"]
+    networks:
+      mynetwork:
+        ipv4_address: 172.28.0.5

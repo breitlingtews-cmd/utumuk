@@ -32,6 +32,8 @@ www.utumdev.cn:2462（注册体验）
 | `utum-uk-ui/` | Web 前端 |
 | `utum-uk-app/` | 移动端（uni-app） |
 | `images/` | 功能截图 |
+| `docker/` | Nginx + PostGIS + Redis + Java 编排 |
+| `LICENSE.txt` | 开源使用协议 |
 | `utum-uk/sql/` | 数据库脚本 |
 
 已有库从完整内部版升级时，执行 `utum-uk/sql/opensource3.0_cleanup.sql` 清理已裁剪模块的菜单。
@@ -108,6 +110,8 @@ uni-app（Vue3），Tab：首页 / 地图 / 钻孔 / 我的。
 
 ```
 优勘开源版
+├── LICENSE.txt             // 开源使用协议
+├── docker                  // Nginx + PostGIS + Redis + Java
 ├── utum-uk                 // Java 后端
 │   ├── utum-admin          // 后台服务入口
 │   ├── utum-borehole       // 钻孔模块，用于钻孔编录过程中数据交换
@@ -225,85 +229,27 @@ cd utum-uk-app
 
 ### Docker 快速部署
 
-Docker 部署无需单独运行 SQL 脚本。
-
-#### 前端打包
+编排文件在仓库根目录 `docker/`（Nginx + PostGIS + Redis + Java），不含三维场景和 LibreOffice。
 
 ```bash
+# 前端
 cd utum-uk-ui
 npm run build:prod
-```
+cp -R dist/* ../docker/nginx/dist/
 
-构建成功后会在 `utum-uk-ui/dist` 生成静态文件，发布到 nginx 或静态服务器即可。将 `dist` 放到 Docker nginx 目录。
-
-#### 后端打包
-
-```bash
-cd utum-uk
+# 后端
+cd ../utum-uk
 mvn package
+cp utum-admin/target/utum-admin.jar ../docker/jar/
+
+# 启动
+cd ../docker
+docker compose -f compose.yaml up -d
 ```
 
-在 `utum-uk/utum-admin/target` 生成 `utum-admin.jar`，放到 Docker jar 目录。
+Nginx 反代见 `docker/nginx/conf/default.conf`。启动后访问服务器 IP，账号 `admin` / `admin123`。
 
-#### docker-compose 示例
-
-```yaml
-version: '3.8'
-networks:
-  mynetwork:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.28.0.0/16
-services:
-  nginx:
-    image: nginx:latest
-    ports:
-      - 80:80
-      - 443:443
-    volumes:
-      - /home/uk_app/docker_nginx/data:/usr/share/nginx/data
-      - /home/uk_app/docker_nginx/conf:/etc/nginx/conf.d
-      - /home/uk_app/docker_nginx/dist:/usr/share/nginx/html
-      - /home/uk_app/docker_nginx/logs:/var/log/nginx
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.2
-  postgres:
-    image: kartoza/postgis:9.6-2.4
-    restart: always
-    environment:
-      POSTGRES_PASSWORD: ******
-      POSTGRES_USER: postgres
-      TZ: Asia/Shanghai
-    volumes:
-      - /home/uk_app/docker_postgres:/var/lib/postgresql
-    ports:
-      - 5432:5432
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.3
-  redis:
-    image: redis:latest
-    ports:
-      - 6379:6379
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.4
-  java_app:
-    image: openjdk:17-jdk
-    volumes:
-      - /home/uk_app/jar:/app
-      - /home/uk_app/docker_nginx/data:/home/utum/uploadPath
-    environment:
-      TZ: Asia/Shanghai
-    command: ["java", "-jar", "/app/utum-admin.jar"]
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.5
-```
-
-运行后浏览器访问服务器 IP，输入账号 `admin`、密码 `admin123`。
+更完整说明见 `docker/README.md`。协议见根目录 `LICENSE.txt`。
 
 ## 模块截图
 
