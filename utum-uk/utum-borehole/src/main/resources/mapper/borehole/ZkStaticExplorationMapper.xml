@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkStaticExplorationMapper">
+    
+    <resultMap type="ZkStaticExploration" id="ZkStaticExplorationResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="testType"    column="test_type"    />
+        <result property="degreeDepth"    column="degree_depth"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="pusherResistance"    column="pusher_resistance"    />
+        <result property="sidewallFriction"    column="sidewall_friction"    />
+        <result property="penetrationResistance"    column="penetration_resistance"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 根据钻孔 ID 查询静探数据 -->
+    <select id="selectZkStaticExplorationByBoreholeId" resultMap="ZkStaticExplorationResult">
+        SELECT *
+        FROM zk_static_exploration
+        WHERE borehole_id = #{boreholeId}
+    </select>
+
+    <!-- 通过 ID 删除静探数据 -->
+    <delete id="deleteZkStaticExplorationById">
+        DELETE FROM zk_static_exploration
+        WHERE id = #{id}
+    </delete>
+
+    <!-- Insert 插入操作 -->
+    <insert id="insert">
+        INSERT INTO zk_static_exploration
+        (id,borehole_id, test_type, degree_depth, file_type, pusher_resistance, sidewall_friction, penetration_resistance, create_time)
+        VALUES
+            (#{id},#{boreholeId}, #{testType}, #{degreeDepth}, #{fileType}, #{pusherResistance}, #{sidewallFriction}, #{penetrationResistance}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <!-- Update 更新操作 -->
+    <update id="update">
+        UPDATE zk_static_exploration
+        SET
+        <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+        <if test="testType != null and testType != ''">test_type = #{testType},</if>
+        <if test="degreeDepth != null">degree_depth = #{degreeDepth},</if>
+        <if test="fileType != null and fileType != ''">file_type = #{fileType},</if>
+        <if test="pusherResistance != null">pusher_resistance = #{pusherResistance},</if>
+        <if test="sidewallFriction != null">sidewall_friction = #{sidewallFriction},</if>
+        <if test="penetrationResistance != null">penetration_resistance = #{penetrationResistance},</if>
+        update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+
+    <select id="existsByTestTypeAndBoreholeId" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM zk_static_exploration
+        WHERE test_type = #{testType} AND borehole_id = #{boreholeId}
+    </select>
+
+</mapper>

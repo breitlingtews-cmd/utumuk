@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkMeasureRetestMapper">
+    
+    <resultMap type="ZkMeasureRetest" id="ZkMeasureRetestResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="boreholeCode"    column="borehole_code"    />
+        <result property="altitude"    column="altitude"    />
+        <result property="coordinateE"    column="coordinate_e"    />
+        <result property="coordinateN"    column="coordinate_n"    />
+        <result property="geom"    column="geom"    />
+        <result property="epsg"    column="epsg"    />
+        <result property="mileage"    column="mileage"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkMeasureRetestVo">
+        select zmr.id, zmr.borehole_id, zmr.borehole_code, zmr.altitude, zmr.coordinate_e, zmr.coordinate_n, zmr.geom, zmr.epsg, zmr.mileage, zmr.create_time, zmr.update_time from zk_measure_retest zmr
+    </sql>
+
+    <select id="selectZkMeasureRetestList" parameterType="ZkMeasureQuery" resultMap="ZkMeasureRetestResult">
+        <include refid="selectZkMeasureRetestVo"/>
+        LEFT JOIN zk_design zd ON zmr.borehole_id = zd.id
+        <where>
+            <if test="projectId != null"> and zd.belong_project_id = #{projectId}</if>
+            <if test="boreholeId != null  and boreholeId != ''"> and zmr.borehole_id = #{boreholeId}</if>
+            <if test="boreholeCode != null  and boreholeCode != ''"> and zmr.borehole_code = #{boreholeCode}</if>
+            <if test="altitude != null  and altitude != ''"> and zmr.altitude = #{altitude}</if>
+            <if test="coordinateE != null  and coordinateE != ''"> and zmr.coordinate_e = #{coordinateE}</if>
+            <if test="coordinateN != null  and coordinateN != ''"> and zmr.coordinate_n = #{coordinateN}</if>
+            <if test="geom != null  and geom != ''"> and zmr.geom = #{geom}</if>
+            <if test="epsg != null "> and zmr.epsg = #{epsg}</if>
+        </where>
+    </select>
+    
+    <select id="selectZkMeasureRetestById" parameterType="String" resultMap="ZkMeasureRetestResult">
+        <include refid="selectZkMeasureRetestVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertZkMeasureRetest" parameterType="ZkMeasureRetest">
+        insert into zk_measure_retest
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="boreholeId != null and boreholeId != ''">borehole_id,</if>
+            <if test="boreholeCode != null and boreholeCode != ''">borehole_code,</if>
+            <if test="altitude != null and altitude != ''">altitude,</if>
+            <if test="coordinateE != null and coordinateE != ''">coordinate_e,</if>
+            <if test="coordinateN != null and coordinateN != ''">coordinate_n,</if>
+            <if test="epsg != null">epsg,</if>
+            <if test="mileage != null and mileage != ''">mileage,</if>
+            geom,
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="boreholeId != null and boreholeId != ''">#{boreholeId},</if>
+            <if test="boreholeCode != null and boreholeCode != ''">#{boreholeCode},</if>
+            <if test="altitude != null and altitude != ''">#{altitude},</if>
+            <if test="coordinateE != null and coordinateE != ''">#{coordinateE},</if>
+            <if test="coordinateN != null and coordinateN != ''">#{coordinateN},</if>
+            <if test="epsg != null">#{epsg},</if>
+            <if test="mileage != null and mileage != ''">#{mileage},</if>
+            <choose>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg != 900914">
+                    ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg}),
+                </when>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                    ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326),
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkMeasureRetest" parameterType="ZkMeasureRetest">
+        update zk_measure_retest
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null and boreholeId != ''">borehole_id = #{boreholeId},</if>
+            <if test="boreholeCode != null and boreholeCode != ''">borehole_code = #{boreholeCode},</if>
+            <if test="altitude != null and altitude != ''">altitude = #{altitude},</if>
+            <if test="coordinateE != null and coordinateE != ''">coordinate_e = #{coordinateE},</if>
+            <if test="coordinateN != null and coordinateN != ''">coordinate_n = #{coordinateN},</if>
+            <if test="mileage != null and mileage != ''">mileage = #{mileage},</if>
+            geom =
+            <choose>
+                <when test="coordinateE != null and coordinateE != 0 and coordinateN != null and coordinateN != 0 and epsg != 900914">
+                    ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg}),
+                </when>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                    ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326),
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            <if test="epsg != null">epsg = #{epsg},</if>
+            update_time = date_trunc('second', now())
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkMeasureRetestById" parameterType="String">
+        delete from zk_measure_retest where id = #{id}
+    </delete>
+
+    <delete id="deleteZkMeasureRetestByIds" parameterType="String">
+        delete from zk_measure_retest where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

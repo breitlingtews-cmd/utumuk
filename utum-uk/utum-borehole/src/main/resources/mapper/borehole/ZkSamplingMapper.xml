@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkSamplingMapper">
+    
+    <resultMap type="ZkSampling" id="ZkSamplingResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="samplingType"    column="sampling_type"    />
+        <result property="samplingCode"    column="sampling_code"    />
+        <result property="topDepth"    column="top_depth"    />
+        <result property="bottomDepth"    column="bottom_depth"    />
+        <result property="samplingTime"    column="sampling_time"    />
+        <result property="soilSampleType"    column="soil_sample_type"    />
+        <result property="waterSampleType"    column="water_sample_type"    />
+        <result property="stratumName"    column="stratum_name"    />
+        <result property="description"    column="description"    />
+        <result property="sampleRqCode"    column="sample_rq_code"    />
+        <result property="samplingTool"    column="sampling_tool"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkSamplingVo">
+        select zk_sampling.id, zk_sampling.borehole_id, zk_sampling.sampling_type, zk_sampling.sampling_code, zk_sampling.top_depth, zk_sampling.bottom_depth, zk_sampling.sampling_time, zk_sampling.soil_sample_type, zk_sampling.water_sample_type, zk_sampling.stratum_name, zk_sampling.description, zk_sampling.sample_rq_code, zk_sampling.sampling_tool, zk_sampling.image_url, zk_sampling.create_time, zk_sampling.update_time from zk_sampling
+    </sql>
+
+    <select id="selectZkSamplingList" parameterType="ZkSamplingQuery" resultMap="ZkSamplingResult">
+        <include refid="selectZkSamplingVo"/>
+        <where>
+            borehole_id = #{boreholeId}
+            <if test="samplingType != null  and samplingType != ''"> and sampling_type = #{samplingType}</if>
+            <if test="samplingCode != null  and samplingCode != ''"> and sampling_code = #{samplingCode}</if>
+            <if test="topDepth != null  and topDepth != ''"> and top_depth = #{topDepth}</if>
+            <if test="bottomDepth != null  and bottomDepth != ''"> and bottom_depth = #{bottomDepth}</if>
+            <if test="samplingTime != null"> and sampling_time = #{samplingTime}</if>
+            <if test="soilSampleType != null  and soilSampleType != ''"> and soil_sample_type = #{soilSampleType}</if>
+            <if test="waterSampleType != null  and waterSampleType != ''"> and water_sample_type = #{waterSampleType}</if>
+            <if test="stratumName != null  and stratumName != ''"> and stratum_name like concat('%', #{stratumName}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="sampleRqCode != null  and sampleRqCode != ''"> and sample_rq_code = #{sampleRqCode}</if>
+            <if test="samplingTool != null  and samplingTool != ''"> and sampling_tool = #{samplingTool}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and image_url = #{imageUrl}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+    
+    <select id="selectZkSamplingById" parameterType="Integer" resultMap="ZkSamplingResult">
+        <include refid="selectZkSamplingVo"/>
+        where id = #{id}
+    </select>
+    <select id="getNoEntrustSamplingByProject" resultType="com.utum.borehole.domain.ZkSampling">
+        <include refid="selectZkSamplingVo"/>
+        LEFT JOIN zk_design ON zk_design.id = zk_sampling.borehole_id
+        WHERE zk_sampling.sampling_type = #{type}
+        AND zk_design.belong_project_id = #{projectId}
+        AND NOT EXISTS (
+        SELECT 1
+        FROM zk_entrust_samping
+        WHERE zk_entrust_samping.samping_id = zk_sampling.id
+        )
+    </select>
+    <select id="getEntrustSamplingByType" resultType="com.utum.borehole.domain.ZkSampling">
+        <include refid="selectZkSamplingVo"/>
+        LEFT JOIN zk_entrust_samping ON zk_sampling.id = zk_entrust_samping.samping_id WHERE
+        zk_entrust_samping.entrust_id = #{entrustId}
+    </select>
+
+    <insert id="insertZkSampling" parameterType="ZkSampling">
+        insert into zk_sampling
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="samplingType != null and samplingType != ''">sampling_type,</if>
+            <if test="samplingCode != null and samplingCode != ''">sampling_code,</if>
+            <if test="topDepth != null and topDepth != ''">top_depth,</if>
+            <if test="bottomDepth != null">bottom_depth,</if>
+            <if test="samplingTime != null">sampling_time,</if>
+            <if test="soilSampleType != null">soil_sample_type,</if>
+            <if test="waterSampleType != null">water_sample_type,</if>
+            <if test="stratumName != null">stratum_name,</if>
+            <if test="description != null">description,</if>
+            <if test="sampleRqCode != null">sample_rq_code,</if>
+            <if test="samplingTool != null">sampling_tool,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{id},
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="samplingType != null and samplingType != ''">#{samplingType},</if>
+            <if test="samplingCode != null and samplingCode != ''">#{samplingCode},</if>
+            <if test="topDepth != null and topDepth != ''">#{topDepth},</if>
+            <if test="bottomDepth != null">#{bottomDepth},</if>
+            <if test="samplingTime != null">#{samplingTime},</if>
+            <if test="soilSampleType != null">#{soilSampleType},</if>
+            <if test="waterSampleType != null">#{waterSampleType},</if>
+            <if test="stratumName != null">#{stratumName},</if>
+            <if test="description != null">#{description},</if>
+            <if test="sampleRqCode != null">#{sampleRqCode},</if>
+            <if test="samplingTool != null">#{samplingTool},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkSampling" parameterType="ZkSampling">
+        update zk_sampling
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="samplingType != null and samplingType != ''">sampling_type = #{samplingType},</if>
+            <if test="samplingCode != null and samplingCode != ''">sampling_code = #{samplingCode},</if>
+            <if test="topDepth != null and topDepth != ''">top_depth = #{topDepth},</if>
+            <if test="bottomDepth != null">bottom_depth = #{bottomDepth},</if>
+            <if test="samplingTime != null">sampling_time = #{samplingTime},</if>
+            <if test="soilSampleType != null">soil_sample_type = #{soilSampleType},</if>
+            <if test="waterSampleType != null">water_sample_type = #{waterSampleType},</if>
+            <if test="stratumName != null">stratum_name = #{stratumName},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="sampleRqCode != null">sample_rq_code = #{sampleRqCode},</if>
+            <if test="samplingTool != null">sampling_tool = #{samplingTool},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkSamplingById" parameterType="Integer">
+        delete from zk_sampling where id = #{id}
+    </delete>
+
+    <delete id="deleteZkSamplingByIds" parameterType="String">
+        delete from zk_sampling where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

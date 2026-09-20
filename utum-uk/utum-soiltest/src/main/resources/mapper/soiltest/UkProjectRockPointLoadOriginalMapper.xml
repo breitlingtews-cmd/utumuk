@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.UkProjectRockPointLoadOriginalMapper">
+    
+    <resultMap type="UkProjectRockPointLoadOriginal" id="UkProjectRockPointLoadOriginalResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="entrustId"    column="entrust_id"    />
+        <result property="sampleNo"    column="sample_no"    />
+        <result property="drillHoleNo"    column="drill_hole_no"    />
+        <result property="sampleDepth"    column="sample_depth"    />
+        <result property="fieldName"    column="field_name"    />
+        <result property="rockColor"    column="rock_color"    />
+        <result property="weatheringDegree"    column="weathering_degree"    />
+        <result property="testType"    column="test_type"    />
+        <result property="testState"    column="test_state"    />
+        <result property="loadingPointHeight"    column="loading_point_height"    />
+        <result property="sampleLength"    column="sample_length"    />
+        <result property="sampleWidth"    column="sample_width"    />
+        <result property="failureHeight"    column="failure_height"    />
+        <result property="failureWidth"    column="failure_width"    />
+        <result property="mass"    column="mass"    />
+        <result property="de"    column="de"    />
+        <result property="failureLoad"    column="failure_load"    />
+        <result property="uncorrectedStrength"    column="uncorrected_strength"    />
+        <result property="pointLoadIndex"    column="point_load_index"    />
+        <result property="anisotropyIndex"    column="anisotropy_index"    />
+        <result property="uniaxialStrength"    column="uniaxial_strength"    />
+        <result property="remark"    column="remark"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="creator"    column="creator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkProjectRockPointLoadOriginalVo">
+        select id, project_id, entrust_id, sample_no, drill_hole_no, sample_depth, field_name, rock_color,
+               weathering_degree,
+               test_type, test_state, loading_point_height, sample_length, sample_width,
+               failure_height, failure_width, mass, de,
+               failure_load, uncorrected_strength, point_load_index, anisotropy_index,
+               uniaxial_strength, remark, sort_order, creator, create_time, update_time
+        from uk_project_rock_point_load_original
+    </sql>
+
+    <select id="selectUkProjectRockPointLoadOriginalList" parameterType="UkProjectRockPointLoadOriginal" resultMap="UkProjectRockPointLoadOriginalResult">
+        <include refid="selectUkProjectRockPointLoadOriginalVo"/>
+        <where>  
+            <if test="projectId != null and projectId != ''"> and project_id = #{projectId}</if>
+            <if test="entrustId != null and entrustId != ''"> and entrust_id = #{entrustId}</if>
+            <if test="sampleNo != null and sampleNo != ''"> and sample_no like concat('%', #{sampleNo}, '%')</if>
+            <if test="drillHoleNo != null and drillHoleNo != ''"> and drill_hole_no like concat('%', #{drillHoleNo}, '%')</if>
+            <if test="sampleDepth != null and sampleDepth != ''"> and sample_depth = #{sampleDepth}</if>
+            <if test="fieldName != null and fieldName != ''"> and field_name like concat('%', #{fieldName}, '%')</if>
+        </where>
+        order by sort_order asc
+    </select>
+
+    <select id="selectUkProjectRockPointLoadOriginalListForReport" parameterType="String" resultMap="UkProjectRockPointLoadOriginalResult">
+        <include refid="selectUkProjectRockPointLoadOriginalVo"/>
+        where project_id = #{projectId}
+        order by sort_order asc, drill_hole_no asc
+    </select>
+    
+    <select id="selectUkProjectRockPointLoadOriginalById" parameterType="String" resultMap="UkProjectRockPointLoadOriginalResult">
+        <include refid="selectUkProjectRockPointLoadOriginalVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkProjectRockPointLoadOriginal" parameterType="UkProjectRockPointLoadOriginal">
+        insert into uk_project_rock_point_load_original
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="entrustId != null">entrust_id,</if>
+            <if test="sampleNo != null">sample_no,</if>
+            <if test="drillHoleNo != null">drill_hole_no,</if>
+            <if test="sampleDepth != null">sample_depth,</if>
+            <if test="fieldName != null">field_name,</if>
+            <if test="rockColor != null">rock_color,</if>
+            <if test="weatheringDegree != null">weathering_degree,</if>
+            <if test="testType != null">test_type,</if>
+            <if test="testState != null">test_state,</if>
+            <if test="loadingPointHeight != null">loading_point_height,</if>
+            <if test="sampleLength != null">sample_length,</if>
+            <if test="sampleWidth != null">sample_width,</if>
+            <if test="failureHeight != null">failure_height,</if>
+            <if test="failureWidth != null">failure_width,</if>
+            <if test="mass != null">mass,</if>
+            <if test="de != null">de,</if>
+            <if test="failureLoad != null">failure_load,</if>
+            <if test="uncorrectedStrength != null">uncorrected_strength,</if>
+            <if test="pointLoadIndex != null">point_load_index,</if>
+            <if test="anisotropyIndex != null">anisotropy_index,</if>
+            <if test="uniaxialStrength != null">uniaxial_strength,</if>
+            <if test="remark != null">remark,</if>
+            <if test="creator != null">creator,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="entrustId != null">#{entrustId},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="drillHoleNo != null">#{drillHoleNo},</if>
+            <if test="sampleDepth != null">#{sampleDepth},</if>
+            <if test="fieldName != null">#{fieldName},</if>
+            <if test="rockColor != null">#{rockColor},</if>
+            <if test="weatheringDegree != null">#{weatheringDegree},</if>
+            <if test="testType != null">#{testType},</if>
+            <if test="testState != null">#{testState},</if>
+            <if test="loadingPointHeight != null">#{loadingPointHeight},</if>
+            <if test="sampleLength != null">#{sampleLength},</if>
+            <if test="sampleWidth != null">#{sampleWidth},</if>
+            <if test="failureHeight != null">#{failureHeight},</if>
+            <if test="failureWidth != null">#{failureWidth},</if>
+            <if test="mass != null">#{mass},</if>
+            <if test="de != null">#{de},</if>
+            <if test="failureLoad != null">#{failureLoad},</if>
+            <if test="uncorrectedStrength != null">#{uncorrectedStrength},</if>
+            <if test="pointLoadIndex != null">#{pointLoadIndex},</if>
+            <if test="anisotropyIndex != null">#{anisotropyIndex},</if>
+            <if test="uniaxialStrength != null">#{uniaxialStrength},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="creator != null">#{creator},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkProjectRockPointLoadOriginal" parameterType="UkProjectRockPointLoadOriginal">
+        update uk_project_rock_point_load_original
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="entrustId != null">entrust_id = #{entrustId},</if>
+            <if test="sampleNo != null">sample_no = #{sampleNo},</if>
+            <if test="drillHoleNo != null">drill_hole_no = #{drillHoleNo},</if>
+            <if test="sampleDepth != null">sample_depth = #{sampleDepth},</if>
+            <if test="fieldName != null">field_name = #{fieldName},</if>
+            <if test="rockColor != null">rock_color = #{rockColor},</if>
+            <if test="weatheringDegree != null">weathering_degree = #{weatheringDegree},</if>
+            <if test="testType != null">test_type = #{testType},</if>
+            <if test="testState != null">test_state = #{testState},</if>
+            <if test="loadingPointHeight != null">loading_point_height = #{loadingPointHeight},</if>
+            <if test="sampleLength != null">sample_length = #{sampleLength},</if>
+            <if test="sampleWidth != null">sample_width = #{sampleWidth},</if>
+            <if test="failureHeight != null">failure_height = #{failureHeight},</if>
+            <if test="failureWidth != null">failure_width = #{failureWidth},</if>
+            <if test="mass != null">mass = #{mass},</if>
+            <if test="de != null">de = #{de},</if>
+            <if test="failureLoad != null">failure_load = #{failureLoad},</if>
+            <if test="uncorrectedStrength != null">uncorrected_strength = #{uncorrectedStrength},</if>
+            <if test="pointLoadIndex != null">point_load_index = #{pointLoadIndex},</if>
+            <if test="anisotropyIndex != null">anisotropy_index = #{anisotropyIndex},</if>
+            <if test="uniaxialStrength != null">uniaxial_strength = #{uniaxialStrength},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkProjectRockPointLoadOriginalById" parameterType="String">
+        delete from uk_project_rock_point_load_original where id = #{id}
+    </delete>
+
+    <delete id="deleteUkProjectRockPointLoadOriginalByIds" parameterType="String">
+        delete from uk_project_rock_point_load_original where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into uk_project_rock_point_load_original (
+            id, project_id, entrust_id, sample_no, drill_hole_no, sample_depth, field_name, rock_color,
+            weathering_degree,
+            test_type, test_state, loading_point_height, sample_length, sample_width,
+            failure_height, failure_width, mass, de,
+            failure_load, uncorrected_strength, point_load_index, anisotropy_index,
+            uniaxial_strength, remark, sort_order, creator, create_time, update_time
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.projectId}, #{item.entrustId}, #{item.sampleNo}, #{item.drillHoleNo}, #{item.sampleDepth},
+                #{item.fieldName}, #{item.rockColor}, #{item.weatheringDegree}, #{item.testType}, #{item.testState},
+                #{item.loadingPointHeight}, #{item.sampleLength}, #{item.sampleWidth},
+                #{item.failureHeight}, #{item.failureWidth}, #{item.mass}, #{item.de},
+                #{item.failureLoad}, #{item.uncorrectedStrength}, #{item.pointLoadIndex}, #{item.anisotropyIndex},
+                #{item.uniaxialStrength}, #{item.remark}, #{item.sortOrder}, #{item.creator}, #{item.createTime}, #{item.updateTime}
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteByProjectId" parameterType="String">
+        delete from uk_project_rock_point_load_original where project_id = #{projectId}
+    </delete>
+
+    <delete id="deleteByEntrustId" parameterType="String">
+        delete from uk_project_rock_point_load_original where entrust_id = #{entrustId}
+    </delete>
+
+    <select id="selectDistinctEntrustByProjectId" parameterType="String" resultType="map">
+        select distinct e.id, 
+               CONCAT(e.test_type, '-', TO_CHAR(e.entrust_date, 'YYYY-MM-DD')) as title,
+               e.test_type as testType, 
+               e.entrust_date as entrustDate
+        from uk_project_rock_point_load_original o
+        inner join uk_test_entrust e on o.entrust_id = e.id
+        where o.project_id = #{projectId} and o.entrust_id is not null and o.entrust_id != ''
+    </select>
+
+    <resultMap id="RockPointLoadGroupResult" type="com.utum.soiltest.domain.vo.RockPointLoadGroup">
+        <result property="projectId" column="project_id" />
+        <result property="entrustId" column="entrust_id" />
+        <result property="originalSampleNo" column="sample_no" />
+        <result property="sampleNo" column="sample_no" />
+        <result property="drillHoleNo" column="drill_hole_no" />
+        <result property="sampleDepth" column="sample_depth" />
+        <result property="fieldName" column="field_name" />
+        <result property="rockColor" column="rock_color" />
+        <result property="weatheringDegree" column="weathering_degree" />
+        <result property="testType" column="test_type" />
+        <result property="testState" column="test_state" />
+        <result property="completedCount" column="completed_count" />
+        <result property="sortOrder" column="sort_order" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="selectGroupList" resultMap="RockPointLoadGroupResult">
+        select max(project_id) as project_id,
+               max(entrust_id) as entrust_id,
+               sample_no,
+               max(drill_hole_no) as drill_hole_no,
+               max(sample_depth) as sample_depth,
+               max(field_name) as field_name,
+               max(rock_color) as rock_color,
+               max(weathering_degree) as weathering_degree,
+               max(test_type) as test_type,
+               max(test_state) as test_state,
+               sum(case when failure_height > 0 and failure_width > 0
+                              and failure_load > 0 then 1 else 0 end) as completed_count,
+               min(sort_order) as sort_order,
+               min(create_time) as create_time,
+               max(coalesce(update_time, create_time)) as update_time
+        from uk_project_rock_point_load_original
+        where project_id = #{projectId}
+          and sample_no is not null and sample_no != ''
+        <if test="keyword != null and keyword != ''">
+            and (sample_no ilike concat('%', #{keyword}, '%')
+              or drill_hole_no ilike concat('%', #{keyword}, '%')
+              or field_name ilike concat('%', #{keyword}, '%')
+              or weathering_degree ilike concat('%', #{keyword}, '%'))
+        </if>
+        group by sample_no
+        order by min(sort_order), min(create_time), sample_no
+    </select>
+
+    <select id="selectByProjectAndSampleNo" resultMap="UkProjectRockPointLoadOriginalResult">
+        <include refid="selectUkProjectRockPointLoadOriginalVo" />
+        where project_id = #{projectId} and sample_no = #{sampleNo}
+        order by sort_order, create_time, id
+    </select>
+
+    <select id="selectSampleNosByProjectId" resultType="string">
+        select sample_no
+        from uk_project_rock_point_load_original
+        where project_id = #{projectId} and sample_no is not null and sample_no != ''
+        group by sample_no
+        order by min(sort_order), min(create_time), sample_no
+    </select>
+
+    <select id="selectMinSortOrderBySampleNo" resultType="integer">
+        select min(sort_order)
+        from uk_project_rock_point_load_original
+        where project_id = #{projectId} and sample_no = #{sampleNo}
+    </select>
+
+    <select id="selectMaxSortOrder" resultType="integer">
+        select max(sort_order)
+        from uk_project_rock_point_load_original
+        where project_id = #{projectId}
+    </select>
+
+    <delete id="deleteByProjectAndSampleNo">
+        delete from uk_project_rock_point_load_original
+        where project_id = #{projectId} and sample_no = #{sampleNo}
+    </delete>
+
+    <resultMap id="RockPointLoadSampleOptionResult" type="com.utum.soiltest.domain.vo.RockPointLoadSampleOption">
+        <result property="samplingId" column="sampling_id" />
+        <result property="samplingCode" column="sampling_code" />
+        <result property="batchSampleNumber" column="batch_sample_number" />
+        <result property="sampleNo" column="sample_no" />
+        <result property="drillHoleNo" column="drill_hole_no" />
+        <result property="sampleDepth" column="sample_depth" />
+        <result property="fieldName" column="field_name" />
+        <result property="rockColor" column="rock_color" />
+        <result property="weatheringDegree" column="weathering_degree" />
+    </resultMap>
+
+    <select id="selectSampleOptions" resultMap="RockPointLoadSampleOptionResult">
+        select zs.id as sampling_id,
+               zs.sampling_code,
+               entrusted.batch_sample_number,
+               nullif(entrusted.batch_sample_number, '') as sample_no,
+               zs.sampling_code as drill_hole_no,
+               case
+                   when zs.top_depth is not null and zs.bottom_depth is not null
+                       then concat(to_char(zs.top_depth, 'FM999999990.00'), '-',
+                                   to_char(zs.bottom_depth, 'FM999999990.00'))
+                   when zs.top_depth is not null then to_char(zs.top_depth, 'FM999999990.00')
+                   when zs.bottom_depth is not null then to_char(zs.bottom_depth, 'FM999999990.00')
+                   else null
+                end as sample_depth,
+                coalesce(nullif(entrusted.field_name, ''), nullif(entrusted.samping_name, ''),
+                         nullif(zs.stratum_name, '')) as field_name,
+               entrusted.color as rock_color,
+               stratum.weathering_degree
+        from zk_sampling zs
+        inner join zk_design zd on zd.id = zs.borehole_id
+        left join lateral (
+            select ze.batch_sample_number, ze.field_name, ze.samping_name, ze.color
+            from zk_entrust_samping ze
+            where ze.samping_id = zs.id
+            order by case when nullif(ze.batch_sample_number, '') is not null then 0 else 1 end,
+                     ze.update_time desc nulls last, ze.create_time desc nulls last, ze.id
+            limit 1
+        ) entrusted on true
+        left join lateral (
+            select zsd.weathering_degree
+            from zk_stratum_description zsd
+            where zsd.borehole_id = zs.borehole_id
+              and (zs.top_depth + zs.bottom_depth) / 2
+                  between zsd.stratum_top_depth and zsd.stratum_bottom_depth
+            order by zsd.stratum_top_depth desc,
+                     zsd.update_time desc nulls last, zsd.create_time desc nulls last, zsd.id
+            limit 1
+        ) stratum on true
+        where zd.belong_project_id = #{projectId}
+          and zs.sampling_type = '岩样'
+        <if test="keyword != null and keyword != ''">
+            and (zs.sampling_code ilike concat('%', #{keyword}, '%')
+              or entrusted.batch_sample_number ilike concat('%', #{keyword}, '%')
+              or zd.borehole_code ilike concat('%', #{keyword}, '%')
+              or entrusted.field_name ilike concat('%', #{keyword}, '%')
+              or zs.stratum_name ilike concat('%', #{keyword}, '%')
+              or stratum.weathering_degree ilike concat('%', #{keyword}, '%'))
+        </if>
+        order by zd.borehole_code, zs.sampling_code
+    </select>
+</mapper>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.ZkTemporarySamplingMapper">
+    <resultMap id="TemporarySamplingResult" type="com.utum.soiltest.domain.ZkTemporarySampling">
+        <id property="id" column="id"/>
+        <result property="projectId" column="project_id"/>
+        <result property="sourceBusinessType" column="source_business_type"/>
+        <result property="temporaryCode" column="temporary_code"/>
+        <result property="samplingType" column="sampling_type"/>
+        <result property="boreholeId" column="borehole_id"/>
+        <result property="boreholeHint" column="borehole_hint"/>
+        <result property="boreholeCode" column="borehole_code"/>
+        <result property="samplingCode" column="sampling_code"/>
+        <result property="topDepth" column="top_depth"/>
+        <result property="bottomDepth" column="bottom_depth"/>
+        <result property="samplingTime" column="sampling_time"/>
+        <result property="soilSampleType" column="soil_sample_type"/>
+        <result property="waterSampleType" column="water_sample_type"/>
+        <result property="stratumName" column="stratum_name"/>
+        <result property="description" column="description"/>
+        <result property="sampleRqCode" column="sample_rq_code"/>
+        <result property="samplingTool" column="sampling_tool"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="status" column="status"/>
+        <result property="version" column="version"/>
+        <result property="convertedBy" column="converted_by"/>
+        <result property="convertedTime" column="converted_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="hasProcessData" column="has_process_data"/>
+    </resultMap>
+
+    <sql id="columns">
+        t.*, d.borehole_code,
+        CASE WHEN EXISTS (SELECT 1 FROM geo_water_corrosion_process w WHERE w.sample_id=t.id AND w.del_flag='0')
+               OR EXISTS (SELECT 1 FROM geo_soil_soluble_salt_process s WHERE s.sample_id=t.id AND s.del_flag='0')
+             THEN TRUE ELSE FALSE END AS has_process_data
+    </sql>
+
+    <select id="selectById" resultMap="TemporarySamplingResult">
+        SELECT <include refid="columns"/>
+        FROM zk_temporary_sampling t LEFT JOIN zk_design d ON d.id=t.borehole_id
+        WHERE t.id=#{id} AND t.del_flag='0'
+    </select>
+
+    <select id="selectByIdForUpdate" resultMap="TemporarySamplingResult">
+        SELECT <include refid="columns"/>
+        FROM zk_temporary_sampling t LEFT JOIN zk_design d ON d.id=t.borehole_id
+        WHERE t.id=#{id} AND t.del_flag='0'
+        FOR UPDATE OF t
+    </select>
+
+    <select id="selectList" parameterType="com.utum.soiltest.domain.ZkTemporarySampling" resultMap="TemporarySamplingResult">
+        SELECT <include refid="columns"/>
+        FROM zk_temporary_sampling t LEFT JOIN zk_design d ON d.id=t.borehole_id
+        WHERE t.del_flag='0'
+        <if test="projectId != null and projectId != ''">AND t.project_id=#{projectId}</if>
+        <if test="status != null and status != ''">AND t.status=#{status}</if>
+        <if test="temporaryCode != null and temporaryCode != ''">
+            AND (t.temporary_code ILIKE concat('%', #{temporaryCode}, '%')
+              OR t.borehole_hint ILIKE concat('%', #{temporaryCode}, '%')
+              OR d.borehole_code ILIKE concat('%', #{temporaryCode}, '%'))
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.utum.soiltest.domain.ZkTemporarySampling">
+        INSERT INTO zk_temporary_sampling
+        (id, project_id, source_business_type, temporary_code, sampling_type, borehole_id, borehole_hint,
+         sampling_code, top_depth, bottom_depth, sampling_time, soil_sample_type, water_sample_type, stratum_name,
+         description, sample_rq_code, sampling_tool, image_url, status, version, create_by, create_time,
+         update_by, update_time, remark, del_flag)
+        VALUES
+        (#{id}, #{projectId}, #{sourceBusinessType}, #{temporaryCode}, #{samplingType}, #{boreholeId}, #{boreholeHint},
+         #{samplingCode}, #{topDepth}, #{bottomDepth}, #{samplingTime}, #{soilSampleType}, #{waterSampleType}, #{stratumName},
+         #{description}, #{sampleRqCode}, #{samplingTool}, #{imageUrl}, #{status}, 0, #{createBy}, CURRENT_TIMESTAMP,
+         #{updateBy}, CURRENT_TIMESTAMP, #{remark}, '0')
+    </insert>
+
+    <update id="update" parameterType="com.utum.soiltest.domain.ZkTemporarySampling">
+        UPDATE zk_temporary_sampling
+        SET temporary_code=#{temporaryCode}, sampling_type=#{samplingType}, borehole_id=#{boreholeId},
+            borehole_hint=#{boreholeHint}, sampling_code=#{samplingCode}, top_depth=#{topDepth},
+            bottom_depth=#{bottomDepth}, sampling_time=#{samplingTime}, soil_sample_type=#{soilSampleType}, water_sample_type=#{waterSampleType},
+            stratum_name=#{stratumName}, description=#{description}, sample_rq_code=#{sampleRqCode},
+            sampling_tool=#{samplingTool}, image_url=#{imageUrl}, remark=#{remark},
+            version=version+1, update_by=#{updateBy}, update_time=CURRENT_TIMESTAMP
+        WHERE id=#{id} AND status='PENDING' AND del_flag='0' AND version=#{version}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE zk_temporary_sampling
+        SET status=#{toStatus}, version=version+1, update_by=#{updateBy}, update_time=CURRENT_TIMESTAMP
+        WHERE id=#{id} AND status=#{fromStatus} AND version=#{version} AND del_flag='0'
+    </update>
+
+    <update id="logicalDelete">
+        UPDATE zk_temporary_sampling
+        SET del_flag='1', version=version+1, update_by=#{updateBy}, update_time=CURRENT_TIMESTAMP
+        WHERE id=#{id} AND status IN ('PENDING', 'VOIDED') AND version=#{version} AND del_flag='0'
+    </update>
+
+    <update id="markConverted">
+        UPDATE zk_temporary_sampling
+        SET borehole_id=#{sampling.boreholeId}, borehole_hint=#{sampling.boreholeHint},
+            sampling_type=#{sampling.samplingType}, sampling_code=#{sampling.samplingCode},
+            top_depth=#{sampling.topDepth}, bottom_depth=#{sampling.bottomDepth},
+            sampling_time=#{sampling.samplingTime},
+            soil_sample_type=#{sampling.soilSampleType}, water_sample_type=#{sampling.waterSampleType},
+            stratum_name=#{sampling.stratumName}, description=#{sampling.description},
+            sample_rq_code=#{sampling.sampleRqCode}, sampling_tool=#{sampling.samplingTool},
+            image_url=#{sampling.imageUrl}, remark=#{sampling.remark},
+            status='CONVERTED', converted_by=#{convertedBy}, converted_time=CURRENT_TIMESTAMP,
+            version=version+1, update_by=#{convertedBy}, update_time=CURRENT_TIMESTAMP
+        WHERE id=#{sampling.id} AND status='PENDING' AND version=#{sampling.version} AND del_flag='0'
+    </update>
+
+    <select id="countByProjectAndCode" resultType="int">
+        SELECT count(1) FROM zk_temporary_sampling
+        WHERE project_id=#{projectId} AND temporary_code=#{temporaryCode} AND del_flag='0'
+        <if test="excludeId != null and excludeId != ''">AND id&lt;&gt;#{excludeId}</if>
+    </select>
+
+    <select id="countProcessData" resultType="int">
+        SELECT (SELECT count(1) FROM geo_water_corrosion_process WHERE sample_id=#{id} AND del_flag='0')
+             + (SELECT count(1) FROM geo_soil_soluble_salt_process WHERE sample_id=#{id} AND del_flag='0')
+    </select>
+
+    <update id="syncWaterProcessSampleNo">
+        UPDATE geo_water_corrosion_process SET sample_no=#{sampleNo}, update_time=CURRENT_TIMESTAMP
+        WHERE sample_id=#{sampleId} AND del_flag='0'
+    </update>
+
+    <update id="syncSoilProcessSampleNo">
+        UPDATE geo_soil_soluble_salt_process SET sample_no=#{sampleNo}, update_time=CURRENT_TIMESTAMP
+        WHERE sample_id=#{sampleId} AND del_flag='0'
+    </update>
+
+    <select id="selectProjectLeader" resultType="long">
+        SELECT project_leader FROM uk_project WHERE id=#{projectId}
+    </select>
+
+    <select id="selectProjectName" resultType="string">
+        SELECT project_name FROM uk_project WHERE id=#{projectId}
+    </select>
+
+    <select id="countPendingWaterProcess" resultType="int">
+        SELECT count(1)
+        FROM zk_temporary_sampling t
+        WHERE t.project_id=#{projectId} AND t.status='PENDING' AND t.del_flag='0'
+          AND EXISTS (SELECT 1 FROM geo_water_corrosion_process p WHERE p.sample_id=t.id AND p.del_flag='0')
+    </select>
+
+    <select id="countPendingSoilProcess" resultType="int">
+        SELECT count(1)
+        FROM zk_temporary_sampling t
+        WHERE t.project_id=#{projectId} AND t.status='PENDING' AND t.del_flag='0'
+          AND EXISTS (SELECT 1 FROM geo_soil_soluble_salt_process p WHERE p.sample_id=t.id AND p.del_flag='0')
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT count(1)
+        FROM zk_temporary_sampling t
+        WHERE t.project_id=#{projectId} AND t.status='PENDING' AND t.del_flag='0'
+    </select>
+
+    <select id="countPendingBySource" resultType="int">
+        SELECT count(1)
+        FROM zk_temporary_sampling t
+        WHERE t.project_id=#{projectId} AND t.status='PENDING' AND t.del_flag='0'
+          AND t.source_business_type=#{sourceBusinessType}
+    </select>
+
+    <select id="selectProcessTesterIds" resultType="long">
+        SELECT DISTINCT tester_id
+        FROM (
+            SELECT tester_id
+            FROM geo_water_corrosion_process
+            WHERE sample_id=#{id} AND del_flag='0' AND tester_id IS NOT NULL
+            UNION ALL
+            SELECT tester_id
+            FROM geo_soil_soluble_salt_process
+            WHERE sample_id=#{id} AND del_flag='0' AND tester_id IS NOT NULL
+        ) u
+    </select>
+</mapper>

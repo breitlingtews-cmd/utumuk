@@ -1,0 +1,26 @@
+{
+	"name": "北斗探针",
+	"id": "PBeidouProbePlugin",
+	"version": "1.0.0",
+	"description": "北斗探针SDK",
+	"_dp_type":"nativeplugin",
+	"_dp_nativeplugin":{ 
+		"ios": {	
+			"plugins": [	
+				{
+					"type": "module",
+					"name": "PBeidouProbePlugin-BeidouDeviceModule",
+					"class": "BeidouDeviceModule"
+				}
+			],
+			"integrateType": "library",
+			"embedFrameworks": [
+				"LiteRTK.framework"
+			],
+			"privacies": [
+				"NSBluetoothAlwaysUsageDescription"
+			],
+			"deploymentTarget": "12.0"
+		}
+	}
+}

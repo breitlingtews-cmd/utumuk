@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkEndingInfoMapper">
+    
+    <resultMap type="ZkEndingInfo" id="ZkEndingInfoResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="processDescription"    column="process_description"    />
+        <result property="imagesUrls"    column="images_urls"    />
+        <result property="endingTime"    column="ending_time"    />
+        <result property="holeSealingMaterial"    column="hole_sealing_material"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 查询单条终孔记录 -->
+    <select id="findByBoreholeIdSingle" resultMap="ZkEndingInfoResult">
+        SELECT * FROM zk_ending_info WHERE borehole_id = #{boreholeId}
+            LIMIT 1
+    </select>
+
+    <!-- 添加终孔记录 -->
+    <insert id="insert">
+        INSERT INTO zk_ending_info (id,borehole_id, process_description, images_urls, ending_time, hole_sealing_material, create_time)
+        VALUES (#{id},#{boreholeId}, #{processDescription}, #{imagesUrls}, #{endingTime}, #{holeSealingMaterial}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <!-- 删除终孔记录 -->
+    <delete id="deleteById">
+        DELETE FROM zk_ending_info WHERE id = #{id}
+    </delete>
+
+    <!-- 更新终孔记录 -->
+    <update id="update">
+        UPDATE zk_ending_info
+        SET
+        <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+        <if test="processDescription != null and processDescription != ''">process_description = #{processDescription},</if>
+        <if test="imagesUrls != null and imagesUrls != ''">images_urls = #{imagesUrls},</if>
+        <if test="endingTime != null">ending_time = #{endingTime},</if>
+        <if test="holeSealingMaterial != null and holeSealingMaterial != ''">hole_sealing_material = #{holeSealingMaterial},</if>
+        update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+
+</mapper>

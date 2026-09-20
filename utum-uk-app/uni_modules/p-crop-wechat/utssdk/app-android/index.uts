@@ -1,0 +1,133 @@
+/**
+ * 引用 Android 系统库，示例如下：
+ * import { Context } from "android.content.Context";
+ * [可选实现，按需引入]
+ */
+import JSONObject from "com.alibaba.fastjson.JSONObject"
+
+/* 引入 interface.uts 文件中定义的变量 */
+import { CropWeChatLoginParams,AuthResult,AuthFail,CropWeChatLoginSync} from '../interface.uts';
+
+/* 引入 unierror.uts 文件中定义的变量 */
+import { AuthFailImpl } from '../unierror';
+import Toast from "android.widget.Toast";
+import Build from "android.os.Build";
+import Manifest from "android.Manifest";
+import Exception from "java.lang.Exception"
+import String from "kotlin.String"
+import List from "java.util.List";
+import Locale from 'java.util.Locale';
+import ActivityCompat from "androidx.core.app.ActivityCompat";
+import Activity from "android.app.Activity";
+import ArrayList from "java.util.ArrayList";
+import PackageManager from "android.content.pm.PackageManager";
+
+import CountDownLatch from 'java.util.concurrent.CountDownLatch';
+import Looper from 'android.os.Looper';
+import Handler from 'android.os.Handler';
+import NonNull from 'androidx.annotation.NonNull';
+import sleep from 'java.lang.Thread.sleep';
+import Context from 'android.content.Context';
+
+import IWWAPI from 'com.tencent.wework.api.IWWAPI';
+import IWWAPIEventHandler from 'com.tencent.wework.api.IWWAPIEventHandler';
+import WWAPIFactory from 'com.tencent.wework.api.WWAPIFactory';
+import BaseMessage from 'com.tencent.wework.api.model.BaseMessage';
+import WWAuthMessage from 'com.tencent.wework.api.model.WWAuthMessage';
+import WWMediaConversation from 'com.tencent.wework.api.model.WWMediaConversation';
+import WWMediaFile from 'com.tencent.wework.api.model.WWMediaFile';
+import WWMediaImage from 'com.tencent.wework.api.model.WWMediaImage';
+import WWMediaLink from 'com.tencent.wework.api.model.WWMediaLink';
+import WWMediaMergedConvs from 'com.tencent.wework.api.model.WWMediaMergedConvs';
+import WWMediaText from 'com.tencent.wework.api.model.WWMediaText';
+import WWMediaVideo from 'com.tencent.wework.api.model.WWMediaVideo';
+
+
+/**
+ * 引入三方库
+ * [可选实现，按需引入]
+ *
+ * 在 Android 平台引入三方库有以下两种方式：
+ * 1、[推荐] 通过 仓储 方式引入，将 三方库的依赖信息 配置到 config.json 文件下的 dependencies 字段下。详细配置方式[详见](https://uniapp.dcloud.net.cn/plugin/uts-plugin.html#dependencies)
+ * 2、直接引入，将 三方库的aar或jar文件 放到libs目录下。更多信息[详见](https://uniapp.dcloud.net.cn/plugin/uts-plugin.html#android%E5%B9%B3%E5%8F%B0%E5%8E%9F%E7%94%9F%E9%85%8D%E7%BD%AE)
+ *
+ * 在通过上述任意方式依赖三方库后，使用时需要在文件中 import，如下示例：
+ * import { LottieAnimationView } from 'com.airbnb.lottie.LottieAnimationView'
+ */
+
+/**
+ * UTSAndroid 为平台内置对象，不需要 import 可直接调用其API，[详见](https://uniapp.dcloud.net.cn/uts/utsandroid.html#utsandroid)
+ */
+
+// 企业微信注册实例
+let iwwapi:IWWAPI|null = null;
+
+
+
+/**
+ * 企业微信登录同步方法
+ * @param params 授权登录参数
+ * @return 授权返回参数 AuthResult
+ */
+export const  cropWeChatLoginSync: CropWeChatLoginSync =  function (params : CropWeChatLoginParams): AuthResult{
+    let packName:string  = (UTSAndroid.getAppContext()as Context).getPackageName()
+    console.log('包名:', packName)
+    iwwapi = WWAPIFactory.createWWAPI((UTSAndroid.getAppContext()as Context));
+    iwwapi?.registerApp(params.schema);
+
+    let  req:WWAuthMessage.Req = new WWAuthMessage.Req();
+    req.sch = params.schema;
+    req.appId = params.AppId;
+    req.agentId = params.agentId;
+    req.state = "cropLogin";
+    //主线程同步
+    const latch = new CountDownLatch(1);
+    const res : AuthResult = {
+        code: '',
+        success: true,
+        msg: ''
+    };
+    let impl:IWWAPIEventHandlerImpl = new IWWAPIEventHandlerImpl(latch,res);
+    iwwapi?.sendMessage(req, impl);
+    // 等待用户申请同步
+    latch.await();
+    console.log('授权结果:',res)
+    return res
+}
+
+//授权回调实现(同步实现)
+class IWWAPIEventHandlerImpl implements IWWAPIEventHandler{
+
+    latch:CountDownLatch
+
+    res:AuthResult
+
+    constructor(latchIn:CountDownLatch, resIn:AuthResult) { // 构造函数，参数newname
+        super();
+        this.latch = latchIn
+        this.res = resIn
+        console.log("授权回调实现开始实例化");
+    }
+    override handleResp( resp:BaseMessage ):void {
+        if (resp instanceof WWAuthMessage.Resp) {
+           let rsp:WWAuthMessage.Resp  = resp;
+            if (rsp.errCode == WWAuthMessage.ERR_CANCEL) {
+                // Toast.makeText(UTSAndroid.getUniActivity(), "登陆取消", Toast.LENGTH_SHORT).show();
+                this.res.code = ''
+                this.res.success =false
+                this.res.msg = "授权取消"
+            }else if (rsp.errCode == WWAuthMessage.ERR_FAIL) {
+                // Toast.makeText(UTSAndroid.getUniActivity(), "登陆失败", Toast.LENGTH_SHORT).show();
+                this.res.code = ''
+                this.res.success =false
+                this.res.msg = "授权失败"
+            } else if (rsp.errCode == WWAuthMessage.ERR_OK) {
+                // Toast.makeText(UTSAndroid.getUniActivity(), "登陆成功：" + rsp.code, Toast.LENGTH_SHORT).show();
+                this.res.code = rsp.code
+                this.res.success =true
+                this.res.msg = "授权成功"
+            }
+        }
+        this.latch.countDown();
+    }
+}

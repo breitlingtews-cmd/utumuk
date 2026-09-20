@@ -1,0 +1,208 @@
+/**
+ * 引用 iOS 系统库，示例如下：
+ * import { UIDevice } from "UIKit";
+ * [可选实现，按需引入]
+ */
+
+/* 引入 interface.uts 文件中定义的变量 */
+import { ConnectOptions,ConnectProbe,ConnectProbeSync,ConnectResult,SearchProbeSync,SearchResult,GetProbeDataSync,StopSearchProbeSync,DisConnectProbeSync} from '../interface.uts';
+
+/* 引入 unierror.uts 文件中定义的变量 */
+import { ConnectFailImpl } from '../unierror';
+
+// import { HCUtil,HCDeviceType,HCUtilDelegate,HCDeviceInfoBaseModel,HCStatusError } from 'LiteRTK';
+
+/**
+ * 引入三方库
+ * [可选实现，按需引入]
+ *
+ * 在 iOS 平台引入三方库有以下两种方式：
+ * 1、通过引入三方库framework 或者.a 等方式，需要将 .framework 放到 ./Frameworks 目录下，将.a 放到 ./Libs 目录下。更多信息[详见](https://uniapp.dcloud.net.cn/plugin/uts-plugin.html#ios-平台原生配置)
+ * 2、通过 cocoaPods 方式引入，将要引入的 pod 信息配置到 config.json 文件下的 dependencies-pods 字段下。详细配置方式[详见](https://uniapp.dcloud.net.cn/plugin/uts-ios-cocoapods.html)
+ *
+ * 在通过上述任意方式依赖三方库后，使用时需要在文件中 import:
+ * 示例：import { LottieLoopMode	} from 'Lottie'
+ */
+
+/**
+ * UTSiOS 为平台内置对象，不需要 import 可直接调用其API，[详见](https://uniapp.dcloud.net.cn/uts/utsios.html)
+ */
+ // import { UIViewController } from "UIKit";
+
+let util: HCUtil|null
+
+let currentDeviceIndex:Int = -1
+// let currentConnectType:RTKConnectType = RTKConnectType.RTK
+
+/**
+ * 连接北斗设备同步方法
+ * @param  连接参数 蓝牙设备名称 options.deviceId  options : ConnectOptions
+ * @return 连接结果 ConnectResult
+ *
+ */
+export const connectProbeSync : ConnectProbeSync  =  function (options : ConnectOptions) : ConnectResult
+{
+	// 返回数据，根据插件功能获取实际的返回值
+    const res : ConnectResult = {
+      code: 500,
+      success: false,
+      msg: 'IOS暂不支持'
+    };
+    return res
+}
+
+
+/**
+ * 搜索设备同步方法
+ * @param 搜索参数 paramA 
+ * @return 搜索结果 SearchResult
+ */
+export const searchProbeSync : SearchProbeSync  =  function (paramA : boolean) : SearchResult
+{
+	// 返回数据，根据插件功能获取实际的返回值
+    const res : SearchResult = {
+      deviceList: [],
+      msg: 'IOS暂不支持'
+    };
+	// IOSRTKLocationTool.searchBle();
+    return res
+}
+
+// const IOSRTKLocationTool: IOSRTKLocation = new IOSRTKLocation()
+
+//  class IOSRTKLocation implements HCUtilDelegate{
+// 	list:[String]
+// 	util!:HCUtil
+// 	currentDeviceIndex: Int =  -1
+// 	deviceModel?: HCDeviceInfoBaseModel
+	
+// 	// constructor() { // 构造函数，参数newname
+	    
+// 	// }
+	
+// 	@UTSiOS.override constructor() {
+// 			this.list = []
+// 	        super();
+// 			console.log("IOSRTKLocation开始实例化");
+// 	}
+	
+//        searchBle(){
+// 		   console.log("IOSRTKLocation开始搜索蓝牙设备");
+// 	       startListening()
+// 	    }
+
+// 	    // MARK: 开始监听
+// 	     startListening() {
+// 			console.log("IOSRTKLocation开始监听蓝牙设备");
+// 	        endListening()
+// 	        this.util = new HCUtil(delegate=this)
+// 			 // this.util = new HCUtil()
+// 			 this.util.delegate = this
+// 			console.log('RTK实例util',this.util)
+// 	        toSearch()
+// 	    }
+	    
+// 	        // MARK: 终止监听
+// 	     endListening() {
+// 			console.log("IOSRTKLocation终止监听");
+// 	        toDisconnect(true)
+// 	        this.currentDeviceIndex = -1
+// 	        this.util = null
+// 	        this.list.removeAll()
+// 	    }
+	    
+// 	    // MARK: 搜索
+// 	     toSearch() {
+// 	        // 清空缓存
+// 	       this.list.removeAll()
+// 		   console.log('IOSRTKLocation搜索设备')
+// 	       this.util.toSearchDevice(with=HCDeviceType.BleRTK)
+// 		   console.log('util.toSearchDevice 已执行，寻找设备中...')
+// 	    }
+	    
+// 	    // MARK: 断开连接
+// 	     toDisconnect(isAuto: boolean) {
+// 	        this.currentDeviceIndex = -1
+// 	        if (!isAuto) {
+// 	            this.util.toDisconnect()
+// 	        }
+// 	    }
+		
+// 		toConnectDevice(index: Int) {
+// 		    this.currentDeviceIndex = index
+		  
+// 		    this.util.toConnectDevice(index)
+		
+// 		}
+		
+		
+		
+// 		// MARK: 连接报错
+// 		@objc hcDeviceDidFailWithError(error: HCStatusError) {
+// 		        switch (error) {
+// 		        case HCStatusError.BleUnauthorized:
+// 		            // print("蓝牙未授权")
+// 					 console.log('蓝牙未授权')
+// 		            break
+// 		        case HCStatusError.UnsupportedDeviceType:
+// 		            // print("不支持该设备连接")
+// 					console.log('不支持该设备连接')
+// 		            break
+// 		        case HCStatusError.BlePoweredOff:
+// 		            this.list.removeAll()
+// 		            // print("手机蓝牙未开启，请先开启后再连接设备")
+// 					console.log('手机蓝牙未开启，请先开启后再连接设备')
+// 		            break
+// 		        case HCStatusError.Unknown:
+// 		            break
+// 		        default:
+// 		            break
+// 		        }
+// 		    }
+		    
+// 		    // MARK: 搜索结果
+// 		@objc hcSearchResult(deviceNameList: [String], isDone: Bool) {
+// 		        console.log("搜索到的设备：",deviceNameList)
+// 		        if (deviceNameList.count > 0) {
+// 		            this.list = deviceNameList
+// 		        }
+// 		    }
+		    
+// 		    // MARK: 连接成功
+// 		@objc hcDeviceConnected(index: Int) {
+// 		        this.currentDeviceIndex = index
+// 				 console.log("连接成功：",this.list[this.currentDeviceIndex])
+// 		        // print("连接成功：\(self.list[currentDeviceIndex])")
+// 		    }
+		    
+// 		    // MARK: 收到数据
+// 		@objc hcReceive(deviceInfoBaseModel: HCDeviceInfoBaseModel) {
+// 		        if (this.currentDeviceIndex < 0 || this.currentDeviceIndex >= this.list.count) {
+// 		            return
+// 		        }
+// 		        this.deviceModel = new HCDeviceInfoBaseModel(model=deviceInfoBaseModel)
+// 				console.log("收到数据：",this.deviceModel)
+// 		    }
+		    
+// 		    // MARK: 连接断开
+// 		@objc hcDeviceDisconnected() {
+// 		        // 未连接
+// 		        toDisconnect(true)
+		        
+// 		    }
+		    
+// 		    // MARK: 收到RTCM
+// 		@objc hcReceiveRTCMData(data: Data) {
+		        
+// 		    }
+		    
+// 		    // MARK: 收到UBX数据
+// 		@objc hcReceiveUBXData(data: Data) {
+// 		        // 直接处理sfrbx data类型的数据
+// 		}
+// }
+
+
+
+
+

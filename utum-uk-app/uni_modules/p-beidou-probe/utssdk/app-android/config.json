@@ -1,0 +1,7 @@
+{
+  "minSdkVersion": "21",
+  "dependencies": [
+	"com.alibaba:fastjson:1.1.46.android",
+	"com.github.woncan:device:1.1.0"
+  ]
+}

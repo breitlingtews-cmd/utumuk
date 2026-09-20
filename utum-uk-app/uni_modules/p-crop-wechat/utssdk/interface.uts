@@ -1,0 +1,47 @@
+/**
+ * interface.uts
+ * uts插件接口定义文件，按规范定义接口文件可以在HBuilderX中更好的做到语法提示
+ */
+
+
+/**
+ * 调用企业微信应用程序登录参数。
+ */
+export type CropWeChatLoginParams = {
+	AppId : string
+	agentId: string
+	schema: string
+    success ?: (res : AuthResult) => void
+    fail ?: (res : AuthFail) => void
+	complete ?: (res : any) => void
+}
+
+/**
+ * 授权返回结果
+ * - code 企业微信返回授权码
+ * - success 是否成功
+ * - msg 消息
+ */
+export type AuthResult = {
+  code : string,
+  success : boolean,
+  msg : string,
+}
+
+/**
+ * 授权错误码
+ * - 9010001 登录取消
+ * - 9010002 登录失败
+ */
+export type AuthErrorCode = 9010001 | 9010002;
+/**
+ * myApi 的错误回调参数
+ */
+export interface AuthFail extends IUniError {
+	errCode : AuthErrorCode
+}
+
+/* 扫描设备 */
+export type  CropWeChatLoginSync =  (paramA : CropWeChatLoginParams)  => AuthResult
+
+

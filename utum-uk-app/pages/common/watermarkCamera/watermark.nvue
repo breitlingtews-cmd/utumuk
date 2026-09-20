@@ -1,0 +1,397 @@
+<template>
+	<view class="live-camera" :style="{ width: windowWidth, height: windowHeight }">
+		<view class="preview" :style="{ width: windowWidth, height: windowHeight}">
+			<live-pusher id="livePusher" ref="livePusher" class="livePusher" mode="FHD" beauty="0" whiteness="0"
+				:aspect="aspect" min-bitrate="1000" audio-quality="16KHz" device-position="back" :auto-focus="true"
+				:muted="true" :enable-camera="true" :enable-mic="false" :zoom="false" @statechange="statechange"
+				:style="{ width: windowWidth, height: windowHeight }"></live-pusher>
+			<!--提示语-->
+			<cover-view class="remind">
+				<!-- 如果 projectName 有值，则显示项目名称 -->
+				<text v-if="projectName" class="remind-text">项目名称:{{ projectName }}</text>
+				
+				<!-- 如果 drillHoleCode 有值，则显示钻孔名称 -->
+				<text v-if="drillHoleCode" class="remind-text">钻孔名称:{{ drillHoleCode }}</text>
+
+				<!-- 如果 workType 有值，则显示工作类型 -->
+				<text v-if="workType" class="remind-text">工作类型:{{ workType }}</text>
+
+				<!-- 如果 userName 有值，则显示操作人 -->
+				<text v-if="userName" class="remind-text">操作人:{{ userName }}</text>
+
+
+				<text class="remind-text" style="">经度:{{ coordinateX }}</text>
+				<text class="remind-text" style="">纬度:{{ coordinateY }}</text>
+				<text class="remind-text" style="">时间:{{ deviceTime }}</text>
+
+			</cover-view>
+		</view>
+		<view class="menu">
+			<!--底部菜单区域背景-->
+			<cover-image class="menu-mask" src="/static/live-camera/bar.png"></cover-image>
+
+			<!--返回键-->
+			<cover-image class="menu-back" @tap="back" src="/static/live-camera/back.png"></cover-image>
+
+			<!--快门键-->
+			<cover-image class="menu-snapshot" @tap="snapshot" src="/static/live-camera/shutter.png"></cover-image>
+
+			<!--反转键-->
+			<cover-image class="menu-flip" @tap="flip" src="/static/live-camera/flip.png"></cover-image>
+		</view>
+	</view>
+</template>
+
+<script>
+	let _this = null;
+	export default {
+		data() {
+			return {
+				dotype: '',
+				workType: '', //水印--操作类型
+				userName: '', //水印--操作人
+				deviceTime: '', //水印--设备当前时间
+				currentCoordinate: '', //水印---当前经纬度
+				coordinateX: "",
+				coordinateY: "",
+				poenCarmeInterval: null, //打开相机的轮询
+				aspect: '2:3', //比例
+				windowWidth: '', //屏幕可用宽度
+				windowHeight: '', //屏幕可用高度
+				camerastate: false, //相机准备好了
+				livePusher: null, //流视频对象
+				snapshotsrc: null, //快照
+				projectName: "",
+				drillHoleCode: "",
+			};
+		},
+		onLoad(e) {
+			_this = this;
+			console.log(e)
+			if (e.dotype != undefined) this.dotype = e.dotype;
+			console.log(e.workType)
+			if (e.hasOwnProperty('workType')) {
+				this.workType = e.workType;
+			}
+			console.log(e.userName)
+			if (e.hasOwnProperty('userName')) {
+				this.userName = e.userName;
+			}
+			console.log(e.projectName)
+			if (e.hasOwnProperty('projectName')) {
+				this.projectName = e.projectName;
+			}
+			console.log(e.drillHoleCode)
+			if (e.hasOwnProperty('drillHoleCode')) {
+				this.drillHoleCode = e.drillHoleCode;
+			}
+			this.deviceTime = this.getTimeStr()
+			this.getcurrentCoordinate()
+			this.timer = setInterval(() => {
+				this.deviceTime = this.getTimeStr()
+				this.getcurrentCoordinate()
+			}, 1000)
+			this.initCamera();
+		},
+
+		onHide() {
+			console.log("onHide");
+		},
+
+		onReady() {
+			this.livePusher = uni.createLivePusherContext('livePusher', this);
+			this.poenCarme();
+			this.startPreview(); //开启预览并设置摄像头
+
+
+		},
+		mounted() {
+			// console.log(Document);
+			// console.log(document);	
+		},
+		methods: {
+			//轮询打开
+			poenCarme() {
+				//#ifdef APP-PLUS
+				//#endif
+				// if (plus.os.name == 'Android') {
+				this.poenCarmeInterval = setInterval(function() {
+					// console.log(_this.camerastate);
+					if (!_this.camerastate) {
+						_this.startPreview();
+					}
+
+
+				}, 500);
+				// }
+
+
+
+
+			},
+			getTimeStr() {
+				var date = new Date();
+
+				var year = date.getFullYear(); //年 ,从 Date 对象以四位数字返回年份
+				var month = date.getMonth() + 1; //月 ,从 Date 对象返回月份 (0 ~ 11) ,date.getMonth()比实际月份少 1 个月
+				var day = date.getDate(); //日 ,从 Date 对象返回一个月中的某一天 (1 ~ 31)
+
+				var hours = date.getHours(); //小时 ,返回 Date 对象的小时 (0 ~ 23)
+				var minutes = date.getMinutes(); //分钟 ,返回 Date 对象的分钟 (0 ~ 59)
+				var seconds = date.getSeconds(); //秒 ,返回 Date 对象的秒数 (0 ~ 59)   
+
+				//获取当前系统时间  
+				var currentDate = year + "-" + month + "-" + day + " " + hours + ":" + minutes + ":" + seconds;
+				// alert(currentDate);
+
+				//修改月份格式
+				if (month >= 1 && month <= 9) {
+					month = "0" + month;
+				}
+
+				//修改日期格式
+				if (day >= 0 && day <= 9) {
+					day = "0" + day;
+				}
+
+				//修改小时格式
+				if (hours >= 0 && hours <= 9) {
+					hours = "0" + hours;
+				}
+
+				//修改分钟格式
+				if (minutes >= 0 && minutes <= 9) {
+					minutes = "0" + minutes;
+				}
+
+				//修改秒格式
+				if (seconds >= 0 && seconds <= 9) {
+					seconds = "0" + seconds;
+				}
+
+				//获取当前系统时间  格式(yyyy-mm-dd hh:mm:ss)
+				var currentFormatDate = year + "-" + month + "-" + day + " " + hours + ":" + minutes + ":" + seconds;
+
+
+				// console.log(currentFormatDate)
+				return currentFormatDate;
+
+			},
+
+
+			getcurrentCoordinate() {
+				// let that = this;
+				// let utumPlugin = uni.requireNativePlugin('utum_probe')
+				// let res = utumPlugin.getCurrentDeviceInfo();
+				// console.log("utumPlugin",res);
+
+				// if(res.CODE=='10000'){
+				// console.log(plus.globalEvent);
+
+				// plus.globalEvent.addEventListener('locationChangedData', function(e) {
+				// 	that.coordinateX = e.longitude;
+				// 	that.coordinateY = e.latitude;
+				// 	console.log(e)
+				// 	});
+				// }else{
+				uni.getLocation({
+					success: (res) => {
+						this.coordinateX = res.longitude;
+						this.coordinateY = res.latitude;
+					},
+					fail: (err) => {
+                        console.log('获取位置失败', err);
+                    }
+				})
+				// }
+				// console.log(plus);
+
+				// console.log(this.$store);
+
+
+
+			},
+			//初始化相机
+			initCamera() {
+				uni.getSystemInfo({
+					success: function(res) {
+						_this.windowWidth = res.windowWidth;
+						_this.windowHeight = res.windowHeight;
+						let zcs = _this.aliquot(_this.windowWidth, _this.windowHeight);
+						_this.aspect = _this.windowWidth / zcs + ':' + _this.windowHeight / zcs;
+						console.log('画面比例：' + _this.aspect);
+					}
+				});
+			},
+
+			//整除数计算
+			aliquot(x, y) {
+				if (x % y == 0) return y;
+				return this.aliquot(y, x % y);
+			},
+
+			//开始预览
+			startPreview() {
+				this.livePusher.startPreview({
+					success: a => {
+						_this.camerastate = true;
+						if (plus.os.name === 'iOS') {
+							_this.flip()
+						}
+
+					}
+				});
+			},
+
+			//停止预览
+			stopPreview() {
+				this.livePusher.stopPreview({
+					success: a => {
+						_this.camerastate = false; //标记相机未启动
+					}
+				});
+			},
+
+			//状态
+			statechange(e) {
+				//状态改变
+				console.log(e);
+				if (e.detail.code == 1007) {
+					_this.camerastate = true;
+				} else if (e.detail.code == -1301) {
+					_this.camerastate = false;
+				}
+			},
+
+			//返回
+			back() {
+				console.log("back")
+				uni.$emit("waterMark", null)
+				uni.navigateBack();
+			},
+
+			//抓拍
+			snapshot() {
+
+				this.livePusher.snapshot({
+					success: e => {
+						_this.snapshotsrc = e.message.tempImagePath;
+						_this.stopPreview();
+						// _this.setImage();
+						// const instance = _this.proxy
+						const eventChannel = _this.getOpenerEventChannel();
+						uni.navigateBack();
+						eventChannel.emit("clickEnvent", _this.snapshotsrc);
+					}
+				});
+			},
+
+			//反转
+			flip() {
+				this.livePusher.switchCamera();
+			},
+
+			//设置
+			setImage() {
+				let pages = getCurrentPages();
+				let prevPage = pages[pages.length - 2]; //上一个页面
+				console.log(pages);
+				console.log(prevPage);
+				//直接调用上一个页面的setImage()方法，把数据存到上一个页面中去
+				// prevPage.$vm.setImage({
+				// 	path: _this.snapshotsrc,
+				// 	dotype: this.dotype
+				// });
+
+				// workType: 'live-camer', //水印--操作类型
+				// userName: 'live-camer', //水印--操作人
+				// deviceTime: 'live-camer', //水印--设备当前时间
+				// currentCoordinate: 'live-camer', //水印---当前经纬度
+				uni.$emit("waterMark", {
+					path: _this.snapshotsrc,
+					deviceTime: this.deviceTime,
+					userName: this.userName,
+					coordinateX: this.coordinateX,
+					coordinateY: this.coordinateY,
+					workType: this.workType,
+					projectName: this.projectName,
+					drillHoleCode: this.drillHoleCode
+				})
+			}
+		}
+	};
+</script>
+
+<style lang="scss">
+	.live-camera {
+		justify-content: center;
+		align-items: center;
+
+		.preview {
+			justify-content: center;
+			align-items: center;
+
+			.remind {
+				position: absolute;
+				bottom: 80rpx;
+				left: 40rpx;
+				width: 750rpx;
+				z-index: 100;
+
+				.remind-text {
+					color: #dddddd;
+					font-size: 28rpx;
+					// text-shadow: #fff 1px 0 0, #fff 0 1px 0, #fff -1px 0 0, #fff 0 -1px 0;
+				}
+			}
+		}
+
+		.menu {
+			position: absolute;
+			left: 0;
+			bottom: 0;
+			width: 750rpx;
+			height: 180rpx;
+			z-index: 98;
+			align-items: center;
+			justify-content: center;
+
+			.menu-mask {
+				position: absolute;
+				left: 0;
+				bottom: 0;
+				width: 750rpx;
+				height: 180rpx;
+				z-index: 98;
+			}
+
+			.menu-back {
+				position: absolute;
+				left: 30rpx;
+				bottom: 50rpx;
+				width: 80rpx;
+				height: 80rpx;
+				z-index: 99;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.menu-snapshot {
+				width: 130rpx;
+				height: 130rpx;
+				z-index: 99;
+			}
+
+			.menu-flip {
+				position: absolute;
+				right: 30rpx;
+				bottom: 50rpx;
+				width: 80rpx;
+				height: 80rpx;
+				z-index: 99;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+	}
+</style>

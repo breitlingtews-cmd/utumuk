@@ -1,0 +1,595 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.GeoSoilSolubleSaltProcessMapper">
+    
+    <resultMap type="GeoSoilSolubleSaltProcess" id="GeoSoilSolubleSaltProcessResult">
+        <result property="id" column="id" />
+        <result property="projectId" column="project_id" />
+        <result property="entrustId" column="entrust_id" />
+        <result property="batchId" column="batch_id" />
+        <result property="sampleId" column="sample_id" />
+        <result property="sampleNo" column="sample_no" />
+        <result property="hco3PhenolDilutionFactor" column="hco3_phenol_dilution_factor" />
+        <result property="hco3MethylDilutionFactor" column="hco3_methyl_dilution_factor" />
+        <result property="clDilutionFactor" column="cl_dilution_factor" />
+        <result property="totalAlkaliDilutionFactor" column="total_alkali_dilution_factor" />
+        <result property="caDilutionFactor" column="ca_dilution_factor" />
+        <result property="mgDilutionFactor" column="mg_dilution_factor" />
+        <result property="so4DilutionFactor" column="so4_dilution_factor" />
+        <result property="co3DilutionFactor" column="co3_dilution_factor" />
+        <result property="standardType" column="standard_type" />
+        <result property="waterContent" column="water_content" />
+        <result property="wetSoilBoxWeight" column="wet_soil_box_weight" />
+        <result property="drySoilBoxWeight" column="dry_soil_box_weight" />
+        <result property="boxWeight" column="box_weight" />
+        <result property="phTemperature" column="ph_temperature" />
+        <result property="phValue" column="ph_value" />
+        <result property="hco3PhenolInitA" column="hco3_phenol_init_a" />
+        <result property="hco3PhenolFinalA" column="hco3_phenol_final_a" />
+        <result property="hco3PhenolInitB" column="hco3_phenol_init_b" />
+        <result property="hco3PhenolFinalB" column="hco3_phenol_final_b" />
+        <result property="hco3PhenolBlankInit" column="hco3_phenol_blank_init" />
+        <result property="hco3PhenolBlankFinal" column="hco3_phenol_blank_final" />
+        <result property="hco3PhenolMolar" column="hco3_phenol_molar" />
+        <result property="hco3PhenolEquiv" column="hco3_phenol_equiv" />
+        <result property="hco3MethylInitA" column="hco3_methyl_init_a" />
+        <result property="hco3MethylFinalA" column="hco3_methyl_final_a" />
+        <result property="hco3MethylInitB" column="hco3_methyl_init_b" />
+        <result property="hco3MethylFinalB" column="hco3_methyl_final_b" />
+        <result property="hco3MethylBlankInit" column="hco3_methyl_blank_init" />
+        <result property="hco3MethylBlankFinal" column="hco3_methyl_blank_final" />
+        <result property="hco3MethylMolar" column="hco3_methyl_molar" />
+        <result property="hco3MethylEquiv" column="hco3_methyl_equiv" />
+        <result property="co2FreeInitA" column="co2_free_init_a" />
+        <result property="co2FreeFinalA" column="co2_free_final_a" />
+        <result property="co2FreeInitB" column="co2_free_init_b" />
+        <result property="co2FreeFinalB" column="co2_free_final_b" />
+        <result property="co2FreeBlankInit" column="co2_free_blank_init" />
+        <result property="co2FreeBlankFinal" column="co2_free_blank_final" />
+        <result property="co2FreeMolar" column="co2_free_molar" />
+        <result property="co2FreeEquiv" column="co2_free_equiv" />
+        <result property="clInitA" column="cl_init_a" />
+        <result property="clFinalA" column="cl_final_a" />
+        <result property="clInitB" column="cl_init_b" />
+        <result property="clFinalB" column="cl_final_b" />
+        <result property="clBlankInit" column="cl_blank_init" />
+        <result property="clBlankFinal" column="cl_blank_final" />
+        <result property="clMolar" column="cl_molar" />
+        <result property="clEquiv" column="cl_equiv" />
+        <result property="totalAlkaliInitA" column="total_alkali_init_a" />
+        <result property="totalAlkaliFinalA" column="total_alkali_final_a" />
+        <result property="totalAlkaliInitB" column="total_alkali_init_b" />
+        <result property="totalAlkaliFinalB" column="total_alkali_final_b" />
+        <result property="totalAlkaliBlankInit" column="total_alkali_blank_init" />
+        <result property="totalAlkaliBlankFinal" column="total_alkali_blank_final" />
+        <result property="totalAlkaliMolar" column="total_alkali_molar" />
+        <result property="totalAlkaliEquiv" column="total_alkali_equiv" />
+        <result property="caInitA" column="ca_init_a" />
+        <result property="caFinalA" column="ca_final_a" />
+        <result property="caInitB" column="ca_init_b" />
+        <result property="caFinalB" column="ca_final_b" />
+        <result property="caBlankInit" column="ca_blank_init" />
+        <result property="caBlankFinal" column="ca_blank_final" />
+        <result property="caMolar" column="ca_molar" />
+        <result property="caEquiv" column="ca_equiv" />
+        <result property="mgInitA" column="mg_init_a" />
+        <result property="mgFinalA" column="mg_final_a" />
+        <result property="mgInitB" column="mg_init_b" />
+        <result property="mgFinalB" column="mg_final_b" />
+        <result property="mgBlankInit" column="mg_blank_init" />
+        <result property="mgBlankFinal" column="mg_blank_final" />
+        <result property="mgMolar" column="mg_molar" />
+        <result property="mgEquiv" column="mg_equiv" />
+        <result property="so4InitA" column="so4_init_a" />
+        <result property="so4FinalA" column="so4_final_a" />
+        <result property="so4InitB" column="so4_init_b" />
+        <result property="so4FinalB" column="so4_final_b" />
+        <result property="so4BlankInit" column="so4_blank_init" />
+        <result property="so4BlankFinal" column="so4_blank_final" />
+        <result property="so4Molar" column="so4_molar" />
+        <result property="so4Equiv" column="so4_equiv" />
+        <result property="co3InitA" column="co3_init_a" />
+        <result property="co3FinalA" column="co3_final_a" />
+        <result property="co3InitB" column="co3_init_b" />
+        <result property="co3FinalB" column="co3_final_b" />
+        <result property="co3BlankInit" column="co3_blank_init" />
+        <result property="co3BlankFinal" column="co3_blank_final" />
+        <result property="co3Molar" column="co3_molar" />
+        <result property="co3Equiv" column="co3_equiv" />
+        <!-- 离子结果值 -->
+        <result property="co3MmolKg" column="co3_mmol_kg" />
+        <result property="co3Percent" column="co3_percent" />
+        <result property="co3MgKg" column="co3_mg_kg" />
+        <result property="hco3MmolKg" column="hco3_mmol_kg" />
+        <result property="hco3Percent" column="hco3_percent" />
+        <result property="hco3MgKg" column="hco3_mg_kg" />
+        <result property="clMmolKg" column="cl_mmol_kg" />
+        <result property="clPercent" column="cl_percent" />
+        <result property="clMgKg" column="cl_mg_kg" />
+        <result property="so4MmolKg" column="so4_mmol_kg" />
+        <result property="so4Percent" column="so4_percent" />
+        <result property="so4MgKg" column="so4_mg_kg" />
+        <result property="caMmolKg" column="ca_mmol_kg" />
+        <result property="caPercent" column="ca_percent" />
+        <result property="caMgKg" column="ca_mg_kg" />
+        <result property="mgMmolKg" column="mg_mmol_kg" />
+        <result property="mgPercent" column="mg_percent" />
+        <result property="mgMgKg" column="mg_mg_kg" />
+        <result property="testerId" column="tester_id" />
+        <result property="reviewerId" column="reviewer_id" />
+        <result property="testerName" column="tester_name" />
+        <result property="reviewerName" column="reviewer_name" />
+        <result property="testDate" column="test_date" />
+        <result property="remark" column="remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="selectGeoSoilSolubleSaltProcessVo">
+        select p.id, p.project_id, p.entrust_id, p.batch_id, p.sample_id, p.sample_no,
+               p.hco3_phenol_dilution_factor, p.hco3_methyl_dilution_factor,
+               p.cl_dilution_factor, p.total_alkali_dilution_factor,
+               p.ca_dilution_factor, p.mg_dilution_factor,
+               p.so4_dilution_factor, p.co3_dilution_factor,
+               p.standard_type, p.water_content, p.wet_soil_box_weight, p.dry_soil_box_weight, p.box_weight,
+               p.ph_temperature, p.ph_value,
+               p.hco3_phenol_init_a, p.hco3_phenol_final_a, p.hco3_phenol_init_b, p.hco3_phenol_final_b,
+               p.hco3_phenol_blank_init, p.hco3_phenol_blank_final, p.hco3_phenol_molar, p.hco3_phenol_equiv,
+               p.hco3_methyl_init_a, p.hco3_methyl_final_a, p.hco3_methyl_init_b, p.hco3_methyl_final_b,
+               p.hco3_methyl_blank_init, p.hco3_methyl_blank_final, p.hco3_methyl_molar, p.hco3_methyl_equiv,
+               p.co2_free_init_a, p.co2_free_final_a, p.co2_free_init_b, p.co2_free_final_b,
+               p.co2_free_blank_init, p.co2_free_blank_final, p.co2_free_molar, p.co2_free_equiv,
+               p.cl_init_a, p.cl_final_a, p.cl_init_b, p.cl_final_b, p.cl_blank_init, p.cl_blank_final, p.cl_molar, p.cl_equiv,
+               p.total_alkali_init_a, p.total_alkali_final_a, p.total_alkali_init_b, p.total_alkali_final_b,
+               p.total_alkali_blank_init, p.total_alkali_blank_final, p.total_alkali_molar, p.total_alkali_equiv,
+               p.ca_init_a, p.ca_final_a, p.ca_init_b, p.ca_final_b, p.ca_blank_init, p.ca_blank_final, p.ca_molar, p.ca_equiv,
+               p.mg_init_a, p.mg_final_a, p.mg_init_b, p.mg_final_b, p.mg_blank_init, p.mg_blank_final, p.mg_molar, p.mg_equiv,
+               p.so4_init_a, p.so4_final_a, p.so4_init_b, p.so4_final_b, p.so4_blank_init, p.so4_blank_final, p.so4_molar, p.so4_equiv,
+               p.co3_init_a, p.co3_final_a, p.co3_init_b, p.co3_final_b, p.co3_blank_init, p.co3_blank_final, p.co3_molar, p.co3_equiv,
+               p.co3_mmol_kg, p.co3_percent, p.co3_mg_kg,
+               p.hco3_mmol_kg, p.hco3_percent, p.hco3_mg_kg,
+               p.cl_mmol_kg, p.cl_percent, p.cl_mg_kg,
+               p.so4_mmol_kg, p.so4_percent, p.so4_mg_kg,
+               p.ca_mmol_kg, p.ca_percent, p.ca_mg_kg,
+               p.mg_mmol_kg, p.mg_percent, p.mg_mg_kg,
+               p.tester_id, p.reviewer_id, p.test_date, p.remark,
+               p.create_by, p.create_time, p.update_by, p.update_time, p.del_flag,
+               t.nick_name as tester_name, r.nick_name as reviewer_name
+        from geo_soil_soluble_salt_process p
+        left join sys_user t on p.tester_id = t.user_id
+        left join sys_user r on p.reviewer_id = r.user_id
+    </sql>
+
+    <select id="selectGeoSoilSolubleSaltProcessList" parameterType="GeoSoilSolubleSaltProcess" resultMap="GeoSoilSolubleSaltProcessResult">
+        <include refid="selectGeoSoilSolubleSaltProcessVo"/>
+        <where>
+            p.del_flag = '0'
+            <if test="projectId != null and projectId != ''"> and p.project_id = #{projectId}</if>
+            <if test="entrustId != null and entrustId != ''"> and p.entrust_id = #{entrustId}</if>
+            <if test="batchId != null and batchId != ''"> and p.batch_id = #{batchId}</if>
+            <if test="sampleId != null and sampleId != ''"> and p.sample_id = #{sampleId}</if>
+            <if test="sampleNo != null and sampleNo != ''"> and p.sample_no like concat('%', #{sampleNo}, '%')</if>
+        </where>
+        order by p.create_time desc
+    </select>
+    
+    <select id="selectGeoSoilSolubleSaltProcessById" parameterType="String" resultMap="GeoSoilSolubleSaltProcessResult">
+        <include refid="selectGeoSoilSolubleSaltProcessVo"/>
+        where p.id = #{id} and p.del_flag = '0'
+    </select>
+
+    <select id="selectBySampleId" parameterType="String" resultMap="GeoSoilSolubleSaltProcessResult">
+        <include refid="selectGeoSoilSolubleSaltProcessVo"/>
+        where p.sample_id = #{sampleId} and p.del_flag = '0'
+        order by p.update_time desc nulls last, p.create_time desc
+        limit 1
+    </select>
+
+    <!-- 按取样ID查过程数据 -->
+    <select id="selectBySamplingId" parameterType="String" resultMap="GeoSoilSolubleSaltProcessResult">
+        <include refid="selectGeoSoilSolubleSaltProcessVo"/>
+        where p.sample_id = #{samplingId}
+        and p.del_flag = '0'
+        order by p.update_time desc nulls last, p.create_time desc
+        limit 1
+    </select>
+
+    <select id="selectSampleListByProjectId" resultType="map">
+        SELECT p.sample_id,
+               COALESCE(d.borehole_code, NULLIF(t.borehole_hint, ''), '未关联钻孔') AS zk_code,
+               COALESCE(s.sampling_code, t.temporary_code, p.sample_no) AS samping_code
+        FROM geo_soil_soluble_salt_process p
+        LEFT JOIN zk_sampling s ON p.sample_id = s.id
+        LEFT JOIN zk_temporary_sampling t ON p.sample_id = t.id AND t.del_flag='0'
+        LEFT JOIN zk_design d ON d.id=COALESCE(s.borehole_id, t.borehole_id)
+        WHERE p.project_id = #{projectId}
+          AND p.del_flag = '0'
+          AND (s.id IS NOT NULL OR (t.id IS NOT NULL AND t.status='PENDING'))
+        ORDER BY zk_code, samping_code
+    </select>
+        
+    <insert id="insertGeoSoilSolubleSaltProcess" parameterType="GeoSoilSolubleSaltProcess">
+        insert into geo_soil_soluble_salt_process
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="entrustId != null">entrust_id,</if>
+            <if test="batchId != null">batch_id,</if>
+            <if test="sampleId != null">sample_id,</if>
+            <if test="sampleNo != null">sample_no,</if>
+            <if test="hco3PhenolDilutionFactor != null">hco3_phenol_dilution_factor,</if>
+            <if test="hco3MethylDilutionFactor != null">hco3_methyl_dilution_factor,</if>
+            <if test="clDilutionFactor != null">cl_dilution_factor,</if>
+            <if test="totalAlkaliDilutionFactor != null">total_alkali_dilution_factor,</if>
+            <if test="caDilutionFactor != null">ca_dilution_factor,</if>
+            <if test="mgDilutionFactor != null">mg_dilution_factor,</if>
+            <if test="so4DilutionFactor != null">so4_dilution_factor,</if>
+            <if test="co3DilutionFactor != null">co3_dilution_factor,</if>
+            <if test="standardType != null">standard_type,</if>
+            <if test="waterContent != null">water_content,</if>
+            <if test="wetSoilBoxWeight != null">wet_soil_box_weight,</if>
+            <if test="drySoilBoxWeight != null">dry_soil_box_weight,</if>
+            <if test="boxWeight != null">box_weight,</if>
+            <if test="phTemperature != null">ph_temperature,</if>
+            <if test="phValue != null">ph_value,</if>
+            <if test="hco3PhenolInitA != null">hco3_phenol_init_a,</if>
+            <if test="hco3PhenolFinalA != null">hco3_phenol_final_a,</if>
+            <if test="hco3PhenolInitB != null">hco3_phenol_init_b,</if>
+            <if test="hco3PhenolFinalB != null">hco3_phenol_final_b,</if>
+            <if test="hco3PhenolBlankInit != null">hco3_phenol_blank_init,</if>
+            <if test="hco3PhenolBlankFinal != null">hco3_phenol_blank_final,</if>
+            <if test="hco3PhenolMolar != null">hco3_phenol_molar,</if>
+            <if test="hco3PhenolEquiv != null">hco3_phenol_equiv,</if>
+            <if test="hco3MethylInitA != null">hco3_methyl_init_a,</if>
+            <if test="hco3MethylFinalA != null">hco3_methyl_final_a,</if>
+            <if test="hco3MethylInitB != null">hco3_methyl_init_b,</if>
+            <if test="hco3MethylFinalB != null">hco3_methyl_final_b,</if>
+            <if test="hco3MethylBlankInit != null">hco3_methyl_blank_init,</if>
+            <if test="hco3MethylBlankFinal != null">hco3_methyl_blank_final,</if>
+            <if test="hco3MethylMolar != null">hco3_methyl_molar,</if>
+            <if test="hco3MethylEquiv != null">hco3_methyl_equiv,</if>
+            <if test="co2FreeInitA != null">co2_free_init_a,</if>
+            <if test="co2FreeFinalA != null">co2_free_final_a,</if>
+            <if test="co2FreeInitB != null">co2_free_init_b,</if>
+            <if test="co2FreeFinalB != null">co2_free_final_b,</if>
+            <if test="co2FreeBlankInit != null">co2_free_blank_init,</if>
+            <if test="co2FreeBlankFinal != null">co2_free_blank_final,</if>
+            <if test="co2FreeMolar != null">co2_free_molar,</if>
+            <if test="co2FreeEquiv != null">co2_free_equiv,</if>
+            <if test="clInitA != null">cl_init_a,</if>
+            <if test="clFinalA != null">cl_final_a,</if>
+            <if test="clInitB != null">cl_init_b,</if>
+            <if test="clFinalB != null">cl_final_b,</if>
+            <if test="clBlankInit != null">cl_blank_init,</if>
+            <if test="clBlankFinal != null">cl_blank_final,</if>
+            <if test="clMolar != null">cl_molar,</if>
+            <if test="clEquiv != null">cl_equiv,</if>
+            <if test="totalAlkaliInitA != null">total_alkali_init_a,</if>
+            <if test="totalAlkaliFinalA != null">total_alkali_final_a,</if>
+            <if test="totalAlkaliInitB != null">total_alkali_init_b,</if>
+            <if test="totalAlkaliFinalB != null">total_alkali_final_b,</if>
+            <if test="totalAlkaliBlankInit != null">total_alkali_blank_init,</if>
+            <if test="totalAlkaliBlankFinal != null">total_alkali_blank_final,</if>
+            <if test="totalAlkaliMolar != null">total_alkali_molar,</if>
+            <if test="totalAlkaliEquiv != null">total_alkali_equiv,</if>
+            <if test="caInitA != null">ca_init_a,</if>
+            <if test="caFinalA != null">ca_final_a,</if>
+            <if test="caInitB != null">ca_init_b,</if>
+            <if test="caFinalB != null">ca_final_b,</if>
+            <if test="caBlankInit != null">ca_blank_init,</if>
+            <if test="caBlankFinal != null">ca_blank_final,</if>
+            <if test="caMolar != null">ca_molar,</if>
+            <if test="caEquiv != null">ca_equiv,</if>
+            <if test="mgInitA != null">mg_init_a,</if>
+            <if test="mgFinalA != null">mg_final_a,</if>
+            <if test="mgInitB != null">mg_init_b,</if>
+            <if test="mgFinalB != null">mg_final_b,</if>
+            <if test="mgBlankInit != null">mg_blank_init,</if>
+            <if test="mgBlankFinal != null">mg_blank_final,</if>
+            <if test="mgMolar != null">mg_molar,</if>
+            <if test="mgEquiv != null">mg_equiv,</if>
+            <if test="so4InitA != null">so4_init_a,</if>
+            <if test="so4FinalA != null">so4_final_a,</if>
+            <if test="so4InitB != null">so4_init_b,</if>
+            <if test="so4FinalB != null">so4_final_b,</if>
+            <if test="so4BlankInit != null">so4_blank_init,</if>
+            <if test="so4BlankFinal != null">so4_blank_final,</if>
+            <if test="so4Molar != null">so4_molar,</if>
+            <if test="so4Equiv != null">so4_equiv,</if>
+            <if test="co3InitA != null">co3_init_a,</if>
+            <if test="co3FinalA != null">co3_final_a,</if>
+            <if test="co3InitB != null">co3_init_b,</if>
+            <if test="co3FinalB != null">co3_final_b,</if>
+            <if test="co3BlankInit != null">co3_blank_init,</if>
+            <if test="co3BlankFinal != null">co3_blank_final,</if>
+            <if test="co3Molar != null">co3_molar,</if>
+            <if test="co3Equiv != null">co3_equiv,</if>
+            <if test="co3MmolKg != null">co3_mmol_kg,</if>
+            <if test="co3Percent != null">co3_percent,</if>
+            <if test="co3MgKg != null">co3_mg_kg,</if>
+            <if test="hco3MmolKg != null">hco3_mmol_kg,</if>
+            <if test="hco3Percent != null">hco3_percent,</if>
+            <if test="hco3MgKg != null">hco3_mg_kg,</if>
+            <if test="clMmolKg != null">cl_mmol_kg,</if>
+            <if test="clPercent != null">cl_percent,</if>
+            <if test="clMgKg != null">cl_mg_kg,</if>
+            <if test="so4MmolKg != null">so4_mmol_kg,</if>
+            <if test="so4Percent != null">so4_percent,</if>
+            <if test="so4MgKg != null">so4_mg_kg,</if>
+            <if test="caMmolKg != null">ca_mmol_kg,</if>
+            <if test="caPercent != null">ca_percent,</if>
+            <if test="caMgKg != null">ca_mg_kg,</if>
+            <if test="mgMmolKg != null">mg_mmol_kg,</if>
+            <if test="mgPercent != null">mg_percent,</if>
+            <if test="mgMgKg != null">mg_mg_kg,</if>
+            <if test="testerId != null">tester_id,</if>
+            <if test="reviewerId != null">reviewer_id,</if>
+            <if test="testDate != null">test_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time,
+            update_time,
+            del_flag
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="entrustId != null">#{entrustId},</if>
+            <if test="batchId != null">#{batchId},</if>
+            <if test="sampleId != null">#{sampleId},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="hco3PhenolDilutionFactor != null">#{hco3PhenolDilutionFactor},</if>
+            <if test="hco3MethylDilutionFactor != null">#{hco3MethylDilutionFactor},</if>
+            <if test="clDilutionFactor != null">#{clDilutionFactor},</if>
+            <if test="totalAlkaliDilutionFactor != null">#{totalAlkaliDilutionFactor},</if>
+            <if test="caDilutionFactor != null">#{caDilutionFactor},</if>
+            <if test="mgDilutionFactor != null">#{mgDilutionFactor},</if>
+            <if test="so4DilutionFactor != null">#{so4DilutionFactor},</if>
+            <if test="co3DilutionFactor != null">#{co3DilutionFactor},</if>
+            <if test="standardType != null">#{standardType},</if>
+            <if test="waterContent != null">#{waterContent},</if>
+            <if test="wetSoilBoxWeight != null">#{wetSoilBoxWeight},</if>
+            <if test="drySoilBoxWeight != null">#{drySoilBoxWeight},</if>
+            <if test="boxWeight != null">#{boxWeight},</if>
+            <if test="phTemperature != null">#{phTemperature},</if>
+            <if test="phValue != null">#{phValue},</if>
+            <if test="hco3PhenolInitA != null">#{hco3PhenolInitA},</if>
+            <if test="hco3PhenolFinalA != null">#{hco3PhenolFinalA},</if>
+            <if test="hco3PhenolInitB != null">#{hco3PhenolInitB},</if>
+            <if test="hco3PhenolFinalB != null">#{hco3PhenolFinalB},</if>
+            <if test="hco3PhenolBlankInit != null">#{hco3PhenolBlankInit},</if>
+            <if test="hco3PhenolBlankFinal != null">#{hco3PhenolBlankFinal},</if>
+            <if test="hco3PhenolMolar != null">#{hco3PhenolMolar},</if>
+            <if test="hco3PhenolEquiv != null">#{hco3PhenolEquiv},</if>
+            <if test="hco3MethylInitA != null">#{hco3MethylInitA},</if>
+            <if test="hco3MethylFinalA != null">#{hco3MethylFinalA},</if>
+            <if test="hco3MethylInitB != null">#{hco3MethylInitB},</if>
+            <if test="hco3MethylFinalB != null">#{hco3MethylFinalB},</if>
+            <if test="hco3MethylBlankInit != null">#{hco3MethylBlankInit},</if>
+            <if test="hco3MethylBlankFinal != null">#{hco3MethylBlankFinal},</if>
+            <if test="hco3MethylMolar != null">#{hco3MethylMolar},</if>
+            <if test="hco3MethylEquiv != null">#{hco3MethylEquiv},</if>
+            <if test="co2FreeInitA != null">#{co2FreeInitA},</if>
+            <if test="co2FreeFinalA != null">#{co2FreeFinalA},</if>
+            <if test="co2FreeInitB != null">#{co2FreeInitB},</if>
+            <if test="co2FreeFinalB != null">#{co2FreeFinalB},</if>
+            <if test="co2FreeBlankInit != null">#{co2FreeBlankInit},</if>
+            <if test="co2FreeBlankFinal != null">#{co2FreeBlankFinal},</if>
+            <if test="co2FreeMolar != null">#{co2FreeMolar},</if>
+            <if test="co2FreeEquiv != null">#{co2FreeEquiv},</if>
+            <if test="clInitA != null">#{clInitA},</if>
+            <if test="clFinalA != null">#{clFinalA},</if>
+            <if test="clInitB != null">#{clInitB},</if>
+            <if test="clFinalB != null">#{clFinalB},</if>
+            <if test="clBlankInit != null">#{clBlankInit},</if>
+            <if test="clBlankFinal != null">#{clBlankFinal},</if>
+            <if test="clMolar != null">#{clMolar},</if>
+            <if test="clEquiv != null">#{clEquiv},</if>
+            <if test="totalAlkaliInitA != null">#{totalAlkaliInitA},</if>
+            <if test="totalAlkaliFinalA != null">#{totalAlkaliFinalA},</if>
+            <if test="totalAlkaliInitB != null">#{totalAlkaliInitB},</if>
+            <if test="totalAlkaliFinalB != null">#{totalAlkaliFinalB},</if>
+            <if test="totalAlkaliBlankInit != null">#{totalAlkaliBlankInit},</if>
+            <if test="totalAlkaliBlankFinal != null">#{totalAlkaliBlankFinal},</if>
+            <if test="totalAlkaliMolar != null">#{totalAlkaliMolar},</if>
+            <if test="totalAlkaliEquiv != null">#{totalAlkaliEquiv},</if>
+            <if test="caInitA != null">#{caInitA},</if>
+            <if test="caFinalA != null">#{caFinalA},</if>
+            <if test="caInitB != null">#{caInitB},</if>
+            <if test="caFinalB != null">#{caFinalB},</if>
+            <if test="caBlankInit != null">#{caBlankInit},</if>
+            <if test="caBlankFinal != null">#{caBlankFinal},</if>
+            <if test="caMolar != null">#{caMolar},</if>
+            <if test="caEquiv != null">#{caEquiv},</if>
+            <if test="mgInitA != null">#{mgInitA},</if>
+            <if test="mgFinalA != null">#{mgFinalA},</if>
+            <if test="mgInitB != null">#{mgInitB},</if>
+            <if test="mgFinalB != null">#{mgFinalB},</if>
+            <if test="mgBlankInit != null">#{mgBlankInit},</if>
+            <if test="mgBlankFinal != null">#{mgBlankFinal},</if>
+            <if test="mgMolar != null">#{mgMolar},</if>
+            <if test="mgEquiv != null">#{mgEquiv},</if>
+            <if test="so4InitA != null">#{so4InitA},</if>
+            <if test="so4FinalA != null">#{so4FinalA},</if>
+            <if test="so4InitB != null">#{so4InitB},</if>
+            <if test="so4FinalB != null">#{so4FinalB},</if>
+            <if test="so4BlankInit != null">#{so4BlankInit},</if>
+            <if test="so4BlankFinal != null">#{so4BlankFinal},</if>
+            <if test="so4Molar != null">#{so4Molar},</if>
+            <if test="so4Equiv != null">#{so4Equiv},</if>
+            <if test="co3InitA != null">#{co3InitA},</if>
+            <if test="co3FinalA != null">#{co3FinalA},</if>
+            <if test="co3InitB != null">#{co3InitB},</if>
+            <if test="co3FinalB != null">#{co3FinalB},</if>
+            <if test="co3BlankInit != null">#{co3BlankInit},</if>
+            <if test="co3BlankFinal != null">#{co3BlankFinal},</if>
+            <if test="co3Molar != null">#{co3Molar},</if>
+            <if test="co3Equiv != null">#{co3Equiv},</if>
+            <if test="co3MmolKg != null">#{co3MmolKg},</if>
+            <if test="co3Percent != null">#{co3Percent},</if>
+            <if test="co3MgKg != null">#{co3MgKg},</if>
+            <if test="hco3MmolKg != null">#{hco3MmolKg},</if>
+            <if test="hco3Percent != null">#{hco3Percent},</if>
+            <if test="hco3MgKg != null">#{hco3MgKg},</if>
+            <if test="clMmolKg != null">#{clMmolKg},</if>
+            <if test="clPercent != null">#{clPercent},</if>
+            <if test="clMgKg != null">#{clMgKg},</if>
+            <if test="so4MmolKg != null">#{so4MmolKg},</if>
+            <if test="so4Percent != null">#{so4Percent},</if>
+            <if test="so4MgKg != null">#{so4MgKg},</if>
+            <if test="caMmolKg != null">#{caMmolKg},</if>
+            <if test="caPercent != null">#{caPercent},</if>
+            <if test="caMgKg != null">#{caMgKg},</if>
+            <if test="mgMmolKg != null">#{mgMmolKg},</if>
+            <if test="mgPercent != null">#{mgPercent},</if>
+            <if test="mgMgKg != null">#{mgMgKg},</if>
+            <if test="testerId != null">#{testerId},</if>
+            <if test="reviewerId != null">#{reviewerId},</if>
+            <if test="testDate != null">#{testDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP,
+            '0'
+        </trim>
+    </insert>
+
+    <update id="updateGeoSoilSolubleSaltProcess" parameterType="GeoSoilSolubleSaltProcess">
+        update geo_soil_soluble_salt_process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="entrustId != null">entrust_id = #{entrustId},</if>
+            <if test="batchId != null">batch_id = #{batchId},</if>
+            <if test="sampleId != null">sample_id = #{sampleId},</if>
+            <if test="sampleNo != null">sample_no = #{sampleNo},</if>
+            hco3_phenol_dilution_factor = #{hco3PhenolDilutionFactor},
+            hco3_methyl_dilution_factor = #{hco3MethylDilutionFactor},
+            cl_dilution_factor = #{clDilutionFactor},
+            total_alkali_dilution_factor = #{totalAlkaliDilutionFactor},
+            ca_dilution_factor = #{caDilutionFactor},
+            mg_dilution_factor = #{mgDilutionFactor},
+            so4_dilution_factor = #{so4DilutionFactor},
+            co3_dilution_factor = #{co3DilutionFactor},
+            <if test="standardType != null">standard_type = #{standardType},</if>
+            wet_soil_box_weight = #{wetSoilBoxWeight},
+            dry_soil_box_weight = #{drySoilBoxWeight},
+            box_weight = #{boxWeight},
+            water_content = #{waterContent},
+            <if test="phTemperature != null">ph_temperature = #{phTemperature},</if>
+            ph_value = #{phValue},
+            <if test="hco3PhenolInitA != null">hco3_phenol_init_a = #{hco3PhenolInitA},</if>
+            <if test="hco3PhenolFinalA != null">hco3_phenol_final_a = #{hco3PhenolFinalA},</if>
+            <if test="hco3PhenolInitB != null">hco3_phenol_init_b = #{hco3PhenolInitB},</if>
+            <if test="hco3PhenolFinalB != null">hco3_phenol_final_b = #{hco3PhenolFinalB},</if>
+            <if test="hco3PhenolBlankInit != null">hco3_phenol_blank_init = #{hco3PhenolBlankInit},</if>
+            <if test="hco3PhenolBlankFinal != null">hco3_phenol_blank_final = #{hco3PhenolBlankFinal},</if>
+            hco3_phenol_molar = #{hco3PhenolMolar},
+            <if test="hco3PhenolEquiv != null">hco3_phenol_equiv = #{hco3PhenolEquiv},</if>
+            <if test="hco3MethylInitA != null">hco3_methyl_init_a = #{hco3MethylInitA},</if>
+            <if test="hco3MethylFinalA != null">hco3_methyl_final_a = #{hco3MethylFinalA},</if>
+            <if test="hco3MethylInitB != null">hco3_methyl_init_b = #{hco3MethylInitB},</if>
+            <if test="hco3MethylFinalB != null">hco3_methyl_final_b = #{hco3MethylFinalB},</if>
+            <if test="hco3MethylBlankInit != null">hco3_methyl_blank_init = #{hco3MethylBlankInit},</if>
+            <if test="hco3MethylBlankFinal != null">hco3_methyl_blank_final = #{hco3MethylBlankFinal},</if>
+            hco3_methyl_molar = #{hco3MethylMolar},
+            <if test="hco3MethylEquiv != null">hco3_methyl_equiv = #{hco3MethylEquiv},</if>
+            <if test="co2FreeInitA != null">co2_free_init_a = #{co2FreeInitA},</if>
+            <if test="co2FreeFinalA != null">co2_free_final_a = #{co2FreeFinalA},</if>
+            <if test="co2FreeInitB != null">co2_free_init_b = #{co2FreeInitB},</if>
+            <if test="co2FreeFinalB != null">co2_free_final_b = #{co2FreeFinalB},</if>
+            <if test="co2FreeBlankInit != null">co2_free_blank_init = #{co2FreeBlankInit},</if>
+            <if test="co2FreeBlankFinal != null">co2_free_blank_final = #{co2FreeBlankFinal},</if>
+            co2_free_molar = #{co2FreeMolar},
+            <if test="co2FreeEquiv != null">co2_free_equiv = #{co2FreeEquiv},</if>
+            <if test="clInitA != null">cl_init_a = #{clInitA},</if>
+            <if test="clFinalA != null">cl_final_a = #{clFinalA},</if>
+            <if test="clInitB != null">cl_init_b = #{clInitB},</if>
+            <if test="clFinalB != null">cl_final_b = #{clFinalB},</if>
+            <if test="clBlankInit != null">cl_blank_init = #{clBlankInit},</if>
+            <if test="clBlankFinal != null">cl_blank_final = #{clBlankFinal},</if>
+            cl_molar = #{clMolar},
+            <if test="clEquiv != null">cl_equiv = #{clEquiv},</if>
+            <if test="totalAlkaliInitA != null">total_alkali_init_a = #{totalAlkaliInitA},</if>
+            <if test="totalAlkaliFinalA != null">total_alkali_final_a = #{totalAlkaliFinalA},</if>
+            <if test="totalAlkaliInitB != null">total_alkali_init_b = #{totalAlkaliInitB},</if>
+            <if test="totalAlkaliFinalB != null">total_alkali_final_b = #{totalAlkaliFinalB},</if>
+            <if test="totalAlkaliBlankInit != null">total_alkali_blank_init = #{totalAlkaliBlankInit},</if>
+            <if test="totalAlkaliBlankFinal != null">total_alkali_blank_final = #{totalAlkaliBlankFinal},</if>
+            total_alkali_molar = #{totalAlkaliMolar},
+            <if test="totalAlkaliEquiv != null">total_alkali_equiv = #{totalAlkaliEquiv},</if>
+            <if test="caInitA != null">ca_init_a = #{caInitA},</if>
+            <if test="caFinalA != null">ca_final_a = #{caFinalA},</if>
+            <if test="caInitB != null">ca_init_b = #{caInitB},</if>
+            <if test="caFinalB != null">ca_final_b = #{caFinalB},</if>
+            <if test="caBlankInit != null">ca_blank_init = #{caBlankInit},</if>
+            <if test="caBlankFinal != null">ca_blank_final = #{caBlankFinal},</if>
+            ca_molar = #{caMolar},
+            <if test="caEquiv != null">ca_equiv = #{caEquiv},</if>
+            <if test="mgInitA != null">mg_init_a = #{mgInitA},</if>
+            <if test="mgFinalA != null">mg_final_a = #{mgFinalA},</if>
+            <if test="mgInitB != null">mg_init_b = #{mgInitB},</if>
+            <if test="mgFinalB != null">mg_final_b = #{mgFinalB},</if>
+            <if test="mgBlankInit != null">mg_blank_init = #{mgBlankInit},</if>
+            <if test="mgBlankFinal != null">mg_blank_final = #{mgBlankFinal},</if>
+            mg_molar = #{mgMolar},
+            <if test="mgEquiv != null">mg_equiv = #{mgEquiv},</if>
+            <if test="so4InitA != null">so4_init_a = #{so4InitA},</if>
+            <if test="so4FinalA != null">so4_final_a = #{so4FinalA},</if>
+            <if test="so4InitB != null">so4_init_b = #{so4InitB},</if>
+            <if test="so4FinalB != null">so4_final_b = #{so4FinalB},</if>
+            <if test="so4BlankInit != null">so4_blank_init = #{so4BlankInit},</if>
+            <if test="so4BlankFinal != null">so4_blank_final = #{so4BlankFinal},</if>
+            so4_molar = #{so4Molar},
+            <if test="so4Equiv != null">so4_equiv = #{so4Equiv},</if>
+            <if test="co3InitA != null">co3_init_a = #{co3InitA},</if>
+            <if test="co3FinalA != null">co3_final_a = #{co3FinalA},</if>
+            <if test="co3InitB != null">co3_init_b = #{co3InitB},</if>
+            <if test="co3FinalB != null">co3_final_b = #{co3FinalB},</if>
+            <if test="co3BlankInit != null">co3_blank_init = #{co3BlankInit},</if>
+            <if test="co3BlankFinal != null">co3_blank_final = #{co3BlankFinal},</if>
+            co3_molar = #{co3Molar},
+            <if test="co3Equiv != null">co3_equiv = #{co3Equiv},</if>
+            <if test="co3MmolKg != null">co3_mmol_kg = #{co3MmolKg},</if>
+            <if test="co3Percent != null">co3_percent = #{co3Percent},</if>
+            <if test="co3MgKg != null">co3_mg_kg = #{co3MgKg},</if>
+            <if test="hco3MmolKg != null">hco3_mmol_kg = #{hco3MmolKg},</if>
+            <if test="hco3Percent != null">hco3_percent = #{hco3Percent},</if>
+            <if test="hco3MgKg != null">hco3_mg_kg = #{hco3MgKg},</if>
+            <if test="clMmolKg != null">cl_mmol_kg = #{clMmolKg},</if>
+            <if test="clPercent != null">cl_percent = #{clPercent},</if>
+            <if test="clMgKg != null">cl_mg_kg = #{clMgKg},</if>
+            <if test="so4MmolKg != null">so4_mmol_kg = #{so4MmolKg},</if>
+            <if test="so4Percent != null">so4_percent = #{so4Percent},</if>
+            <if test="so4MgKg != null">so4_mg_kg = #{so4MgKg},</if>
+            <if test="caMmolKg != null">ca_mmol_kg = #{caMmolKg},</if>
+            <if test="caPercent != null">ca_percent = #{caPercent},</if>
+            <if test="caMgKg != null">ca_mg_kg = #{caMgKg},</if>
+            <if test="mgMmolKg != null">mg_mmol_kg = #{mgMmolKg},</if>
+            <if test="mgPercent != null">mg_percent = #{mgPercent},</if>
+            <if test="mgMgKg != null">mg_mg_kg = #{mgMgKg},</if>
+            <if test="testerId != null">tester_id = #{testerId},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="testDate != null">test_date = #{testDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = CURRENT_TIMESTAMP
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGeoSoilSolubleSaltProcessById" parameterType="String">
+        update geo_soil_soluble_salt_process set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteGeoSoilSolubleSaltProcessByIds" parameterType="String">
+        update geo_soil_soluble_salt_process set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

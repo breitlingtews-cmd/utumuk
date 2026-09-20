@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.device.mapper.UkCameraMapper">
+    
+    <resultMap type="UkCamera" id="UkCameraResult">
+        <result property="id"    column="id"    />
+        <result property="belongProjectId"    column="belong_project_id"    />
+        <result property="cameraName"    column="camera_name"    />
+        <result property="manufacturer"    column="manufacturer"    />
+        <result property="cameraType"    column="camera_type"    />
+        <result property="rtspAddr"    column="rtsp_addr"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkCameraVo">
+        select id, belong_project_id, camera_name,  manufacturer,  camera_type,  rtsp_addr,  create_time,  update_time from uk_camera
+    </sql>
+
+    <select id="selectUkCameraList" parameterType="UkCamera" resultMap="UkCameraResult">
+        <include refid="selectUkCameraVo"/>
+        <where>  
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+            <if test="cameraName != null  and cameraName != ''"> and camera_name like concat('%', #{cameraName}, '%')</if>
+            <if test="manufacturer != null  and manufacturer != ''"> and manufacturer = #{manufacturer}</if>
+            <if test="cameraType != null  and cameraType != ''"> and camera_type = #{cameraType}</if>
+            <if test="rtspAddr != null  and rtspAddr != ''"> and rtsp_addr = #{rtspAddr}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkCameraById" parameterType="String" resultMap="UkCameraResult">
+        <include refid="selectUkCameraVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkCamera" parameterType="UkCamera" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_camera
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="cameraName != null and cameraName != ''">camera_name,</if>
+            <if test="manufacturer != null">manufacturer,</if>
+            <if test="cameraType != null">camera_type,</if>
+            <if test="rtspAddr != null and rtspAddr != ''">rtsp_addr,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="cameraName != null and cameraName != ''">#{cameraName},</if>
+            <if test="manufacturer != null">#{manufacturer},</if>
+            <if test="cameraType != null">#{cameraType},</if>
+            <if test="rtspAddr != null and rtspAddr != ''">#{rtspAddr},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+
+         </trim>
+    </insert>
+
+    <update id="updateUkCamera" parameterType="UkCamera">
+        update uk_camera
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+            <if test="cameraName != null and cameraName != ''">camera_name = #{cameraName},</if>
+            <if test="manufacturer != null">manufacturer = #{manufacturer},</if>
+            <if test="cameraType != null">camera_type = #{cameraType},</if>
+            <if test="rtspAddr != null and rtspAddr != ''">rtsp_addr = #{rtspAddr},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkCameraById" parameterType="String">
+        delete from uk_camera where id = #{id}
+    </delete>
+
+    <delete id="deleteUkCameraByIds" parameterType="String">
+        delete from uk_camera where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

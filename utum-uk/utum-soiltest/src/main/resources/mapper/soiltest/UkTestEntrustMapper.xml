@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.UkTestEntrustMapper">
+    
+    <resultMap type="UkTestEntrust" id="UkTestEntrustResult">
+        <result property="id"    column="id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="entrustDate"    column="entrust_date"    />
+        <result property="requiresCompletionDate"    column="requires_completion_date"    />
+        <result property="testType"    column="test_type"    />
+        <result property="remark"    column="remark"    />
+        <result property="entrustingOrganization"    column="entrusting_organization"    />
+        <result property="entrustingPerson"    column="entrusting_person"    />
+        <result property="entrustingPersonPhone"    column="entrusting_person_phone"    />
+        <result property="receiverOrganization"    column="receiver_organization"    />
+        <result property="receiverPerson"    column="receiver_person"    />
+        <result property="headInfo"    column="head_info"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="state"    column="state"    />
+        <result property="title"    column="title"    />
+    </resultMap>
+
+    <sql id="selectUkTestEntrustVo">
+        select id, project_name, entrust_date, requires_completion_date, test_type, remark, entrusting_organization, entrusting_person, entrusting_person_phone, receiver_organization, receiver_person, head_info, project_id, state, title from uk_test_entrust
+    </sql>
+
+    <select id="selectUkTestEntrustList" parameterType="UkTestEntrust" resultMap="UkTestEntrustResult">
+        <include refid="selectUkTestEntrustVo"/>
+        <where>  
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="entrustDate != null "> and entrust_date = #{entrustDate}</if>
+            <if test="requiresCompletionDate != null "> and requires_completion_date = #{requiresCompletionDate}</if>
+            <if test="testType != null  and testType != ''"> and test_type = #{testType}</if>
+            <if test="entrustingOrganization != null  and entrustingOrganization != ''"> and entrusting_organization = #{entrustingOrganization}</if>
+            <if test="entrustingPerson != null  and entrustingPerson != ''"> and entrusting_person = #{entrustingPerson}</if>
+            <if test="entrustingPersonPhone != null  and entrustingPersonPhone != ''"> and entrusting_person_phone = #{entrustingPersonPhone}</if>
+            <if test="receiverOrganization != null  and receiverOrganization != ''"> and receiver_organization = #{receiverOrganization}</if>
+            <if test="receiverPerson != null  and receiverPerson != ''"> and receiver_person = #{receiverPerson}</if>
+            <if test="headInfo != null  and headInfo != ''"> and head_info = #{headInfo}</if>
+            <if test="projectId != null  and projectId != ''"> and project_id = #{projectId}</if>
+            <if test="state != null "> and state = #{state}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+        </where>
+
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectUkTestEntrustById" parameterType="String" resultMap="UkTestEntrustResult">
+        <include refid="selectUkTestEntrustVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkTestEntrust" parameterType="UkTestEntrust">
+        insert into uk_test_entrust
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="projectName != null">project_name,</if>
+            <if test="entrustDate != null">entrust_date,</if>
+            <if test="requiresCompletionDate != null">requires_completion_date,</if>
+            <if test="testType != null">test_type,</if>
+            <if test="remark != null">remark,</if>
+            <if test="entrustingOrganization != null">entrusting_organization,</if>
+            <if test="entrustingPerson != null">entrusting_person,</if>
+            <if test="entrustingPersonPhone != null">entrusting_person_phone,</if>
+            <if test="receiverOrganization != null">receiver_organization,</if>
+            <if test="receiverPerson != null">receiver_person,</if>
+            <if test="headInfo != null">head_info,</if>
+            <if test="projectId != null and projectId != ''">project_id,</if>
+            <if test="state != null">state,</if>
+            <if test="title != null">title,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="entrustDate != null">#{entrustDate},</if>
+            <if test="requiresCompletionDate != null">#{requiresCompletionDate},</if>
+            <if test="testType != null">#{testType},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="entrustingOrganization != null">#{entrustingOrganization},</if>
+            <if test="entrustingPerson != null">#{entrustingPerson},</if>
+            <if test="entrustingPersonPhone != null">#{entrustingPersonPhone},</if>
+            <if test="receiverOrganization != null">#{receiverOrganization},</if>
+            <if test="receiverPerson != null">#{receiverPerson},</if>
+            <if test="headInfo != null">#{headInfo},</if>
+            <if test="projectId != null and projectId != ''">#{projectId},</if>
+            <if test="state != null">#{state},</if>
+            <if test="title != null">#{title},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkTestEntrust" parameterType="UkTestEntrust">
+        update uk_test_entrust
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="entrustDate != null">entrust_date = #{entrustDate},</if>
+            <if test="requiresCompletionDate != null">requires_completion_date = #{requiresCompletionDate},</if>
+            <if test="testType != null">test_type = #{testType},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="entrustingOrganization != null">entrusting_organization = #{entrustingOrganization},</if>
+            <if test="entrustingPerson != null">entrusting_person = #{entrustingPerson},</if>
+            <if test="entrustingPersonPhone != null">entrusting_person_phone = #{entrustingPersonPhone},</if>
+            <if test="receiverOrganization != null">receiver_organization = #{receiverOrganization},</if>
+            <if test="receiverPerson != null">receiver_person = #{receiverPerson},</if>
+            <if test="headInfo != null">head_info = #{headInfo},</if>
+            <if test="projectId != null and projectId != ''">project_id = #{projectId},</if>
+            <if test="state != null">state = #{state},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkTestEntrustById" parameterType="String">
+        delete from uk_test_entrust where id = #{id}
+    </delete>
+
+    <delete id="deleteUkTestEntrustByIds" parameterType="String">
+        delete from uk_test_entrust where id in 
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

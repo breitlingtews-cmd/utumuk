@@ -1,0 +1,670 @@
+{
+  "pages": [
+    {
+      "path": "pages/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/index",
+      "style": {
+        "enablePullDownRefresh": true,
+        "navigationBarTitleText": "若依移动端框架",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/projectList/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "path": "pages/home/addProject/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "path": "pages/home/locationChoose/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "path": "pages/work/index",
+      "style": {
+        "navigationBarTitleText": "工作台"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/avatar/index",
+      "style": {
+        "navigationBarTitleText": "修改头像"
+      }
+    },
+    {
+      "path": "pages/mine/info/index",
+      "style": {
+        "navigationBarTitleText": "个人信息"
+      }
+    },
+    {
+      "path": "pages/mine/info/edit",
+      "style": {
+        "navigationBarTitleText": "编辑资料"
+      }
+    },
+    {
+      "path": "pages/mine/pwd/index",
+      "style": {
+        "navigationBarTitleText": "修改密码"
+      }
+    },
+    {
+      "path": "pages/mine/setting/index",
+      "style": {
+        "navigationBarTitleText": "应用设置"
+      }
+    },
+    {
+      "path": "pages/mine/help/index",
+      "style": {
+        "navigationBarTitleText": "常见问题"
+      }
+    },
+    {
+      "path": "pages/mine/about/index",
+      "style": {
+        "navigationBarTitleText": "关于我们"
+      }
+    },
+    {
+      "path": "pages/common/webview/index",
+      "style": {
+        "navigationBarTitleText": "浏览网页"
+      }
+    },
+    {
+      "path": "pages/common/textview/index",
+      "style": {
+        "navigationBarTitleText": "浏览文本"
+      }
+    },
+    {
+      "path": "pages/map/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/boreholeInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/endingInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/insituTest/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/measure/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/openHole/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/sampling/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/stratumDescriptionAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/stratumDescriptionEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/stratumDescriptionSplit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/stratumDescriptionInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/waterLevel/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/waterLevel/info",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/waterLevel/add",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/waterLevel/edit",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/designInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/roundTripInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/roundTripImageEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/roundTripAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/roundTripImageAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/roundTrip/roundTripEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/addNewBorehole/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/batchInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/watermarkCamera/watermark",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#000000"
+      }
+    },
+	{
+	  "path": "pages/common/watermarkCamera/normal",
+	  "style": {
+	    "navigationStyle": "custom",
+	    "backgroundColor": "#000000"
+	  }
+	},
+    {
+      "path": "pages/common/watermarkCamera/corePhotos",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "#000000"
+      }
+    },
+    {
+      "path": "pages/common/videoPlay/videoPlay",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingdesign/drillingdesign",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/imagemanage/imagemanage",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingmeasure/drillingmeasure",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/openHole/listrigs",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/insituTest/insituTestAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/insituTest/insituTestEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/insituTest/insituTestInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/sampling/samplingAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/sampling/samplingEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/sampling/samplingInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/manualReceive/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/standardstratum/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/standardstratum/standardstratumAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/standardstratum/standardstratumEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/standardstratum/standardstratumInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingrig/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingrig/drillingrigAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingrig/drillingrigEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingrig/drillingrigInfo/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/borehole/stratumDescription/choseStandardStratum/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/map/searchDrillHole/searchDrillHole",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/projectMember/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/bdProbe/index",
+      "style": {
+        "navigationBarTitleText": "北斗探针"
+      }
+    },
+    {
+      "path": "pages/mine/bdProbe/RTKindex",
+      "style": {
+        "navigationBarTitleText": "北斗探针"
+      }
+    },
+
+    {
+      "path": "pages/mine/manual/index",
+      "style": {
+        "navigationBarTitleText": "用户手册"
+      }
+    },
+    {
+      "path": "pages/mine/sync/index",
+      "style": {
+        "navigationBarTitleText": "同步数据"
+      }
+    },
+    {
+      "path": "pages/home/projectMap/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/selectItemList/SelectList",
+      "style": {
+        "navigationBarTitleText": "请选择"
+      }
+    },
+    {
+      "path": "pages/common/popupTransparent/popupTransparent",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "transparent",
+        "app-plus": {
+          "animationType": "fade-in",
+          "background": "transparent",
+          "popGesture": "none"
+        }
+      }
+    },
+    {
+      "path": "pages/common/popupTransparent/popupTransparent4Confirm",
+      "style": {
+        "navigationStyle": "custom",
+        "backgroundColor": "transparent",
+        "app-plus": {
+          "animationType": "fade-in",
+          "background": "transparent",
+          "popGesture": "none"
+        }
+      }
+    },
+    {
+      "path": "pages/home/drillingriggroup/drillingriggroupAdd/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingriggroup/drillingriggroupEdit/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/drillingriggroup/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/mine/sync/filedata/index",
+      "style": {
+        "navigationBarTitleText": "上传缓存文件"
+      }
+    },
+    {
+      "path": "pages/home/projectInfo/index",
+      "style": {
+        "navigationBarTitleText": "项目信息"
+      }
+    },
+    {
+      "path": "pages/mine/info/sign",
+      "style": {
+        "navigationBarTitleText": "我的签名"
+      }
+    },
+	{
+	  "path": "pages/borehole/corephoto/index",
+	  "style": {
+	    "navigationStyle": "custom"
+	  }
+	},
+	{
+	  "path": "pages/borehole/corephoto/corephotoAdd/index",
+	  "style": {
+	    "navigationStyle": "custom"
+	  }
+	},
+	{
+	  "path": "pages/borehole/boreholeHistogram/index",
+	  "style": {
+	    "navigationStyle": "custom"
+	  }
+	},
+    {
+      "path": "pages/common/pdfViewer/index",
+      "style": {
+        "navigationBarTitleText": "PDF预览"
+      }
+    },
+    {
+      "path": "pages/approval/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "成果审批"
+      }
+    },
+    {
+      "path": "pages/approval/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "审批详情"
+      }
+    },
+    {
+      "path": "pages/soiltest/originalApproval/index",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "原始记录校核" }
+    },
+    {
+      "path": "pages/soiltest/originalApproval/create",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "发起原始记录校核" }
+    },
+    {
+      "path": "pages/soiltest/originalApproval/detail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "原始记录校核详情" }
+    },
+    {
+      "path": "pages/soiltest/solutionCalibration/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/solutionCalibration/detail",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/solutionPreparation/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/solutionPreparation/edit",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/processData/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/processData/edit",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/processData/resultPreview",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/reminder/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/temporarySampling/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/rockPointLoad/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/soiltest/rockPointLoad/edit",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#000000",
+    "selectedColor": "#000000",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index",
+        "iconPath": "static/images/tabbar/home.png",
+        "selectedIconPath": "static/images/tabbar/home_active.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/map/index",
+        "iconPath": "static/images/tabbar/map.png",
+        "selectedIconPath": "static/images/tabbar/mapS.png",
+        "text": "地图"
+      },
+      {
+        "pagePath": "pages/borehole/index",
+        "iconPath": "static/images/tabbar/drill.png",
+        "selectedIconPath": "static/images/tabbar/drillS.png",
+        "text": "钻孔"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "iconPath": "static/images/tabbar/mine.png",
+        "selectedIconPath": "static/images/tabbar/mine_active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "RuoYi",
+    "navigationBarBackgroundColor": "#FFFFFF"
+  }
+}

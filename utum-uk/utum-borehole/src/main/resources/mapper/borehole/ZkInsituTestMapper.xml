@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkInsituTestMapper">
+    
+    <resultMap type="ZkInsituTest" id="ZkInsituTestResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="testType"    column="test_type"    />
+        <result property="topDepth"    column="top_depth"    />
+        <result property="bottomDepth"    column="bottom_depth"    />
+        <result property="blowCount"    column="blow_count"    />
+        <result property="totalBlowCount"    column="total_blow_count"    />
+        <result property="rodLength"    column="rod_length"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="characteristicValue"    column="characteristic_value"    />
+        <result property="burstLength"    column="burst_length"    />
+        <result property="standardPenetrationCorrectionFactor"    column="standard_penetration_correction_factor"    />
+        <result property="testSegmentLength"    column="test_segment_length"    />
+        <result property="penetrationDepth"    column="penetration_depth"    />
+        <result property="burstHit"    column="burst_hit"    />
+        <result property="correctedHit"    column="corrected_hit"    />
+        <result property="isCorrected"    column="is_corrected"    />
+        <result property="isParticipated"    column="is_participated"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkInsituTestVo">
+        select id, borehole_id, test_type, top_depth, bottom_depth, blow_count, total_blow_count, rod_length, image_url, characteristic_value, burst_length, standard_penetration_correction_factor, test_segment_length, penetration_depth, burst_hit, corrected_hit, is_corrected, is_participated, create_time, update_time from zk_insitu_test
+    </sql>
+
+    <select id="selectZkInsituTestList" parameterType="ZkInsituTestQuery" resultMap="ZkInsituTestResult">
+        <include refid="selectZkInsituTestVo"/>
+        <where>
+            borehole_id = #{boreholeId}
+            <if test="testType != null  and testType != ''"> and test_type = #{testType}</if>
+            <if test="topDepth != null  and topDepth != ''"> and top_depth = #{topDepth}</if>
+            <if test="bottomDepth != null  and bottomDepth != ''"> and bottom_depth = #{bottomDepth}</if>
+            <if test="blowCount != null  and blowCount != ''"> and blow_count = #{blowCount}</if>
+            <if test="totalBlowCount != null "> and total_blow_count = #{totalBlowCount}</if>
+            <if test="rodLength != null  and rodLength != ''"> and rod_length = #{rodLength}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and image_url = #{imageUrl}</if>
+            <if test="characteristicValue != null  and characteristicValue != ''"> and characteristic_value = #{characteristicValue}</if>
+            <if test="burstLength != null  and burstLength != ''"> and burst_length = #{burstLength}</if>
+            <if test="standardPenetrationCorrectionFactor != null  and standardPenetrationCorrectionFactor != ''"> and standard_penetration_correction_factor = #{standardPenetrationCorrectionFactor}</if>
+            <if test="testSegmentLength != null  and testSegmentLength != ''"> and test_segment_length = #{testSegmentLength}</if>
+            <if test="penetrationDepth != null  and penetrationDepth != ''"> and penetration_depth = #{penetrationDepth}</if>
+            <if test="burstHit != null "> and burst_hit = #{burstHit}</if>
+            <if test="correctedHit != null "> and corrected_hit = #{correctedHit}</if>
+            <if test="isCorrected != null "> and is_corrected = #{isCorrected}</if>
+            <if test="isParticipated != null "> and is_participated = #{isParticipated}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+    
+    <select id="selectZkInsituTestById" parameterType="Integer" resultMap="ZkInsituTestResult">
+        <include refid="selectZkInsituTestVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertZkInsituTest" parameterType="ZkInsituTest">
+        insert into zk_insitu_test
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="testType != null and testType != ''">test_type,</if>
+            <if test="topDepth != null and topDepth != ''">top_depth,</if>
+            <if test="bottomDepth != null and bottomDepth != ''">bottom_depth,</if>
+            <if test="blowCount != null and blowCount != ''">blow_count,</if>
+            <if test="totalBlowCount != null">total_blow_count,</if>
+            <if test="rodLength != null and rodLength != ''">rod_length,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="characteristicValue != null">characteristic_value,</if>
+            <if test="burstLength != null">burst_length,</if>
+            <if test="standardPenetrationCorrectionFactor != null">standard_penetration_correction_factor,</if>
+            <if test="testSegmentLength != null">test_segment_length,</if>
+            <if test="penetrationDepth != null">penetration_depth,</if>
+            <if test="burstHit != null">burst_hit,</if>
+            <if test="correctedHit != null">corrected_hit,</if>
+            <if test="isCorrected != null">is_corrected,</if>
+            <if test="isParticipated != null">is_participated,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{id},
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="testType != null and testType != ''">#{testType},</if>
+            <if test="topDepth != null and topDepth != ''">#{topDepth},</if>
+            <if test="bottomDepth != null and bottomDepth != ''">#{bottomDepth},</if>
+            <if test="blowCount != null and blowCount != ''">#{blowCount},</if>
+            <if test="totalBlowCount != null">#{totalBlowCount},</if>
+            <if test="rodLength != null and rodLength != ''">#{rodLength},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="characteristicValue != null">#{characteristicValue},</if>
+            <if test="burstLength != null">#{burstLength},</if>
+            <if test="standardPenetrationCorrectionFactor != null">#{standardPenetrationCorrectionFactor},</if>
+            <if test="testSegmentLength != null">#{testSegmentLength},</if>
+            <if test="penetrationDepth != null">#{penetrationDepth},</if>
+            <if test="burstHit != null">#{burstHit},</if>
+            <if test="correctedHit != null">#{correctedHit},</if>
+            <if test="isCorrected != null">#{isCorrected},</if>
+            <if test="isParticipated != null">#{isParticipated},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkInsituTest" parameterType="ZkInsituTest">
+        update zk_insitu_test
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="testType != null and testType != ''">test_type = #{testType},</if>
+            <if test="topDepth != null and topDepth != ''">top_depth = #{topDepth},</if>
+            <if test="bottomDepth != null and bottomDepth != ''">bottom_depth = #{bottomDepth},</if>
+            <if test="blowCount != null and blowCount != ''">blow_count = #{blowCount},</if>
+            <if test="totalBlowCount != null">total_blow_count = #{totalBlowCount},</if>
+            <if test="rodLength != null and rodLength != ''">rod_length = #{rodLength},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="characteristicValue != null">characteristic_value = #{characteristicValue},</if>
+            <if test="burstLength != null">burst_length = #{burstLength},</if>
+            <if test="standardPenetrationCorrectionFactor != null">standard_penetration_correction_factor = #{standardPenetrationCorrectionFactor},</if>
+            <if test="testSegmentLength != null">test_segment_length = #{testSegmentLength},</if>
+            <if test="penetrationDepth != null">penetration_depth = #{penetrationDepth},</if>
+            <if test="burstHit != null">burst_hit = #{burstHit},</if>
+            <if test="correctedHit != null">corrected_hit = #{correctedHit},</if>
+            <if test="isCorrected != null">is_corrected = #{isCorrected},</if>
+            <if test="isParticipated != null">is_participated = #{isParticipated},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkInsituTestById" parameterType="Integer">
+        delete from zk_insitu_test where id = #{id}
+    </delete>
+
+    <delete id="deleteZkInsituTestByIds" parameterType="String">
+        delete from zk_insitu_test where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

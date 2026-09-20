@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkMeasureMapper">
+
+    <resultMap type="ZkMeasure" id="ZkMeasureResult">
+        <result property="id" column="id"/>
+        <result property="boreholeId" column="borehole_id"/>
+        <result property="boreholeCode" column="borehole_code"/>
+        <result property="altitude" column="altitude"/>
+        <result property="coordinateN" column="coordinate_n"/>
+        <result property="coordinateE" column="coordinate_e"/>
+        <result property="geom" column="geom"/>
+        <result property="epsg" column="epsg"/>
+        <result property="mileage" column="mileage"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectZkMeasureVo">
+        SELECT zm.id,
+               zm.borehole_id,
+               zm.borehole_code,
+               zm.altitude,
+               zm.coordinate_n,
+               zm.coordinate_e,
+               zm.geom,
+               zm.epsg,
+               zm.mileage,
+               zm.create_time,
+               zm.update_time
+        FROM zk_measure zm
+    </sql>
+
+    <select id="selectZkMeasureList" parameterType="ZkMeasureQuery" resultMap="ZkMeasureResult">
+        <include refid="selectZkMeasureVo"/>
+        LEFT JOIN zk_design zd ON zm.borehole_id = zd.id
+        <where>
+            zd.belong_project_id = #{projectId}
+            <if test="boreholeId != null ">AND zm.borehole_id = #{boreholeId}</if>
+            <if test="boreholeCode != null and boreholeCode != ''">AND zm.borehole_code = #{boreholeCode}</if>
+            <if test="altitude != null and altitude != ''">AND zm.altitude = #{altitude}</if>
+            <if test="coordinateN != null and coordinateN != ''">AND zm.coordinate_n = #{coordinateN}</if>
+            <if test="coordinateE != null and coordinateE != ''">AND zm.coordinate_e = #{coordinateE}</if>
+            <if test="geom != null and geom != ''">AND zm.geom = #{geom}</if>
+            <if test="epsg != null and epsg != ''">AND zm.epsg = #{epsg}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+
+    <select id="searchZkMeasureListByBoreholeCode" parameterType="ZkMeasureQuery" resultMap="ZkMeasureResult">
+        <include refid="selectZkMeasureVo"/>
+        LEFT JOIN zk_design zd ON zm.borehole_id = zd.id
+        <where>
+            zd.belong_project_id = #{projectId}
+            <if test="boreholeId != null ">AND zm.borehole_id = #{boreholeId}</if>
+            <if test="boreholeCode != null and boreholeCode != ''">AND LOWER(zm.borehole_code) LIKE CONCAT('%',
+                LOWER(#{boreholeCode}), '%')
+            </if>
+            <if test="altitude != null and altitude != ''">AND zm.altitude = #{altitude}</if>
+            <if test="coordinateN != null and coordinateN != ''">AND zm.coordinate_n = #{coordinateN}</if>
+            <if test="coordinateE != null and coordinateE != ''">AND zm.coordinate_e = #{coordinateE}</if>
+            <if test="geom != null and geom != ''">AND zm.geom = #{geom}</if>
+            <if test="epsg != null and epsg != ''">AND zm.epsg = #{epsg}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+
+
+    <insert id="insertZkMeasure" parameterType="ZkMeasure">
+        insert into zk_measure
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="boreholeCode != null and boreholeCode != ''">borehole_code,</if>
+            <if test="altitude != null">altitude,</if>
+            <if test="coordinateN != null">coordinate_n,</if>
+            <if test="coordinateE != null">coordinate_e,</if>
+            <if test="epsg != null">epsg,</if>
+            <if test="mileage != null and mileage != ''">mileage,</if>
+            geom,
+            create_time,
+            update_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="boreholeCode != null and boreholeCode != ''">#{boreholeCode},</if>
+            <if test="altitude != null">#{altitude},</if>
+            <if test="coordinateN != null">#{coordinateN},</if>
+            <if test="coordinateE != null">#{coordinateE},</if>
+            <if test="epsg != null">#{epsg},</if>
+            <if test="mileage != null and mileage != ''">#{mileage},</if>
+            <choose>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg != 900914">
+                    ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg}),
+                </when>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                    ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326),
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            date_trunc('second', now()),
+            date_trunc('second', now())
+        </trim>
+    </insert>
+
+    <update id="updateZkMeasure" parameterType="ZkMeasure">
+        update zk_measure
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="boreholeCode != null and boreholeCode != ''">borehole_code = #{boreholeCode},</if>
+            <if test="altitude != null">altitude = #{altitude},</if>
+            <if test="coordinateN != null">coordinate_n = #{coordinateN},</if>
+            <if test="coordinateE != null">coordinate_e = #{coordinateE},</if>
+            <if test="mileage != null and mileage != ''">mileage = #{mileage},</if>
+            geom =
+            <choose>
+                <when test="coordinateE != null and coordinateE != 0 and coordinateN != null and coordinateN != 0 and epsg != 900914">
+                    ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg}),
+                </when>
+                <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                    ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326),
+                </when>
+                <otherwise>
+                    NULL,
+                </otherwise>
+            </choose>
+            update_time = date_trunc('second', now())
+        </trim>
+        where id = #{id}
+    </update>
+
+
+    <select id="selectZkMeasuresWithGeom" resultMap="ZkMeasureResult">
+        SELECT zm.id,
+               zm.borehole_id,
+               zm.borehole_code,
+               CASE
+                   WHEN ST_X(ST_Transform(zm.geom, 4326)) BETWEEN -180 AND 180 AND
+                        ST_Y(ST_Transform(zm.geom, 4326)) BETWEEN -90 AND 90 THEN
+                       st_astext(ST_Transform(zm.geom, 3857))
+                   ELSE ''
+                   END as geom
+        FROM zk_measure zm
+                 LEFT JOIN zk_design zd ON zm.borehole_id = zd.id
+        WHERE zd.belong_project_id = #{projectId}
+    </select>
+
+</mapper>

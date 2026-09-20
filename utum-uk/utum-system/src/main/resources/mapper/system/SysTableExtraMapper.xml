@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.system.mapper.SysTableExtraMapper">
+    
+    <resultMap type="SysTableExtra" id="SysTableExtraResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="description"    column="description"    />
+    </resultMap>
+
+    <sql id="selectSysTableExtraVo">
+        select id, name, description from sys_table_extra
+    </sql>
+
+    <select id="selectSysTableExtraList" parameterType="SysTableExtra" resultMap="SysTableExtraResult">
+        <include refid="selectSysTableExtraVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+        </where>
+    </select>
+    
+    <select id="selectSysTableExtraById" parameterType="String" resultMap="SysTableExtraResult">
+        <include refid="selectSysTableExtraVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectExtraTables" resultMap="SysTableExtraResult">
+        select cls.relname AS name,
+               dsc.description AS description
+        FROM
+            pg_catalog.pg_class cls
+                LEFT JOIN
+            pg_catalog.pg_namespace nsp ON cls.relnamespace = nsp.oid
+                LEFT JOIN
+            pg_catalog.pg_description dsc ON cls.oid = dsc.objoid AND dsc.objsubid = 0
+        WHERE
+            cls.relkind = 'r'
+          AND nsp.nspname = current_schema()
+          and cls.relname like '%extra_attribute'
+        ORDER BY cls.relname
+    </select>
+
+
+        
+    <insert id="insertSysTableExtra" parameterType="SysTableExtra">
+        insert into sys_table_extra
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="description != null and description != ''">description,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="description != null and description != ''">#{description},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysTableExtra" parameterType="SysTableExtra">
+        update sys_table_extra
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysTableExtraById" parameterType="String">
+        delete from sys_table_extra where id = #{id}
+    </delete>
+
+    <delete id="deleteSysTableExtraByIds" parameterType="String">
+        delete from sys_table_extra where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

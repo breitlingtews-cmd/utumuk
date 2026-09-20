@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.inside.mapper.ZkStratumDescriptionAdjustmentMapper">
+
+    <resultMap type="ZkStratumDescriptionAdjustment" id="ZkStratumDescriptionAdjustmentResult">
+        <result property="id" column="id"/>
+        <result property="boreholeId" column="borehole_id"/>
+        <result property="standardStratumId"    column="standard_stratum_id"    />
+        <result property="isMerged"    column="is_merged"    />
+        <result property="isFromMerge"    column="is_from_merge"    />
+        <result property="mergeSourceIds"    column="merge_source_ids"    />
+        <result property="stratumCode" column="stratum_code"/>
+        <result property="stratumType" column="stratum_type"/>
+        <result property="stratumName" column="stratum_name"/>
+        <result property="stratumTopDepth" column="stratum_top_depth"/>
+        <result property="stratumBottomDepth" column="stratum_bottom_depth"/>
+        <result property="stratumColor" column="stratum_color"/>
+        <result property="stratumStatus" column="stratum_status"/>
+        <result property="stratumHumidity" column="stratum_humidity"/>
+        <result property="description" column="description"/>
+        <result property="stratumIsChange" column="stratum_is_change"/>
+        <result property="weatheringDegree" column="weathering_degree"/>
+        <result property="completeness" column="completeness"/>
+        <result property="hardness" column="hardness"/>
+        <result property="rockRqd" column="rock_rqd"/>
+        <result property="recoveryRatio" column="recovery_ratio"/>
+        <result property="fillingStatus" column="filling_status"/>
+        <result property="fillerDescription" column="filler_description"/>
+        <result property="fillerName" column="filler_name"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="geologicalEra" column="geological_era"/>
+        <result property="geologicalOrigin" column="geological_origin"/>
+        <result property="density" column="density"/>
+        <result property="plasticity" column="plasticity"/>
+        <result property="roundness" column="roundness"/>
+        <result property="uniformity" column="uniformity"/>
+        <result property="layerDipDirection" column="layer_dip_direction"/>
+        <result property="layerDipAngle" column="layer_dip_angle"/>
+        <result property="mineralComposition" column="mineral_composition"/>
+        <result property="structuralFormation" column="structural_formation"/>
+        <result property="inclusions" column="inclusions"/>
+        <result property="odor" column="odor"/>
+        <result property="degreeOfFragmentation" column="degree_of_fragmentation"/>
+        <result property="jointDevelopment" column="joint_development"/>
+        <result property="jointSpacing" column="joint_spacing"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectZkStratumDescriptionAdjustmentVo">
+        select zs.id,
+               zs.borehole_id,
+               zs.standard_stratum_id,
+               zs.is_merged,
+               zs.is_from_merge,
+               zs.merge_source_ids,
+               zs.stratum_code,
+               zs.stratum_type,
+               zs.stratum_name,
+               zs.stratum_top_depth,
+               zs.stratum_bottom_depth,
+               zs.stratum_color,
+               zs.stratum_status,
+               zs.stratum_humidity,
+               zs.description,
+               zs.stratum_is_change,
+               zs.weathering_degree,
+               zs.completeness,
+               zs.hardness,
+               zs.rock_rqd,
+               zs.recovery_ratio,
+               zs.filling_status,
+               zs.filler_description,
+               zs.filler_name,
+               zs.image_url,
+               zs.geological_era,
+               zs.geological_origin,
+               zs.density,
+               zs.plasticity,
+               zs.roundness,
+               zs.uniformity,
+               zs.layer_dip_direction,
+               zs.layer_dip_angle,
+               zs.mineral_composition,
+               zs.structural_formation,
+               zs.inclusions,
+               zs.odor,
+               zs.degree_of_fragmentation,
+               zs.joint_development,
+               zs.joint_spacing,
+               zs.create_time,
+               zs.update_time
+        from zk_stratum_description_adjustment zs
+    </sql>
+
+    <select id="selectZkStratumDescriptionAdjustmentList" parameterType="ZkStratumDescriptionAdjustmentQuery"
+            resultMap="ZkStratumDescriptionAdjustmentResult">
+        <include refid="selectZkStratumDescriptionAdjustmentVo"/>
+        <where>
+            borehole_id = #{boreholeId}
+            <if test="standardStratumId != null  and standardStratumId != ''"> and standard_stratum_id = #{standardStratumId}</if>
+            <if test="isMerged != null "> and is_merged = #{isMerged}</if>
+            <if test="isFromMerge != null "> and is_from_merge = #{isFromMerge}</if>
+            <if test="mergeSourceIds != null  and mergeSourceIds != ''"> and merge_source_ids = #{mergeSourceIds}</if>
+            <if test="stratumCode != null  and stratumCode != ''">and stratum_code = #{stratumCode}</if>
+            <if test="stratumType != null  and stratumType != ''">and stratum_type = #{stratumType}</if>
+            <if test="stratumName != null  and stratumName != ''">and stratum_name like concat('%', #{stratumName},
+                '%')
+            </if>
+            <if test="stratumTopDepth != null  and stratumTopDepth != ''">and stratum_top_depth = #{stratumTopDepth}
+            </if>
+            <if test="stratumBottomDepth != null  and stratumBottomDepth != ''">and stratum_bottom_depth =
+                #{stratumBottomDepth}
+            </if>
+            <if test="stratumColor != null  and stratumColor != ''">and stratum_color = #{stratumColor}</if>
+            <if test="stratumStatus != null  and stratumStatus != ''">and stratum_status = #{stratumStatus}</if>
+            <if test="stratumHumidity != null  and stratumHumidity != ''">and stratum_humidity = #{stratumHumidity}</if>
+            <if test="description != null  and description != ''">and description = #{description}</if>
+            <if test="stratumIsChange != null ">and stratum_is_change = #{stratumIsChange}</if>
+            <if test="weatheringDegree != null  and weatheringDegree != ''">and weathering_degree =
+                #{weatheringDegree}
+            </if>
+            <if test="completeness != null  and completeness != ''">and completeness = #{completeness}</if>
+            <if test="hardness != null  and hardness != ''">and hardness = #{hardness}</if>
+            <if test="rockRqd != null  and rockRqd != ''">and rock_rqd = #{rockRqd}</if>
+            <if test="recoveryRatio != null  and recoveryRatio != ''">and recovery_ratio = #{recoveryRatio}</if>
+            <if test="fillingStatus != null  and fillingStatus != ''">and filling_status = #{fillingStatus}</if>
+            <if test="fillerDescription != null  and fillerDescription != ''">and filler_description =
+                #{fillerDescription}
+            </if>
+            <if test="fillerName != null  and fillerName != ''">and filler_name like concat('%', #{fillerName}, '%')
+            </if>
+            <if test="imageUrl != null  and imageUrl != ''">and image_url = #{imageUrl}</if>
+            <if test="geologicalEra != null  and geologicalEra != ''">and geological_era = #{geologicalEra}</if>
+            <if test="geologicalOrigin != null  and geologicalOrigin != ''">and geological_origin =
+                #{geologicalOrigin}
+            </if>
+            <if test="density != null  and density != ''">and density = #{density}</if>
+            <if test="plasticity != null  and plasticity != ''">and plasticity = #{plasticity}</if>
+            <if test="roundness != null  and roundness != ''">and roundness = #{roundness}</if>
+            <if test="uniformity != null  and uniformity != ''">and uniformity = #{uniformity}</if>
+            <if test="layerDipDirection != null  and layerDipDirection != ''">and layer_dip_direction =
+                #{layerDipDirection}
+            </if>
+            <if test="layerDipAngle != null  and layerDipAngle != ''">and layer_dip_angle = #{layerDipAngle}</if>
+            <if test="mineralComposition != null  and mineralComposition != ''">and mineral_composition =
+                #{mineralComposition}
+            </if>
+            <if test="structuralFormation != null  and structuralFormation != ''">and structural_formation =
+                #{structuralFormation}
+            </if>
+            <if test="inclusions != null  and inclusions != ''">and inclusions = #{inclusions}</if>
+            <if test="odor != null  and odor != ''">and odor = #{odor}</if>
+            <if test="degreeOfFragmentation != null  and degreeOfFragmentation != ''">and degree_of_fragmentation =
+                #{degreeOfFragmentation}
+            </if>
+            <if test="jointDevelopment != null  and jointDevelopment != ''">and joint_development =
+                #{jointDevelopment}
+            </if>
+            <if test="jointSpacing != null  and jointSpacing != ''">and joint_spacing = #{jointSpacing}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+
+    <select id="selectProjectStratumDescriptionListByStratumCode" parameterType="ZkStratumDescriptionAdjustmentQuery"
+            resultMap="ZkStratumDescriptionAdjustmentResult">
+        <include refid="selectZkStratumDescriptionAdjustmentVo"/>
+        LEFT JOIN zk_design zd ON zs.borehole_id = zd.id
+        <where>
+            zd.belong_project_id = #{projectId} and
+            zs.stratum_code = #{stratumCode}
+            <if test="stratumCode != null  and stratumCode != ''">and stratum_code = #{stratumCode}</if>
+        </where>
+    </select>
+
+
+</mapper>

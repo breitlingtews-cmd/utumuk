@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.system.mapper.UkOutsourcingCompaniesMapper">
+    
+    <resultMap type="UkOutsourcingCompanies" id="UkOutsourcingCompaniesResult">
+        <result property="id"    column="id"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="creditCode"    column="credit_code"    />
+        <result property="contactName"    column="contact_name"    />
+        <result property="contactEmail"    column="contact_email"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="address"    column="address"    />
+        <result property="establishedDate"    column="established_date"    />
+        <result property="description"    column="description"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkOutsourcingCompaniesVo">
+        select id, company_name, credit_code, contact_name, contact_email, contact_phone, address, established_date, description, create_time, update_time from uk_outsourcing_companies
+    </sql>
+
+    <select id="selectUkOutsourcingCompaniesList" parameterType="UkOutsourcingCompanies" resultMap="UkOutsourcingCompaniesResult">
+        <include refid="selectUkOutsourcingCompaniesVo"/>
+        <where>  
+            <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="creditCode != null  and creditCode != ''"> and credit_code = #{creditCode}</if>
+            <if test="contactName != null  and contactName != ''"> and contact_name like concat('%', #{contactName}, '%')</if>
+            <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
+            <if test="contactPhone != null  and contactPhone != ''"> and contact_phone = #{contactPhone}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="establishedDate != null "> and established_date = #{establishedDate}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+            <if test="updateTime != null "> and update_time = #{updateTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkOutsourcingCompaniesById" parameterType="String" resultMap="UkOutsourcingCompaniesResult">
+        <include refid="selectUkOutsourcingCompaniesVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkOutsourcingCompanies" parameterType="UkOutsourcingCompanies" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_outsourcing_companies
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="companyName != null and companyName != ''">company_name,</if>
+            <if test="creditCode != null and creditCode != ''">credit_code,</if>
+            <if test="contactName != null">contact_name,</if>
+            <if test="contactEmail != null">contact_email,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="address != null">address,</if>
+            <if test="establishedDate != null">established_date,</if>
+            <if test="description != null">description,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="companyName != null and companyName != ''">#{companyName},</if>
+            <if test="creditCode != null and creditCode != ''">#{creditCode},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="contactEmail != null">#{contactEmail},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="address != null">#{address},</if>
+            <if test="establishedDate != null">#{establishedDate},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkOutsourcingCompanies" parameterType="UkOutsourcingCompanies">
+        update uk_outsourcing_companies
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="companyName != null and companyName != ''">company_name = #{companyName},</if>
+            <if test="creditCode != null and creditCode != ''">credit_code = #{creditCode},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="contactEmail != null">contact_email = #{contactEmail},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="establishedDate != null">established_date = #{establishedDate},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkOutsourcingCompaniesById" parameterType="String">
+        delete from uk_outsourcing_companies where id = #{id}
+    </delete>
+
+    <delete id="deleteUkOutsourcingCompaniesByIds" parameterType="String">
+        delete from uk_outsourcing_companies where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.filemanage.mapper.ImageManageMapper">
+
+    <select id="selectImageByOptions" resultType="java.util.Map">
+        SELECT
+        zk_design.borehole_code AS "boreCode"
+        , zk_design.id AS "zkId"
+        , CONCAT('钻孔编号：',zk_design.borehole_code) AS "boreCodeTitle"
+        <if test="openhole == 1">
+
+            , CONCAT('开孔图片 钻孔编号：',zk_design.borehole_code) AS "openholeTitle"
+            , zk_open_hole.image_url AS "openholeImage"
+        </if>
+        <if test="endingInfo == 1">
+
+            , CONCAT('终孔图片 钻孔编号：',zk_design.borehole_code) AS "endingTitle"
+            , zk_ending_info.images_urls AS "endImage"
+        </if>
+        <if test="insituTest == 1">
+
+            , CONCAT('原位实验图片 钻孔编号：',zk_design.borehole_code,' 试验类型：',zk_insitu_test.test_type,'
+            试验底深：',zk_insitu_test.bottom_depth,'m') AS "insituTitle"
+            , zk_insitu_test.image_url AS "insituImage"
+            , CONCAT('试验类型：',zk_insitu_test.test_type,' 试验底深：',zk_insitu_test.bottom_depth,'m') AS "insituInner"
+        </if>
+        <if test="stratum == 1">
+
+            , CONCAT('地层描述图片 钻孔编号：',zk_design.borehole_code,' 地层编号：',zk_stratum_description.stratum_code,'
+            地层名称：',zk_stratum_description.stratum_name,' 地层底深：',zk_stratum_description.stratum_bottom_depth,'m') AS "stratumTitle"
+            , zk_stratum_description.image_url AS "stratumImage"
+            ,CONCAT('地层编号：',zk_stratum_description.stratum_code,' 地层名称：',zk_stratum_description.stratum_name,' 地层底深：',zk_stratum_description.stratum_bottom_depth,'m') AS "stratumInner"
+        </if>
+        <if test="sampling == 1">
+
+            , CONCAT('取样图片 钻孔编号：',zk_design.borehole_code,' 样品编号：',zk_sampling.sampling_code,' 样品底深：',zk_sampling.bottom_depth,'m') AS "sampleTitle"
+            , zk_sampling.image_url AS "sampleImage"
+            ,CONCAT('样品编号：',zk_sampling.sampling_code,' 样品底深：',zk_sampling.bottom_depth,'m') AS "sampleInner"
+        </if>
+        <if test="corePhoto == 1">
+
+            , CONCAT('岩芯照片 钻孔编号：',zk_design.borehole_code,' 底深：',zk_core_photo.end_depth,'m') AS "corePhotoTitle"
+            , zk_core_photo.images AS "coreImage"
+            ,CONCAT(' 底深：',zk_core_photo.end_depth,'m') AS "corePhotoInner"
+        </if>
+        <if test="roundTripImage == 1">
+            , CONCAT('回次照片 钻孔编号：',zk_design.borehole_code) AS "roundTripTitle"
+            , zk_round_trip_image.image_url AS "roundTripImage"
+        </if>
+        FROM
+        zk_design
+        LEFT JOIN
+        zk_open_hole
+        ON
+        zk_open_hole.borehole_id = zk_design.id
+        AND zk_open_hole.image_url != ''
+        AND zk_open_hole.image_url != '[]'
+        LEFT JOIN
+        zk_ending_info
+        ON
+        zk_ending_info.borehole_id = zk_design.id
+        AND zk_ending_info.images_urls != ''
+        AND zk_ending_info.images_urls != '[]'
+        LEFT JOIN
+        zk_insitu_test
+        ON
+        zk_insitu_test.borehole_id = zk_design.id
+        AND zk_insitu_test.image_url != ''
+        AND zk_insitu_test.image_url != '[]'
+        LEFT JOIN
+        zk_stratum_description
+        ON
+        zk_stratum_description.borehole_id = zk_design.id
+        AND zk_stratum_description.image_url != ''
+        AND zk_stratum_description.image_url != '[]'
+        LEFT JOIN
+        zk_sampling
+        ON
+        zk_sampling.borehole_id = zk_design.id
+        AND zk_sampling.image_url != ''
+        AND zk_sampling.image_url != '[]'
+        LEFT JOIN
+        zk_core_photo
+        ON
+        zk_core_photo.borehole_id = zk_design.id
+        AND zk_core_photo.images != ''
+        AND zk_core_photo.images != '[]'
+        LEFT JOIN
+        zk_round_trip_image
+        ON
+        zk_round_trip_image.borehole_id = zk_design.id
+        AND zk_round_trip_image.image_url != ''
+        AND zk_round_trip_image.image_url != '[]'
+        WHERE
+        1 = 1
+        <if test="projectId != null">
+            AND zk_design.belong_project_id = #{projectId}
+        </if>
+        <if test="zkDesignId != null">
+            AND zk_design.id = #{zkDesignId}
+        </if>
+        AND
+        (zk_open_hole.image_url != ''
+        OR zk_ending_info.images_urls != ''
+        OR zk_insitu_test.image_url != ''
+        OR zk_stratum_description.image_url != ''
+        OR zk_sampling.image_url != ''
+        OR zk_core_photo.images != ''
+        OR zk_round_trip_image.image_url != '')
+    </select>
+
+</mapper>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkRoundTripMapper">
+    
+    <resultMap type="ZkRoundTrip" id="ZkRoundTripResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="roundTripType"    column="round_trip_type"    />
+        <result property="startDepth"    column="start_depth"    />
+        <result property="endingDepth"    column="ending_depth"    />
+        <result property="dadoType"    column="dado_type"    />
+        <result property="drillingType"    column="drilling_type"    />
+        <result property="drillingDescription"    column="drilling_description"    />
+        <result property="drillPipeLength"    column="drill_pipe_length"    />
+        <result property="drillPiperRemainLength"    column="drill_piper_remain_length"    />
+        <result property="drillingToolType"    column="drilling_tool_type"    />
+        <result property="drillingToolDiameter"    column="drilling_tool_diameter"    />
+        <result property="drillingToolLength"    column="drilling_tool_length"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkRoundTripVo">
+        select id, borehole_id, round_trip_type, start_depth, ending_depth, dado_type, drilling_type, drilling_description, drill_pipe_length, drill_piper_remain_length, drilling_tool_type, drilling_tool_diameter, drilling_tool_length, create_time, update_time from zk_round_trip
+    </sql>
+
+    <select id="selectZkRoundTripList" parameterType="ZkRoundTripQuery" resultMap="ZkRoundTripResult">
+        <include refid="selectZkRoundTripVo"/>
+        <where>
+            borehole_id = #{boreholeId}
+            <if test="roundTripType != null  and roundTripType != ''"> and round_trip_type = #{roundTripType}</if>
+            <if test="startDepth != null  and startDepth != ''"> and start_depth = #{startDepth}</if>
+            <if test="endingDepth != null  and endingDepth != ''"> and ending_depth = #{endingDepth}</if>
+            <if test="dadoType != null  and dadoType != ''"> and dado_type = #{dadoType}</if>
+            <if test="drillingType != null  and drillingType != ''"> and drilling_type = #{drillingType}</if>
+            <if test="drillingDescription != null  and drillingDescription != ''"> and drilling_description = #{drillingDescription}</if>
+            <if test="drillPipeLength != null  and drillPipeLength != ''"> and drill_pipe_length = #{drillPipeLength}</if>
+            <if test="drillPiperRemainLength != null  and drillPiperRemainLength != ''"> and drill_piper_remain_length = #{drillPiperRemainLength}</if>
+            <if test="drillingToolType != null  and drillingToolType != ''"> and drilling_tool_type = #{drillingToolType}</if>
+            <if test="drillingToolDiameter != null  and drillingToolDiameter != ''"> and drilling_tool_diameter = #{drillingToolDiameter}</if>
+            <if test="drillingToolLength != null  and drillingToolLength != ''"> and drilling_tool_length = #{drillingToolLength}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+    
+    <select id="selectZkRoundTripById" parameterType="Integer" resultMap="ZkRoundTripResult">
+        <include refid="selectZkRoundTripVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertZkRoundTrip" parameterType="ZkRoundTrip">
+        insert into zk_round_trip
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="roundTripType != null and roundTripType != ''">round_trip_type,</if>
+            <if test="startDepth != null and startDepth != ''">start_depth,</if>
+            <if test="endingDepth != null and endingDepth != ''">ending_depth,</if>
+            <if test="dadoType != null">dado_type,</if>
+            <if test="drillingType != null">drilling_type,</if>
+            <if test="drillingDescription != null">drilling_description,</if>
+            <if test="drillPipeLength != null">drill_pipe_length,</if>
+            <if test="drillPiperRemainLength != null">drill_piper_remain_length,</if>
+            <if test="drillingToolType != null">drilling_tool_type,</if>
+            <if test="drillingToolDiameter != null">drilling_tool_diameter,</if>
+            <if test="drillingToolLength != null">drilling_tool_length,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{id},
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="roundTripType != null and roundTripType != ''">#{roundTripType},</if>
+            <if test="startDepth != null and startDepth != ''">#{startDepth},</if>
+            <if test="endingDepth != null and endingDepth != ''">#{endingDepth},</if>
+            <if test="dadoType != null">#{dadoType},</if>
+            <if test="drillingType != null">#{drillingType},</if>
+            <if test="drillingDescription != null">#{drillingDescription},</if>
+            <if test="drillPipeLength != null">#{drillPipeLength},</if>
+            <if test="drillPiperRemainLength != null">#{drillPiperRemainLength},</if>
+            <if test="drillingToolType != null">#{drillingToolType},</if>
+            <if test="drillingToolDiameter != null">#{drillingToolDiameter},</if>
+            <if test="drillingToolLength != null">#{drillingToolLength},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkRoundTrip" parameterType="ZkRoundTrip">
+        update zk_round_trip
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="roundTripType != null and roundTripType != ''">round_trip_type = #{roundTripType},</if>
+            <if test="startDepth != null and startDepth != ''">start_depth = #{startDepth},</if>
+            <if test="endingDepth != null and endingDepth != ''">ending_depth = #{endingDepth},</if>
+            <if test="dadoType != null">dado_type = #{dadoType},</if>
+            <if test="drillingType != null">drilling_type = #{drillingType},</if>
+            <if test="drillingDescription != null">drilling_description = #{drillingDescription},</if>
+            <if test="drillPipeLength != null">drill_pipe_length = #{drillPipeLength},</if>
+            <if test="drillPiperRemainLength != null">drill_piper_remain_length = #{drillPiperRemainLength},</if>
+            <if test="drillingToolType != null">drilling_tool_type = #{drillingToolType},</if>
+            <if test="drillingToolDiameter != null">drilling_tool_diameter = #{drillingToolDiameter},</if>
+            <if test="drillingToolLength != null">drilling_tool_length = #{drillingToolLength},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkRoundTripById" parameterType="Integer">
+        delete from zk_round_trip where id = #{id}
+    </delete>
+
+    <delete id="deleteZkRoundTripByIds" parameterType="String">
+        delete from zk_round_trip where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.inside.mapper.ZkProfileMapper">
+    
+    <resultMap type="ZkProfile" id="ZkProfileResult">
+        <result property="id"    column="id"    />
+        <result property="profileName"    column="profile_name"    />
+        <result property="profileData"    column="profile_data"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkProfileVo">
+        select id, profile_name, profile_data, borehole_id, project_id, create_by, create_time, update_by, update_time from zk_profile
+    </sql>
+
+    <select id="selectZkProfileList" parameterType="ZkProfile" resultMap="ZkProfileResult">
+        <include refid="selectZkProfileVo"/>
+        <where>  
+            <if test="profileName != null  and profileName != ''"> and profile_name like concat('%', #{profileName}, '%')</if>
+            <if test="profileData != null  and profileData != ''"> and profile_data = #{profileData}</if>
+            <if test="boreholeId != null  and boreholeId != ''"> and borehole_id = #{boreholeId}</if>
+            <if test="projectId != null  and projectId != ''"> and project_id = #{projectId}</if>
+        </where>
+
+        order by create_time
+    </select>
+    
+    <select id="selectZkProfileById" parameterType="String" resultMap="ZkProfileResult">
+        <include refid="selectZkProfileVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertZkProfile" parameterType="ZkProfile">
+        insert into zk_profile
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="profileName != null">profile_name,</if>
+            <if test="profileData != null">profile_data,</if>
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="profileName != null">#{profileName},</if>
+            <if test="profileData != null"> CAST(#{profileData} AS JSON),</if>
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkProfile" parameterType="ZkProfile">
+        update zk_profile
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="profileName != null">profile_name = #{profileName},</if>
+            <if test="profileData != null">profile_data = CAST(#{profileData} AS JSON),</if>
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkProfileById" parameterType="String">
+        delete from zk_profile where id = #{id}
+    </delete>
+
+    <delete id="deleteZkProfileByIds" parameterType="String">
+        delete from zk_profile where id in 
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

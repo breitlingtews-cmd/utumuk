@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkOpenHoleMapper">
+
+    <resultMap type="ZkOpenHole" id="ZkOpenHoleResult">
+        <result property="id" column="id"/>
+        <result property="boreholeId" column="borehole_id"/>
+        <result property="rigId" column="rig_id"/>
+        <result property="rigCode" column="rig_code"/>
+        <result property="rigCaptain" column="rig_captain"/>
+        <result property="isDeviation" column="is_deviation"/>
+        <result property="deviationAzimuth" column="deviation_azimuth"/>
+        <result property="deviationDistance" column="deviation_distance"/>
+        <result property="isHinder" column="is_hinder"/>
+        <result property="barrierDescription" column="barrier_description"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="openHoleUser" column="open_hole_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectZkOpenHoleVo">
+        select id,
+               borehole_id,
+               rig_id,
+               rig_code,
+               rig_captain,
+               is_deviation,
+               deviation_azimuth,
+               deviation_distance,
+               is_hinder,
+               barrier_description,
+               image_url,
+               open_hole_user,
+               create_time,
+               update_time
+        from zk_open_hole
+    </sql>
+
+    <select id="selectZkOpenHoleList" parameterType="ZkOpenHoleQuery" resultMap="ZkOpenHoleResult">
+        <include refid="selectZkOpenHoleVo"/>
+        <where>
+            borehole_id = #{boreholeId}
+            <if test="rigId != null  and rigId != ''">and rig_id = #{rigId}</if>
+            <if test="rigCode != null  and rigCode != ''">and rig_code = #{rigCode}</if>
+            <if test="rigCaptain != null  and rigCaptain != ''">and rig_captain = #{rigCaptain}</if>
+            <if test="isDeviation != null ">and is_deviation = #{isDeviation}</if>
+            <if test="deviationAzimuth != null  and deviationAzimuth != ''">and deviation_azimuth =
+                #{deviationAzimuth}
+            </if>
+            <if test="deviationDistance != null  and deviationDistance != ''">and deviation_distance =
+                #{deviationDistance}
+            </if>
+            <if test="isHinder != null ">and is_hinder = #{isHinder}</if>
+            <if test="barrierDescription != null  and barrierDescription != ''">and barrier_description =
+                #{barrierDescription}
+            </if>
+            <if test="imageUrl != null  and imageUrl != ''">and image_url = #{imageUrl}</if>
+            <if test="openHoleUser != null  and openHoleUser != ''">and open_hole_user = #{openHoleUser}</if>
+        </where>
+        <if test="orderStr != null  and orderStr != ''">ORDER BY ${orderStr}</if>
+    </select>
+
+    <select id="selectZkOpenHoleById" parameterType="Integer" resultMap="ZkOpenHoleResult">
+        <include refid="selectZkOpenHoleVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertZkOpenHole" parameterType="ZkOpenHole">
+        insert into zk_open_hole
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            id,
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="rigCode != null and rigCode != ''">rig_code,</if>
+            <if test="rigCaptain != null">rig_captain,</if>
+            <if test="isDeviation != null">is_deviation,</if>
+            <if test="deviationAzimuth != null">deviation_azimuth,</if>
+            <if test="deviationDistance != null">deviation_distance,</if>
+            <if test="isHinder != null">is_hinder,</if>
+            <if test="barrierDescription != null">barrier_description,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="openHoleUser != null and openHoleUser != ''">open_hole_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{id},
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="rigCode != null and rigCode != ''">#{rigCode},</if>
+            <if test="rigCaptain != null">#{rigCaptain},</if>
+            <if test="isDeviation != null">#{isDeviation},</if>
+            <if test="deviationAzimuth != null">#{deviationAzimuth},</if>
+            <if test="deviationDistance != null">#{deviationDistance},</if>
+            <if test="isHinder != null">#{isHinder},</if>
+            <if test="barrierDescription != null">#{barrierDescription},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="openHoleUser != null and openHoleUser != ''">#{openHoleUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateZkOpenHole" parameterType="ZkOpenHole">
+        update zk_open_hole
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="rigCode != null and rigCode != ''">rig_code = #{rigCode},</if>
+            <if test="rigCaptain != null">rig_captain = #{rigCaptain},</if>
+            <if test="isDeviation != null">is_deviation = #{isDeviation},</if>
+            <if test="deviationAzimuth != null">deviation_azimuth = #{deviationAzimuth},</if>
+            <if test="deviationDistance != null">deviation_distance = #{deviationDistance},</if>
+            <if test="isHinder != null">is_hinder = #{isHinder},</if>
+            <if test="barrierDescription != null">barrier_description = #{barrierDescription},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="openHoleUser != null and openHoleUser != ''">open_hole_user = #{openHoleUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkOpenHoleById" parameterType="Integer">
+        delete
+        from zk_open_hole
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteZkOpenHoleByIds" parameterType="String">
+        delete from zk_open_hole where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,53 @@
+######################################################################
+# Build Tools
+
+.gradle
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+######################################################################
+# IDE
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### JRebel ###
+rebel.xml
+
+### NetBeans ###
+nbproject/private/
+build/*
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+######################################################################
+# Others
+*.log
+*.xml.versionsBackup
+*.swp
+
+# Large LibreOffice local build assets. Keep these files on the
+# deployment/build host instead of committing them to Git.
+docker/libreoffice/LibreOffice_*_Linux_x86-64_deb*.tar.gz
+docker/libreoffice/*.tar.gz
+docker/libreoffice/install/
+
+!*/build/*.java
+!*/build/*.html
+!*/build/*.xml

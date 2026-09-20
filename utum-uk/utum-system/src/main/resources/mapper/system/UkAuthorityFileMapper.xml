@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.system.mapper.UkAuthorityFileMapper">
+    
+    <resultMap type="UkAuthorityFile" id="UkAuthorityFileResult">
+        <result property="id"    column="id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="fileTime"    column="file_time"    />
+        <result property="uploadUser"    column="upload_user"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="filePath"    column="file_path"    />
+        <result property="fileCode"    column="file_code"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkAuthorityFileVo">
+        select id, file_name, file_time, upload_user, file_type, file_path, file_code, create_time, update_time from uk_authority_file
+    </sql>
+
+    <select id="selectUkAuthorityFileList" parameterType="UkAuthorityFile" resultMap="UkAuthorityFileResult">
+        <include refid="selectUkAuthorityFileVo"/>
+        <where>  
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileTime != null  and fileTime != ''"> and file_time = #{fileTime}</if>
+            <if test="uploadUser != null  and uploadUser != ''"> and upload_user = #{uploadUser}</if>
+            <if test="fileType != null  and fileType != ''"> and file_type = #{fileType}</if>
+            <if test="filePath != null  and filePath != ''"> and file_path = #{filePath}</if>
+            <if test="fileCode != null  and fileCode != ''"> and file_code = #{fileCode}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkAuthorityFileById" parameterType="String" resultMap="UkAuthorityFileResult">
+        <include refid="selectUkAuthorityFileVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkAuthorityFile" parameterType="UkAuthorityFile" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_authority_file
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="fileTime != null">file_time,</if>
+            <if test="uploadUser != null">upload_user,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="filePath != null">file_path,</if>
+            <if test="fileCode != null">file_code,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="fileTime != null">#{fileTime},</if>
+            <if test="uploadUser != null">#{uploadUser},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="filePath != null">#{filePath},</if>
+            <if test="fileCode != null">#{fileCode},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkAuthorityFile" parameterType="UkAuthorityFile">
+        update uk_authority_file
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileTime != null">file_time = #{fileTime},</if>
+            <if test="uploadUser != null">upload_user = #{uploadUser},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="filePath != null">file_path = #{filePath},</if>
+            <if test="fileCode != null">file_code = #{fileCode},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkAuthorityFileById" parameterType="String">
+        delete from uk_authority_file where id = #{id}
+    </delete>
+
+    <delete id="deleteUkAuthorityFileByIds" parameterType="String">
+        delete from uk_authority_file where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

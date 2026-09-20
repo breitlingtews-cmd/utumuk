@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.project.mapper.UkProjectMapper">
+    
+    <resultMap type="UkProjectVo" id="UkProjectResult">
+        <result property="id"    column="id"    />
+        <result property="projectName"    column="project_name"    />
+        <result property="projectCode"    column="project_code"    />
+        <result property="projectLeader"    column="project_leader"    />
+        <result property="projectLeaderName"    column="nick_name"    />
+        <result property="projectArea"    column="project_area"    />
+        <result property="projectLocation"    column="project_location"    />
+        <result property="projectCoordinates"    column="project_coordinates"    />
+        <result property="projectType"    column="project_type"    />
+        <result property="projectStage"    column="project_stage"    />
+        <result property="projectPlanStartTime"    column="project_plan_start_time"    />
+        <result property="projectPlanEndTime"    column="project_plan_end_time"    />
+        <result property="surveyCompany"    column="survey_company"    />
+        <result property="soilTestCompany"    column="soil_test_company"    />
+        <result property="ownerCompany"    column="owner_company"    />
+        <result property="subpackageCompany"    column="subpackage_company"    />
+        <result property="projectDescription"    column="project_description"    />
+        <result property="projectImageUrl"    column="project_image_url"    />
+        <result property="belongDeptId"    column="belong_dept_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="projectConfig"    column="project_config"    />
+        <result property="projectAbbreviation"    column="project_abbreviation"    />
+        <result property="professionalLeader"    column="professional_leader"    />
+        <result property="professionalLeaderName"    column="professional_leader_name"    />
+        <result property="checker"    column="checker"    />
+        <result property="checkerName"    column="checker_name"    />
+        <result property="firstLeader"    column="first_leader"    />
+        <result property="firstLeaderName"    column="first_leader_name"    />
+        <result property="secondLeader"    column="second_leader"    />
+        <result property="secondLeaderName"    column="second_leader_name"    />
+        <result property="specialtyLeader"    column="specialty_leader"    />
+        <result property="specialtyLeaderName"    column="specialty_leader_name"    />
+        <result property="siteLeader"    column="site_leader"    />
+        <result property="siteLeaderName"    column="site_leader_name"    />
+    </resultMap>
+
+
+
+    <sql id="selectUkProjectVo">
+        select a.id, a.project_name,a.project_config,a.project_abbreviation,a.professional_leader, a.checker, a.first_leader, a.second_leader, a.specialty_leader, a.site_leader, b.nick_name ,c.nick_name as professional_leader_name, f.nick_name as checker_name, d.nick_name as first_leader_name, e.nick_name as second_leader_name, sl.nick_name as specialty_leader_name, st.nick_name as site_leader_name, a.project_code, a.project_leader, a.project_area, a.project_location, ST_AsText(a.project_coordinates) as project_coordinates, a.project_type, a.project_stage, a.project_plan_start_time, a.project_plan_end_time, a.survey_company, a.soil_test_company, a.owner_company, a.subpackage_company, a.project_description, a.project_image_url, a.belong_dept_id, a.create_time, a.update_time
+        from uk_project a left join  sys_user b on a.project_leader = b.user_id left join  sys_user c on a.professional_leader = c.user_id left join sys_user f on a.checker = f.user_id left join sys_user d on a.first_leader = d.user_id left join sys_user e on a.second_leader = e.user_id left join sys_user sl on a.specialty_leader = sl.user_id left join sys_user st on a.site_leader = st.user_id
+    </sql>
+
+    <select id="selectUkProjectList" parameterType="UkProjectQueryBo" resultMap="UkProjectResult">
+        <include refid="selectUkProjectVo"/>
+        <where>
+            <if test="userId != null "> and id IN (SELECT project_id FROM uk_project_user WHERE user_id = #{userId})</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="projectNameFuzzy != null and projectNameFuzzy != ''"> and project_name like #{projectNameFuzzy} escape '\'</if>
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="projectLeader != null "> and project_leader = #{projectLeader}</if>
+            <if test="projectArea != null  and projectArea != ''"> and project_area = #{projectArea}</if>
+            <if test="projectLocation != null  and projectLocation != ''"> and project_location = #{projectLocation}</if>
+            <if test="projectCoordinates != null  and projectCoordinates != ''"> and project_coordinates = #{projectCoordinates}</if>
+            <if test="projectType != null  and projectType != ''"> and project_type = #{projectType}</if>
+            <if test="projectStage != null  and projectStage != ''"> and project_stage = #{projectStage}</if>
+            <if test="projectPlanStartTime != null "> and project_plan_start_time = #{projectPlanStartTime}</if>
+            <if test="projectPlanEndTime != null "> and project_plan_end_time = #{projectPlanEndTime}</if>
+            <if test="surveyCompany != null  and surveyCompany != ''"> and survey_company = #{surveyCompany}</if>
+            <if test="soilTestCompany != null  and soilTestCompany != ''"> and soil_test_company = #{soilTestCompany}</if>
+            <if test="ownerCompany != null  and ownerCompany != ''"> and owner_company = #{ownerCompany}</if>
+            <if test="subpackageCompany != null  and subpackageCompany != ''"> and subpackage_company = #{subpackageCompany}</if>
+            <if test="projectDescription != null  and projectDescription != ''"> and project_description = #{projectDescription}</if>
+            <if test="projectImageUrl != null  and projectImageUrl != ''"> and project_image_url = #{projectImageUrl}</if>
+            <if test="belongDeptId != null "> and belong_dept_id = #{belongDeptId}</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+        </where>
+    </select>
+
+    <select id="selectUkProjectListNoExtraField" parameterType="UkProjectQueryBo" resultMap="UkProjectResult">
+        <include refid="selectUkProjectVo"/>
+        <where>
+            <if test="userId != null "> and id IN (SELECT project_id FROM uk_project_user WHERE user_id = #{userId})</if>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="projectNameFuzzy != null and projectNameFuzzy != ''"> and project_name like #{projectNameFuzzy} escape '\'</if>
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="projectLeader != null "> and project_leader = #{projectLeader}</if>
+            <if test="projectArea != null  and projectArea != ''"> and project_area = #{projectArea}</if>
+            <if test="projectLocation != null  and projectLocation != ''"> and project_location = #{projectLocation}</if>
+            <if test="projectCoordinates != null  and projectCoordinates != ''"> and project_coordinates = #{projectCoordinates}</if>
+            <if test="projectType != null  and projectType != ''"> and project_type = #{projectType}</if>
+            <if test="projectStage != null  and projectStage != ''"> and project_stage = #{projectStage}</if>
+            <if test="projectPlanStartTime != null "> and project_plan_start_time = #{projectPlanStartTime}</if>
+            <if test="projectPlanEndTime != null "> and project_plan_end_time = #{projectPlanEndTime}</if>
+            <if test="surveyCompany != null  and surveyCompany != ''"> and survey_company = #{surveyCompany}</if>
+            <if test="soilTestCompany != null  and soilTestCompany != ''"> and soil_test_company = #{soilTestCompany}</if>
+            <if test="ownerCompany != null  and ownerCompany != ''"> and owner_company = #{ownerCompany}</if>
+            <if test="subpackageCompany != null  and subpackageCompany != ''"> and subpackage_company = #{subpackageCompany}</if>
+            <if test="projectDescription != null  and projectDescription != ''"> and project_description = #{projectDescription}</if>
+            <if test="projectImageUrl != null  and projectImageUrl != ''"> and project_image_url = #{projectImageUrl}</if>
+            <if test="belongDeptId != null "> and belong_dept_id = #{belongDeptId}</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+        </where>
+    </select>
+
+    <select id="selectUkProjectById" parameterType="String" resultMap="UkProjectResult">
+        <include refid="selectUkProjectVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectUkProjectAndExtById" resultType="java.util.HashMap">
+        <include refid="selectUkProjectVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectUkCoProjectList" parameterType="UkProjectQueryBo" resultMap="UkProjectResult">
+        <include refid="selectUkProjectVo"/>
+        <where>
+            <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+            <if test="projectNameFuzzy != null and projectNameFuzzy != ''"> and project_name like #{projectNameFuzzy} escape '\'</if>
+            <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+            <if test="projectLeader != null "> and project_leader = #{projectLeader}</if>
+            <if test="projectArea != null  and projectArea != ''"> and project_area = #{projectArea}</if>
+            <if test="projectLocation != null  and projectLocation != ''"> and project_location = #{projectLocation}</if>
+            <if test="projectCoordinates != null  and projectCoordinates != ''"> and project_coordinates = #{projectCoordinates}</if>
+            <if test="projectType != null  and projectType != ''"> and project_type in  <foreach item="projectType" collection="projectType.split(',')" open="(" separator="," close=")">#{projectType}</foreach></if>
+            <if test="projectStage != null  and projectStage != ''"> and project_stage in <foreach item="projectStage" collection="projectStage.split(',')" open="(" separator="," close=")">#{projectStage}</foreach></if>
+            <if test="projectPlanStartTime != null "> and project_plan_start_time = #{projectPlanStartTime}</if>
+            <if test="projectPlanEndTime != null "> and project_plan_end_time = #{projectPlanEndTime}</if>
+            <if test="surveyCompany != null  and surveyCompany != ''"> and survey_company = #{surveyCompany}</if>
+            <if test="soilTestCompany != null  and soilTestCompany != ''"> and soil_test_company = #{soilTestCompany}</if>
+            <if test="ownerCompany != null  and ownerCompany != ''"> and owner_company = #{ownerCompany}</if>
+            <if test="subpackageCompany != null  and subpackageCompany != ''"> and subpackage_company = #{subpackageCompany}</if>
+            <if test="projectDescription != null  and projectDescription != ''"> and project_description = #{projectDescription}</if>
+            <if test="projectImageUrl != null  and projectImageUrl != ''"> and project_image_url = #{projectImageUrl}</if>
+            <if test="subDeptIds != null and subDeptIds != ''"> and belong_dept_id in (${subDeptIds})</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+        </where>
+    </select>
+
+    
+
+        
+    <insert id="insertUkProject" parameterType="UkProjectAddBo" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_project
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectCode != null and projectCode != ''">project_code,</if>
+            <if test="projectLeader != null">project_leader,</if>
+            <if test="projectArea != null and projectArea != ''">project_area,</if>
+            <if test="projectLocation != null and projectLocation != ''">project_location,</if>
+            <if test="projectCoordinates != null and projectCoordinates != ''">project_coordinates,</if>
+            <if test="projectType != null">project_type,</if>
+            <if test="projectStage != null">project_stage,</if>
+            <if test="projectPlanStartTime != null">project_plan_start_time,</if>
+            <if test="projectPlanEndTime != null">project_plan_end_time,</if>
+            <if test="surveyCompany != null">survey_company,</if>
+            <if test="soilTestCompany != null">soil_test_company,</if>
+            <if test="ownerCompany != null">owner_company,</if>
+            <if test="subpackageCompany != null">subpackage_company,</if>
+            <if test="projectDescription != null">project_description,</if>
+            <if test="projectImageUrl != null">project_image_url,</if>
+            <if test="belongDeptId != null">belong_dept_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="projectConfig != null">project_config,</if>
+            <if test="professionalLeader != null">professional_leader,</if>
+            <if test="checker != null">checker,</if>
+            <if test="projectAbbreviation != null">project_abbreviation,</if>
+            <if test="firstLeader != null">first_leader,</if>
+            <if test="secondLeader != null">second_leader,</if>
+            <if test="specialtyLeader != null">specialty_leader,</if>
+            <if test="siteLeader != null">site_leader,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectCode != null and projectCode != ''">#{projectCode},</if>
+            <if test="projectLeader != null">#{projectLeader},</if>
+            <if test="projectArea != null and projectArea != ''">#{projectArea},</if>
+            <if test="projectLocation != null and projectLocation != ''">#{projectLocation},</if>
+            <if test="projectCoordinates != null and projectCoordinates != ''">ST_SetSRID(ST_GeomFromText(#{projectCoordinates}), 4326),</if>
+            <if test="projectType != null">#{projectType},</if>
+            <if test="projectStage != null">#{projectStage},</if>
+            <if test="projectPlanStartTime != null">#{projectPlanStartTime},</if>
+            <if test="projectPlanEndTime != null">#{projectPlanEndTime},</if>
+            <if test="surveyCompany != null">#{surveyCompany},</if>
+            <if test="soilTestCompany != null">#{soilTestCompany},</if>
+            <if test="ownerCompany != null">#{ownerCompany},</if>
+            <if test="subpackageCompany != null">#{subpackageCompany},</if>
+            <if test="projectDescription != null">#{projectDescription},</if>
+            <if test="projectImageUrl != null">#{projectImageUrl},</if>
+            <if test="belongDeptId != null">#{belongDeptId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="projectConfig != null">#{projectConfig}::jsonb,</if>
+            <if test="professionalLeader != null">#{professionalLeader},</if>
+            <if test="checker != null">#{checker},</if>
+            <if test="projectAbbreviation != null">#{projectAbbreviation},</if>
+            <if test="firstLeader != null">#{firstLeader},</if>
+            <if test="secondLeader != null">#{secondLeader},</if>
+            <if test="specialtyLeader != null">#{specialtyLeader},</if>
+            <if test="siteLeader != null">#{siteLeader},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkProject" parameterType="UkProjectAddBo">
+        update uk_project
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="projectCode != null and projectCode != ''">project_code = #{projectCode},</if>
+            <if test="projectLeader != null">project_leader = #{projectLeader},</if>
+            <if test="projectArea != null and projectArea != ''">project_area = #{projectArea},</if>
+            <if test="projectLocation != null and projectLocation != ''">project_location = #{projectLocation},</if>
+            <if test="projectCoordinates != null and projectCoordinates != ''">project_coordinates = ST_SetSRID(ST_GeomFromText(#{projectCoordinates}), 4326) ,</if>
+            <if test="projectType != null">project_type = #{projectType},</if>
+            <if test="projectStage != null">project_stage = #{projectStage},</if>
+            <if test="projectPlanStartTime != null">project_plan_start_time = #{projectPlanStartTime},</if>
+            <if test="projectPlanEndTime != null">project_plan_end_time = #{projectPlanEndTime},</if>
+            <if test="surveyCompany != null">survey_company = #{surveyCompany},</if>
+            <if test="soilTestCompany != null">soil_test_company = #{soilTestCompany},</if>
+            <if test="ownerCompany != null">owner_company = #{ownerCompany},</if>
+            <if test="subpackageCompany != null">subpackage_company = #{subpackageCompany},</if>
+            <if test="projectDescription != null">project_description = #{projectDescription},</if>
+            <if test="projectImageUrl != null">project_image_url = #{projectImageUrl},</if>
+            <if test="belongDeptId != null">belong_dept_id = #{belongDeptId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="projectConfig != null">project_config = #{projectConfig}::jsonb,</if>
+            <if test="projectAbbreviation != null">project_abbreviation = #{projectAbbreviation},</if>
+            <if test="professionalLeader != null">professional_leader = #{professionalLeader},</if>
+            <if test="checker != null">checker = #{checker},</if>
+            <if test="firstLeaderPresent">first_leader = #{firstLeader,jdbcType=BIGINT},</if>
+            <if test="secondLeaderPresent">second_leader = #{secondLeader,jdbcType=BIGINT},</if>
+            <if test="specialtyLeaderPresent">specialty_leader = #{specialtyLeader,jdbcType=BIGINT},</if>
+            <if test="siteLeaderPresent">site_leader = #{siteLeader,jdbcType=BIGINT},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkProjectById" parameterType="String">
+        delete from uk_project where id = #{id}
+    </delete>
+
+    <delete id="deleteUkProjectByIds" parameterType="String">
+        delete from uk_project where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="selectCombinedUkProjectList" parameterType="UkProjectQueryBo" resultMap="UkProjectResult">
+        <!-- 第一个查询 -->
+
+            <include refid="selectUkProjectVo"/>
+            <where>
+                <if test="userId != null "> and id IN (SELECT project_id FROM uk_project_user WHERE user_id = #{userId})</if>
+                <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+                <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+                <if test="projectLeader != null "> and project_leader = #{projectLeader}</if>
+                <if test="projectArea != null  and projectArea != ''"> and project_area = #{projectArea}</if>
+                <if test="projectLocation != null  and projectLocation != ''"> and project_location = #{projectLocation}</if>
+                <if test="projectCoordinates != null  and projectCoordinates != ''"> and project_coordinates = #{projectCoordinates}</if>
+                <if test="projectType != null  and projectType != ''"> and project_type = #{projectType}</if>
+                <if test="projectStage != null  and projectStage != ''"> and project_stage = #{projectStage}</if>
+                <if test="projectPlanStartTime != null "> and project_plan_start_time = #{projectPlanStartTime}</if>
+                <if test="projectPlanEndTime != null "> and project_plan_end_time = #{projectPlanEndTime}</if>
+                <if test="surveyCompany != null  and surveyCompany != ''"> and survey_company = #{surveyCompany}</if>
+                <if test="soilTestCompany != null  and soilTestCompany != ''"> and soil_test_company = #{soilTestCompany}</if>
+                <if test="ownerCompany != null  and ownerCompany != ''"> and owner_company = #{ownerCompany}</if>
+                <if test="subpackageCompany != null  and subpackageCompany != ''"> and subpackage_company = #{subpackageCompany}</if>
+                <if test="projectDescription != null  and projectDescription != ''"> and project_description = #{projectDescription}</if>
+                <if test="projectImageUrl != null  and projectImageUrl != ''"> and project_image_url = #{projectImageUrl}</if>
+                <if test="belongDeptId != null "> and belong_dept_id = #{belongDeptId}</if>
+                <if test="createTime != null "> and create_time = #{createTime}</if>
+            </where>
+
+        UNION
+        <!-- 第二个查询 -->
+
+            <include refid="selectUkProjectVo"/>
+            <where>
+                <if test="projectName != null  and projectName != ''"> and project_name like concat('%', #{projectName}, '%')</if>
+                <if test="projectCode != null  and projectCode != ''"> and project_code = #{projectCode}</if>
+                <if test="projectLeader != null "> and project_leader = #{projectLeader}</if>
+                <if test="projectArea != null  and projectArea != ''"> and project_area = #{projectArea}</if>
+                <if test="projectLocation != null  and projectLocation != ''"> and project_location = #{projectLocation}</if>
+                <if test="projectCoordinates != null  and projectCoordinates != ''"> and project_coordinates = #{projectCoordinates}</if>
+                <if test="projectType != null  and projectType != ''"> and project_type in  <foreach item="projectType" collection="projectType.split(',')" open="(" separator="," close=")">#{projectType}</foreach></if>
+                <if test="projectStage != null  and projectStage != ''"> and project_stage in <foreach item="projectStage" collection="projectStage.split(',')" open="(" separator="," close=")">#{projectStage}</foreach></if>
+                <if test="projectPlanStartTime != null "> and project_plan_start_time = #{projectPlanStartTime}</if>
+                <if test="projectPlanEndTime != null "> and project_plan_end_time = #{projectPlanEndTime}</if>
+                <if test="surveyCompany != null  and surveyCompany != ''"> and survey_company = #{surveyCompany}</if>
+                <if test="soilTestCompany != null  and soilTestCompany != ''"> and soil_test_company = #{soilTestCompany}</if>
+                <if test="ownerCompany != null  and ownerCompany != ''"> and owner_company = #{ownerCompany}</if>
+                <if test="subpackageCompany != null  and subpackageCompany != ''"> and subpackage_company = #{subpackageCompany}</if>
+                <if test="projectDescription != null  and projectDescription != ''"> and project_description = #{projectDescription}</if>
+                <if test="projectImageUrl != null  and projectImageUrl != ''"> and project_image_url = #{projectImageUrl}</if>
+                <if test="subDeptIds != null and subDeptIds != ''"> and belong_dept_id in (${subDeptIds})</if>
+                <if test="createTime != null "> and create_time = #{createTime}</if>
+            </where>
+
+    </select>
+
+
+</mapper>

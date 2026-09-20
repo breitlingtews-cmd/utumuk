@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkWaterLevelMapper">
+    
+    <resultMap type="ZkWaterLevel" id="ZkWaterLevelResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="groundwaterType"    column="groundwater_type"    />
+        <result property="groundwaterTemperature"    column="groundwater_temperature"    />
+        <result property="firstWaterLevel"    column="first_water_level"    />
+        <result property="stableWaterLevel"    column="stable_water_level"    />
+        <result property="firstWaterTime"    column="first_water_time"    />
+        <result property="stableWaterTime"    column="stable_water_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 通过钻孔ID查询水位记录 -->
+    <select id="selectZkWaterLevelByBoreholeId" resultMap="ZkWaterLevelResult">
+        SELECT *
+        FROM zk_water_level
+        WHERE borehole_id = #{boreholeId}
+    </select>
+
+    <!-- 插入新的水位记录 -->
+    <insert id="insertZkWaterLevel">
+        INSERT INTO zk_water_level (id,borehole_id, groundwater_type, groundwater_temperature,
+                                    first_water_level, stable_water_level, first_water_time,
+                                    stable_water_time, create_time)
+        VALUES (#{id},#{boreholeId}, #{groundwaterType}, #{groundwaterTemperature},
+                #{firstWaterLevel}, #{stableWaterLevel}, #{firstWaterTime},
+                #{stableWaterTime}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <!-- 更新水位记录 -->
+    <update id="updateZkWaterLevel">
+        UPDATE zk_water_level
+        SET borehole_id = #{boreholeId},
+            groundwater_type = #{groundwaterType},
+            groundwater_temperature = #{groundwaterTemperature},
+            first_water_level = #{firstWaterLevel},
+            stable_water_level = #{stableWaterLevel},
+            first_water_time = #{firstWaterTime},
+            stable_water_time = #{stableWaterTime},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 通过ID删除水位记录 -->
+    <delete id="deleteZkWaterLevelById">
+        DELETE FROM zk_water_level
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,295 @@
+# Spring配置
+spring:
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    active: @profiles.active@
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 1024MB
+      # 设置总上传的文件大小
+      max-request-size: 2048MB
+  mvc:
+    async:
+      # 请求30分钟超时
+      request-timeout: 1800000
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: true
+
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（默认30分钟）
+  expireTime: 10080
+## MyBatis配置
+#mybatis:
+#  # 搜索指定包别名
+#  typeAliasesPackage: com.utum.**.domain
+#  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+#  mapperLocations: classpath*:mapper/**/*Mapper.xml
+#  # 加载全局的配置文件
+#  configLocation: classpath:mybatis/mybatis-config.xml
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  #  config-location: classpath:mybatis/mybatis-config.xml
+  #实体扫描，多个package用逗号或者分号分隔
+  typeAliasesPackage: com.utum.**.domain
+  #  global-config:
+  #数据库相关配置
+  #    db-config:
+  #主键类型  AUTO:"数据库ID自增", INPUT:"用户输入ID", ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
+  #      id-type: AUTO
+  #      logic-delete-value: -1
+  #      logic-not-delete-value: 0
+  #    banner: false
+  #原生配置
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: postgresql
+  supportMethodsArguments: true
+  params: count=countSql
+  reasonable: false
+
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /dev-api
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# LibreOffice/JODConverter导出PDF配置
+office:
+  pdf:
+    # Office管理模式：local=由JODConverter在本机/容器内启动LibreOffice；external=连接外部已启动LibreOffice
+    manager-type: local
+    # external模式连接的LibreOffice主机名/IP
+    host-name: 127.0.0.1
+    # LibreOffice安装目录，为空时由JODConverter自动查找
+    office-home: C:/Program Files/LibreOffice
+    # LibreOffice用户配置模板目录，目录下必须包含user子目录；可用于固定字体替换、默认字体和区域设置
+    template-profile-dir: D:/libreoffice-pdf-profile
+    # LibreOffice监听端口
+    port-number: 2002
+    # 单个转换任务超时时间，单位毫秒
+    task-execution-timeout: 180000
+    # 等待转换队列超时时间，单位毫秒
+    task-queue-timeout: 60000
+    # external模式连接LibreOffice超时时间，单位毫秒
+    connect-timeout: 120000
+    # PDF导出只转换工作簿第一个Sheet；避免LibreOffice把模板残留Sheet2/Sheet3一起导出
+    single-sheet-enabled: true
+    # 是否复用已生成PDF；调试/优化LibreOffice导出效果时建议关闭，避免返回旧PDF
+    cache-enabled: false
+    # LibreOffice页脚兼容处理：只调整PDF导出使用的临时Excel，不修改原始成果文件和模板
+    footer-compat-enabled: true
+    # 页脚距离纸张底部，单位英寸；原模板约0.708，LibreOffice容易裁切，建议0.25-0.35
+    footer-margin: 0.30
+    # 页脚与底边距之间至少保留的距离，单位英寸，避免文字压到可打印区域边界
+    footer-min-gap: 0.25
+    # 页脚分页文字字体和字号
+    footer-font-name: 宋体
+    footer-font-size: 8
+    # POI读取带图片xlsx时的压缩比保护阈值；默认0.01容易误判高压缩图片，0.001仍保留保护且适配本成果表
+    poi-min-inflate-ratio: 0.001
+    # PDF导出后叠加机构签章；原始Excel和模板不被修改
+    stamp:
+      enabled: true
+      # 是否打印MA/CMA章；默认不打印，只打印检验检测专用章
+      ma-enabled: false
+      # 是否打印检验检测专用章
+      inspection-enabled: true
+      # first=只盖首页，all=每页都盖
+      page-mode: all
+      # 签章透明度，0=完全透明，1=完全不透明
+      opacity: 0.65
+      # 签章随机逆时针旋转角度范围
+      rotate-min-degree: 0
+      rotate-max-degree: 10
+      # 签章尺寸单位为 PDF point，1mm = 72 / 25.4 point ≈ 2.83465 point
+      # 目标打印尺寸：MA/CMA章高度27mm，检验检测专用章直径38mm。
+      # 当前打印链路约有89%缩放，配置按反向放大处理：MA/CMA约30.38mm≈86.11point；检验检测章约42.47mm≈120.38point。
+      layouts:
+        # 土工成果表模板1（template/土工成果表模版.xlsx）
+        geo-result-v1:
+          ma:
+            pdf-left: 20
+            pdf-top: 20
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 90
+            pdf-top: 30
+            pdf-height: 120.38
+        # 土工成果表模板2（template/土工成果表模版-2.xlsx）
+        geo-result-v2:
+          ma:
+            pdf-left: 20
+            pdf-top: 20
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 70
+            pdf-top: 30
+            pdf-height: 120.38
+        # 岩石单轴抗压-饱和模板（template/岩石-单轴抗压试验报告表——饱和.xls）
+        rock-uniaxial-saturated:
+          ma:
+            pdf-left: 40
+            pdf-top: 20
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 58
+            pdf-top: 32
+            pdf-height: 120.38
+        # 岩石单轴抗压-天然风干饱和模板（template/岩石-单轴抗压试验报告表——天然风干饱和.xls）
+        rock-uniaxial-natural-dried-saturated:
+          ma:
+            pdf-left: 30
+            pdf-top: 10
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 86
+            pdf-top: 30
+            pdf-height: 120.38
+        # 岩石单轴抗压-地铁模板（template/岩石-单轴抗压试验报告表——地铁.xls）
+        rock-uniaxial-subway:
+          ma:
+            pdf-left: 30
+            pdf-top: 10
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 86
+            pdf-top: 30
+            pdf-height: 120.38
+        # 岩石点荷载试验报告表（template/岩石-岩石点荷载试验报告表.xls）
+        rock-point-load:
+          ma:
+            pdf-left: 50
+            pdf-top: 5
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 100
+            pdf-top: 20
+            pdf-height: 120.38
+        # 水工-水腐蚀性分析报告（template/水工-水腐蚀性分析报告.xls）
+        water-corrosion:
+          ma:
+            pdf-left: 40
+            pdf-top: 30
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 58
+            pdf-top: 40
+            pdf-height: 120.38
+        # 水工-土中易溶盐分析报告（template/水工-土中易溶盐分析报告.xls）
+        soil-soluble-salt:
+          ma:
+            pdf-left: 40
+            pdf-top: 30
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 58
+            pdf-top: 20
+            pdf-height: 120.38
+
+        # 抗剪曲线、e-P/e-logP曲线PDF（人员签名由底部OCR定位）
+        curve-pdf:
+          ma:
+            pdf-left: 20
+            pdf-top: 20
+            pdf-height: 86.11
+          inspection:
+            pdf-right: 55
+            pdf-top: 20
+            pdf-height: 120.38
+
+# 曲线成果PDF导出增强配置。PaddleOCR/ONNX加载失败时自动跳过OCR，仅保留机构盖章。
+curve:
+  pdf:
+    ocr:
+      enabled: true
+      dpi: 300
+      bottom-ratio: 0.18
+      paddle:
+        # RapidOCR4j内置PP-OCRv4中文检测、方向分类和识别模型，无需安装外部OCR程序
+        text-score: 0.35
+        det-thresh: 0.25
+        box-thresh: 0.35
+        unclip-ratio: 1.6
+        max-side-len: 2000
+        threads: 2
+    sign:
+      enabled: true
+      # 签名从OCR姓名框的右边缘开始绘制，横向偏移表示与姓名之间的间距
+      height: 18
+      offset-x: 2
+      offset-y: 2
+
+
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8080
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+    connection-timeout: 1800000
+
+# 日志配置
+logging:
+  level:
+    com.utum: debug
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+# 短信
+sms:
+  url: https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1
+  appKey: a4h88Z8ruAvC0N2eM11PVd815Yp1
+  appSecret: QUkV9sxjfNJ98tEaFJigBr4dA1fc
+  sender: 8822062025671
+  templateId: 3ecfecc971d34ba49eefe0bc4c601669
+  signature: 武汉优土优木科技

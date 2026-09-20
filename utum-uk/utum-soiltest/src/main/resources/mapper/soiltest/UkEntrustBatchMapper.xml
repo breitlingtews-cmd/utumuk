@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.UkEntrustBatchMapper">
+    
+    <resultMap type="UkEntrustBatchVo" id="UkEntrustBatchResult">
+        <result property="id"    column="id"    />
+        <result property="entrustId"    column="entrust_id"    />
+        <result property="entrustDate"    column="entrust_date"    />
+        <result property="orderType"    column="order_type"    />
+        <result property="testBatchNumber"    column="test_batch_number"    />
+        <result property="testNumber"    column="test_number"    />
+        <result property="sampleNumber"    column="sample_number"    />
+        <result property="sampleCollectionDate"    column="sample_collection_date"    />
+        <result property="sampleDeliveryDate"    column="sample_delivery_date"    />
+        <result property="belongProjectId"    column="belong_project_id"    />
+    </resultMap>
+
+    <sql id="selectUkEntrustBatchVo">
+        select a.id, a.entrust_id, a.order_type, a.test_batch_number, a.test_number, a.sample_number, a.sample_collection_date, a.sample_delivery_date,a.belong_project_id , b.entrust_date from uk_entrust_batch a inner join uk_test_entrust b on a.entrust_id = b.id
+    </sql>
+
+    <select id="selectUkEntrustBatchList" parameterType="UkEntrustBatchVo" resultMap="UkEntrustBatchResult">
+        <include refid="selectUkEntrustBatchVo"/>
+        <where>
+            <if test="entrustId != null  and entrustId != ''"> and entrust_id = #{entrustId}</if>
+            <if test="orderType != null  and orderType != ''"> and order_type = #{orderType}</if>
+            <if test="testBatchNumber != null  and testBatchNumber != ''"> and test_batch_number = #{testBatchNumber}</if>
+            <if test="testNumber != null  and testNumber != ''"> and test_number = #{testNumber}</if>
+            <if test="sampleNumber != null  and sampleNumber != ''"> and sample_number = #{sampleNumber}</if>
+            <if test="sampleCollectionDate != null "> and sample_collection_date = #{sampleCollectionDate}</if>
+            <if test="sampleDeliveryDate != null "> and sample_delivery_date = #{sampleDeliveryDate}</if>
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+        </where>
+    </select>
+
+    <select id="selectTestNumbersByProjectId" resultType="String">
+        SELECT STRING_AGG(DISTINCT a.test_number, ',' ORDER BY a.test_number)
+        FROM uk_entrust_batch a
+        INNER JOIN uk_test_entrust b ON a.entrust_id = b.id
+        WHERE a.belong_project_id = #{projectId}
+          AND a.order_type = #{orderType}
+          AND a.test_number IS NOT NULL
+          AND a.test_number != ''
+    </select>
+    
+    <select id="selectUkEntrustBatchById" parameterType="String" resultMap="UkEntrustBatchResult">
+        <include refid="selectUkEntrustBatchVo"/>
+        where a.id = #{id}
+    </select>
+        
+    <insert id="insertUkEntrustBatch" parameterType="UkEntrustBatch">
+        insert into uk_entrust_batch
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="entrustId != null and entrustId != ''">entrust_id,</if>
+            <if test="orderType != null">order_type,</if>
+            <if test="testBatchNumber != null">test_batch_number,</if>
+            <if test="testNumber != null">test_number,</if>
+            <if test="sampleNumber != null">sample_number,</if>
+            <if test="sampleCollectionDate != null">sample_collection_date,</if>
+            <if test="sampleDeliveryDate != null">sample_delivery_date,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="entrustId != null and entrustId != ''">#{entrustId},</if>
+            <if test="orderType != null">#{orderType},</if>
+            <if test="testBatchNumber != null">#{testBatchNumber},</if>
+            <if test="testNumber != null">#{testNumber},</if>
+            <if test="sampleNumber != null">#{sampleNumber},</if>
+            <if test="sampleCollectionDate != null">#{sampleCollectionDate},</if>
+            <if test="sampleDeliveryDate != null">#{sampleDeliveryDate},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkEntrustBatch" parameterType="UkEntrustBatch">
+        update uk_entrust_batch
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="entrustId != null and entrustId != ''">entrust_id = #{entrustId},</if>
+            <if test="orderType != null">order_type = #{orderType},</if>
+            <if test="testBatchNumber != null">test_batch_number = #{testBatchNumber},</if>
+            <if test="testNumber != null">test_number = #{testNumber},</if>
+            <if test="sampleNumber != null">sample_number = #{sampleNumber},</if>
+            <if test="sampleCollectionDate != null">sample_collection_date = #{sampleCollectionDate},</if>
+            <if test="sampleDeliveryDate != null">sample_delivery_date = #{sampleDeliveryDate},</if>
+            <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkEntrustBatchById" parameterType="String">
+        delete from uk_entrust_batch where id = #{id}
+    </delete>
+
+    <delete id="deleteUkEntrustBatchByIds" parameterType="String">
+        delete from uk_entrust_batch where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByEntrustId" parameterType="String">
+        delete from uk_entrust_batch where entrust_id = #{entrustId}
+    </delete>
+
+    <!-- 根据 zk_sampling.id 查询关联的委托批次（无委托场景） -->
+    <select id="selectListBySamplingId" resultMap="UkEntrustBatchResult">
+        SELECT a.id, a.entrust_id, a.order_type, a.test_batch_number, a.test_number,
+               a.sample_number, a.sample_collection_date, a.sample_delivery_date,
+               a.belong_project_id, b.entrust_date
+        FROM uk_entrust_batch a
+        INNER JOIN uk_test_entrust b ON a.entrust_id = b.id
+        INNER JOIN zk_entrust_samping ze ON ze.entrust_id = a.entrust_id
+        WHERE ze.samping_id = #{samplingId}
+        ORDER BY b.entrust_date DESC
+    </select>
+</mapper>

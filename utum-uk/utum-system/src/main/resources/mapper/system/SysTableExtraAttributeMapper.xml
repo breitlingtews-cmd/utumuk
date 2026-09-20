@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.system.mapper.SysTableExtraAttributeMapper">
+    
+    <resultMap type="SysTableExtraAttribute" id="ExtraAttributeResult">
+        <result property="id"    column="id"    />
+        <result property="type"    column="type"    />
+        <result property="name"    column="name"    />
+        <result property="description"    column="description"    />
+    </resultMap>
+
+    <select id="selectExtraAttributeList" parameterType="ExtraTableAttributeBo" resultMap="ExtraAttributeResult">
+        select id, type, name, description from ${tableName}
+        <where>  
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+        </where>
+    </select>
+    
+    <select id="selectExtraAttributeById" parameterType="ExtraTableAttributeBo" resultMap="ExtraAttributeResult">
+        select id, type, name, description from ${tableName}
+        where id = #{id}
+    </select>
+        
+    <insert id="insertExtraAttribute" parameterType="ExtraTableAttributeBo">
+        insert into ${tableName}
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="description != null and description != ''">description,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="description != null and description != ''">#{description},</if>
+         </trim>
+    </insert>
+
+    <update id="updateExtraAttribute" parameterType="ExtraTableAttributeBo">
+        update ${tableName}
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteExtraAttributeById" parameterType="String">
+        delete from ${tableName} where id = #{id}
+    </delete>
+
+    <delete id="deleteExtraAttributeByIds" parameterType="ExtraAttributeDelBo">
+        delete from ${tableName} where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

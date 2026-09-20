@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.device.mapper.UkDrillingRigGroupMapper">
+    
+    <resultMap type="UkDrillingRigGroup" id="UkDrillingRigGroupResult">
+        <result property="id"    column="id"    />
+        <result property="belongProjectId"    column="belong_project_id"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="captain"    column="captain"    />
+        <result property="headcount"    column="headcount"    />
+        <result property="description"    column="description"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkDrillingRigGroupVo">
+        select id, belong_project_id, team_name, captain, headcount, description, create_time, update_time from uk_drilling_rig_group
+    </sql>
+
+    <select id="selectUkDrillingRigGroupList" parameterType="UkDrillingRigGroup" resultMap="UkDrillingRigGroupResult">
+        <include refid="selectUkDrillingRigGroupVo"/>
+        <where>  
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+            <if test="teamName != null  and teamName != ''"> and team_name like concat('%', #{teamName}, '%')</if>
+            <if test="captain != null  and captain != ''"> and captain = #{captain}</if>
+            <if test="headcount != null  and headcount != ''"> and headcount = #{headcount}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkDrillingRigGroupById" parameterType="String" resultMap="UkDrillingRigGroupResult">
+        <include refid="selectUkDrillingRigGroupVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkDrillingRigGroup" parameterType="UkDrillingRigGroupBo" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_drilling_rig_group
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="teamName != null">team_name,</if>
+            <if test="captain != null">captain,</if>
+            <if test="headcount != null">headcount,</if>
+            <if test="description != null">description,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="teamName != null">#{teamName},</if>
+            <if test="captain != null">#{captain},</if>
+            <if test="headcount != null">#{headcount},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+
+    <insert id="insertUkDrillingRigGroupEntity" parameterType="UkDrillingRigGroup" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_drilling_rig_group
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="teamName != null">team_name,</if>
+            <if test="captain != null">captain,</if>
+            <if test="headcount != null">headcount,</if>
+            <if test="description != null">description,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="teamName != null">#{teamName},</if>
+            <if test="captain != null">#{captain},</if>
+            <if test="headcount != null">#{headcount},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+
+
+    <update id="updateUkDrillingRigGroup" parameterType="UkDrillingRigGroup">
+        update uk_drilling_rig_group
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+            <if test="teamName != null">team_name = #{teamName},</if>
+            <if test="captain != null">captain = #{captain},</if>
+            <if test="headcount != null">headcount = #{headcount},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkDrillingRigGroupById" parameterType="String">
+        delete from uk_drilling_rig_group where id = #{id}
+    </delete>
+
+    <delete id="deleteUkDrillingRigGroupByIds" parameterType="String">
+        delete from uk_drilling_rig_group where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

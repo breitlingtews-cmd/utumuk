@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.20.6.final using JasperReports Library version 6.20.6-5c96b6aa8a39ac1dc6b6bea4b81168e16dd39231  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isFloatColumnFooter="true" uuid="a45a972a-4d7a-4de0-b206-13204db1abe5">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<style name="Table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.25" lineColor="#000000"/>
+			<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+			<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+			<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+			<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 1_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 1_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Table 1_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.25" lineColor="#000000"/>
+			<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+			<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+			<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+			<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="Dataset1" uuid="62c71213-12cb-4c1a-97a7-a50d7a8bb24e">
+		<field name="stratumCode" class="java.lang.String"/>
+		<field name="stratumTopDepth" class="java.lang.Double"/>
+		<field name="stratumBottomDepth" class="java.lang.Double"/>
+		<field name="geologicalOrigin" class="java.lang.String"/>
+		<field name="recoveryRatio" class="java.lang.String"/>
+		<field name="stratumName" class="java.lang.String"/>
+		<field name="fullDescription" class="java.lang.String"/>
+		<field name="samplingCode" class="java.lang.String"/>
+		<field name="samplingDepth" class="java.lang.String"/>
+		<field name="testDepth" class="java.lang.String"/>
+		<field name="totalBlowCount" class="java.lang.String"/>
+		<field name="geologicalAge" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="projectName" class="java.lang.String">
+		<parameterDescription><![CDATA[项目名称]]></parameterDescription>
+	</parameter>
+	<parameter name="boreholeCode" class="java.lang.String">
+		<parameterDescription><![CDATA[钻孔编号]]></parameterDescription>
+	</parameter>
+	<parameter name="openHoleTime" class="java.lang.String">
+		<parameterDescription><![CDATA[开孔时间（施工日期）]]></parameterDescription>
+	</parameter>
+	<parameter name="endHoleTime" class="java.lang.String">
+		<parameterDescription><![CDATA[终孔时间]]></parameterDescription>
+	</parameter>
+	<parameter name="firstWaterLevel" class="java.lang.Double">
+		<parameterDescription><![CDATA[初始水位]]></parameterDescription>
+	</parameter>
+	<parameter name="stableWaterLevel" class="java.lang.Double">
+		<parameterDescription><![CDATA[静止水位(稳定水位)]]></parameterDescription>
+	</parameter>
+	<parameter name="recordUser" class="java.lang.String">
+		<parameterDescription><![CDATA[记录员]]></parameterDescription>
+	</parameter>
+	<parameter name="checkUser" class="java.lang.String">
+		<parameterDescription><![CDATA[检查人]]></parameterDescription>
+	</parameter>
+	<parameter name="recordUserSign" class="java.lang.String">
+		<parameterDescription><![CDATA[记录人签名]]></parameterDescription>
+	</parameter>
+	<parameter name="checkUserSign" class="java.lang.String">
+		<parameterDescription><![CDATA[检查人人签名]]></parameterDescription>
+	</parameter>
+	<parameter name="drillCaptain" class="java.lang.String">
+		<parameterDescription><![CDATA[钻机队长]]></parameterDescription>
+	</parameter>
+	<parameter name="coordinateE" class="java.lang.Double">
+		<parameterDescription><![CDATA[孔口坐标X]]></parameterDescription>
+	</parameter>
+	<parameter name="coordinateN" class="java.lang.Double">
+		<parameterDescription><![CDATA[孔口坐标Y]]></parameterDescription>
+	</parameter>
+	<parameter name="holeDiameter" class="java.lang.Double">
+		<parameterDescription><![CDATA[孔口直径]]></parameterDescription>
+	</parameter>
+	<parameter name="boreDepth" class="java.lang.String">
+		<parameterDescription><![CDATA[终孔深度(使用设计深度)]]></parameterDescription>
+	</parameter>
+	<parameter name="altitude" class="java.lang.Double">
+		<parameterDescription><![CDATA[孔口标高(使用测量海拔)]]></parameterDescription>
+	</parameter>
+	<parameter name="measureTime" class="java.lang.String">
+		<parameterDescription><![CDATA[测量时间]]></parameterDescription>
+	</parameter>
+	<parameter name="projectCode" class="java.lang.String">
+		<parameterDescription><![CDATA[工程编号]]></parameterDescription>
+	</parameter>
+	<parameter name="stableWaterTime" class="java.lang.String">
+		<parameterDescription><![CDATA[稳定水位日期]]></parameterDescription>
+	</parameter>
+	<parameter name="mileage" class="java.lang.String">
+		<parameterDescription><![CDATA[里程]]></parameterDescription>
+	</parameter>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<field name="tableData" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="109" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<staticText>
+				<reportElement x="238" y="0" width="279" height="20" uuid="49c91acc-fc31-4476-bcc5-6be5bc646800"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="14"/>
+				</textElement>
+				<text><![CDATA[广东省建筑设计研究院集团股份有限公司]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="269" y="20" width="218" height="30" uuid="89e77ffb-8ddf-41a6-aa6e-7eb53b35b176"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="18"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[钻 孔 野 外 编 录 表]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="9" y="1" width="92" height="20" uuid="25434dbf-1e50-4649-a0c9-34a245566ede"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[IQRC7.5.104]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="8" y="21" width="62" height="15" uuid="c40e9acd-8a00-4224-9fb0-3c367488baa9"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[工程名称：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="8" y="38" width="62" height="15" uuid="9d7e7a94-f7bd-4fa4-872d-6f5da7838474"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[工程编号：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="8" y="89" width="62" height="15" uuid="17b84cac-aa29-4458-bd56-1d674009325d"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[施工日期:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="430" y="68" width="56" height="15" uuid="f1c1d613-b564-4274-b627-78d0603ee42c"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[初始水位:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="430" y="88" width="56" height="15" uuid="5b31f2db-42f0-444c-866e-760ed3b9390b"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[静止水位:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="686" y="24" width="59" height="15" uuid="46ce7b73-0708-44dd-9bff-f336c1695695"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[终孔深度:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="560" y="88" width="71" height="15" uuid="d24c1fdb-f773-4004-a37d-be48c2c3f819"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[测量日期:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="524" y="68" width="20" height="15" uuid="ae5f8f69-c72c-489c-90e7-ea8d2dbb53d0"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="524" y="88" width="20" height="15" uuid="2f490fe3-5caa-4b3f-b972-fbc42614d04a"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m,]]></text>
+			</staticText>
+			<textField textAdjust="ScaleFont" isBlankWhenNull="true">
+				<reportElement x="70" y="21" width="198" height="15" uuid="f59db5ee-7a9d-43c4-8f57-803a4d0687b3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{projectName}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="70" y="55" width="167" height="15" uuid="08d2dd0a-3666-422f-ad7d-c5b045dd7e1a"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{boreholeCode}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="490" y="67" width="32" height="15" uuid="efc7aa27-6173-4963-b587-c281303e4690"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{firstWaterLevel}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="490" y="87" width="32" height="15" uuid="0b877517-4f54-4b8c-9670-3ebb537a1a46"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{stableWaterLevel}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="776" y="24" width="20" height="15" uuid="f91e773a-2857-4e23-be56-50fb7a020954"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="8" y="55" width="62" height="15" uuid="950d38fe-6e13-4909-b15c-fcb90429faab"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[钻孔编号：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="8" y="72" width="140" height="15" uuid="aa2bd055-ed53-495c-a23c-e8eba16daeb1"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[钻孔直径（开孔/终孔）：Φ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="181" y="72" width="30" height="15" uuid="20ebda42-d183-4d45-bc99-9bb145e9dc36"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[mm]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="70" y="89" width="31" height="15" uuid="3e0369fd-34ec-418e-9f2e-14b68c7df62d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[自20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="124" y="89" width="18" height="15" uuid="6fdc0663-b973-46a5-83c6-9630099197a6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[年]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="158" y="89" width="17" height="15" uuid="54a5ae10-4c6e-4029-b3f8-50e9a280f11b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[月]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="193" y="89" width="31" height="15" uuid="a950ad8b-409f-4ad0-b298-cf465945c6f0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[日至20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="254" y="89" width="18" height="15" uuid="f1a227db-f4d6-4fbb-a1db-29e234ee901f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[年]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="288" y="89" width="17" height="15" uuid="a5aacdd2-bc79-4dc0-8fa9-43e8ebdd4169"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[月]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="321" y="89" width="17" height="15" uuid="387d4f28-2b92-4236-b35c-83d5e4dedd3f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[日]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="631" y="88" width="19" height="15" uuid="97b57f3a-dc96-446c-a80e-fb4f948c00fb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="667" y="88" width="18" height="15" uuid="db1c02ed-def3-4f07-b81a-35bc615b5ba4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[年]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="701" y="88" width="17" height="15" uuid="57695d91-1984-45a3-818b-5d9b70852aa2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[月]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="735" y="88" width="17" height="15" uuid="59fb54e0-d3f8-424b-8d25-bca69caec945"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[日]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="560" y="4" width="51" height="15" uuid="14a36dee-600f-4522-8b25-e1b72258547f"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[里程：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="560" y="24" width="69" height="15" uuid="b3cd75a4-6168-4e0e-8241-d4925d972124"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[孔口标高：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="666" y="24" width="20" height="15" uuid="2029e43e-3936-42b4-bfe3-2c4c420df688"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m，]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="560" y="44" width="69" height="15" uuid="3fe0756f-f13f-425c-87d5-e83e40a6ffdd"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[孔口坐标：]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="629" y="44" width="26" height="15" uuid="725cc85d-69b7-42ef-ba9a-b4034b3fb7b6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[X=]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="628" y="61" width="28" height="15" uuid="b8b60595-407b-4297-900d-54c1bfa2d5d2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[Y=]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="776" y="44" width="20" height="15" uuid="a4d90dc3-78fd-48a8-83f5-30d5a9c98fc5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="776" y="61" width="20" height="15" uuid="51e5ecb6-47b6-4e5e-91b4-1a3b83754080"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<text><![CDATA[m]]></text>
+			</staticText>
+			<textField textAdjust="ScaleFont" isBlankWhenNull="true">
+				<reportElement x="70" y="38" width="198" height="15" uuid="9ff6f92c-9f5b-4a09-be90-71832f863f25"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{projectCode}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="149" y="71" width="32" height="15" uuid="e7ce0fa2-bff6-4a23-9e84-9a07df234438"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{holeDiameter}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="629" y="23" width="37" height="15" uuid="ac5f9264-5d19-49e6-bbd6-208a54096fb5"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{altitude}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="745" y="23" width="31" height="15" uuid="55752158-6051-4bf8-ad83-fb5740e76480"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{boreDepth}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="657" y="43" width="110" height="15" uuid="3ee185b2-2eee-448e-8c2a-41c8210df3f5"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{coordinateE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="656" y="60" width="110" height="15" uuid="e10b245d-b17b-4bc8-bff1-ab10f5f9f233"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{coordinateN}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="611" y="3" width="110" height="15" uuid="8581d86c-15b9-44c2-90a1-f205c023fc74"/>
+				<box>
+					<bottomPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{mileage}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="101" y="90" width="22" height="15" uuid="3a97927e-e4da-4f2e-8c4c-437973fa4e06"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{openHoleTime} != null && $P{openHoleTime}.length() >= 4 ? $P{openHoleTime}.substring(2, 4) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="142" y="89" width="16" height="15" uuid="b0a8926a-b967-4aca-8ca4-82ddae4dea24"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{openHoleTime} != null && $P{openHoleTime}.length() >= 7 ? $P{openHoleTime}.substring(5, 7) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="175" y="89" width="18" height="15" uuid="66bd3948-8278-4f79-ae18-2d129a1f119e"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{openHoleTime} != null && $P{openHoleTime}.length() >= 10 ? $P{openHoleTime}.substring(8, 10) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="224" y="89" width="30" height="15" uuid="2198105d-71e8-46a8-86bf-b658217f884e"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{endHoleTime} != null && $P{endHoleTime}.length() >= 4 ? $P{endHoleTime}.substring(0, 4) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="272" y="89" width="16" height="15" uuid="de4d3b8a-940a-4e27-ac9c-1db7ea316646"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{endHoleTime} != null && $P{endHoleTime}.length() >= 7 ? $P{endHoleTime}.substring(5, 7) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="305" y="89" width="16" height="15" uuid="b5366193-13e4-4ec3-acfa-9fc9cf3ce14a"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{endHoleTime} != null && $P{endHoleTime}.length() >= 10 ? $P{endHoleTime}.substring(8, 10) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="650" y="88" width="14" height="15" uuid="544fa67d-3365-47da-bacf-911f2b35bc8f"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{stableWaterTime} != null && $P{stableWaterTime}.length() >= 4 ? $P{stableWaterTime}.substring(2, 4) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="685" y="88" width="16" height="15" uuid="86200492-8b5a-471e-bd9f-92f7994ef7f6"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{stableWaterTime} != null && $P{stableWaterTime}.length() >= 7 ? $P{stableWaterTime}.substring(5, 7) : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="718" y="88" width="17" height="15" uuid="f7e909cc-e200-4232-8602-62af522e6d17"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="宋体" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{stableWaterTime} != null && $P{stableWaterTime}.length() >= 10 ? $P{stableWaterTime}.substring(8, 10) : ""]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="390">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<frame>
+				<reportElement x="0" y="0" width="802" height="390" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="1.0" lineColor="#000000"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<componentElement>
+					<reportElement stretchType="ContainerHeight" isPrintRepeatedValues="false" x="0" y="0" width="802" height="390" isPrintInFirstWholeBand="true" uuid="46a33a40-9ca6-4b0b-b9bb-a5e46ea0e332">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+						<property name="com.jaspersoft.studio.table.style.table_header" value="Table 1_TH"/>
+						<property name="com.jaspersoft.studio.table.style.column_header" value="Table 1_CH"/>
+						<property name="com.jaspersoft.studio.table.style.detail" value="Table 1_TD"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+						<datasetRun subDataset="Dataset1" uuid="b80f4316-1045-41e2-8e17-5891cfb40b0a">
+							<dataSourceExpression><![CDATA[$F{tableData}]]></dataSourceExpression>
+						</datasetRun>
+						<jr:column width="50" uuid="2cceac8d-c3de-4e3f-b9ef-f8cc548954c4">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column1"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="50" height="60" uuid="10f5cb28-565d-41b6-b67a-d8773cd0df44"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="html">
+										<font fontName="宋体" size="8" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[土<br/>层<br/>编<br/>号<br/>]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="50" height="30" isPrintWhenDetailOverflows="true" uuid="6c97fb54-180f-4789-af9d-0c67dfa13863"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{stratumCode}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:columnGroup width="80" uuid="b29f9f36-322d-4dc6-b267-2fff00cf4887">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Columns [2]"/>
+							<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="80" height="30" uuid="5850b7fc-d816-475d-b5eb-5f6582d5cc73"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[孔深(m)]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:column width="39" uuid="bc095597-aa2b-4812-906e-5808afb64ffb">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column2"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="39" height="30" uuid="5b5bd24b-811e-4691-b4e0-e66b99cad7f3"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[自]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="39" height="30" isPrintWhenDetailOverflows="true" uuid="fc82a3e6-48a3-4781-b661-1a8ef80a4a1c"/>
+										<box>
+											<pen lineWidth="0.75"/>
+											<topPen lineWidth="0.0" lineStyle="Dashed" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{stratumTopDepth}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+							<jr:column width="41" uuid="188a3975-f733-494d-a9f3-df0af061f449">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column3"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="41" height="30" uuid="717e6815-24bb-4eb6-9a48-65d877bf94a5"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[至]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="41" height="30" isPrintWhenDetailOverflows="true" uuid="080052b2-cff3-41c8-a1aa-494ae7d582a3"/>
+										<box>
+											<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{stratumBottomDepth}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+						</jr:columnGroup>
+						<jr:column width="40" uuid="59d743e0-18c1-451c-86c6-b8fb75669b9b">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column4"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="40" height="60" uuid="bb437d8f-0cda-4ddf-b32b-8a3ac6c07c61"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+										<font fontName="宋体" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[地<br/>质<br/>时<br/>代]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="40" height="30" isPrintWhenDetailOverflows="true" uuid="e8a47a89-2396-427c-8795-b703a7c037c3"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{geologicalAge}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="36" uuid="759adeea-1ab8-422f-baf3-1ad4d9e7fd15">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column5"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="36" height="60" uuid="b4285d15-3c9d-4c5b-bf66-cbb4113e2116"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+										<font fontName="宋体" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[成<br/>因]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="36" height="30" isPrintWhenDetailOverflows="true" uuid="add8117c-b7ea-4260-8c9b-e32681aa132f"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{geologicalOrigin}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="34" uuid="f75315f9-fd78-43bc-846c-2328131c29eb">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column6"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="34" height="60" uuid="d4d7c10b-73e5-434b-93f5-7dc554f2ab73"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+										<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[取<br/>芯<br/>率<br/>%]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="34" height="30" isPrintWhenDetailOverflows="true" uuid="bc3200b0-dd83-4e52-9c2d-c9bb68f2d863"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{recoveryRatio}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="60" uuid="e4fcd90b-d4c9-4a1d-852c-87bf322f4609">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column7"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="60" height="60" uuid="472f87ec-4f86-457e-b1e5-2c624aa2e212"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+										<font fontName="宋体" pdfFontName="" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[地 层<br/>名 称]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="60" height="30" isPrintWhenDetailOverflows="true" uuid="53a1ce35-3098-4b05-912b-b5df28900455"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{stratumName}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="280" uuid="3c617e44-433a-45f5-833d-bcea8ff17944">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column8"/>
+							<jr:columnHeader style="Table 1_CH" height="60" rowSpan="2">
+								<staticText>
+									<reportElement x="0" y="0" width="280" height="60" uuid="b1e4b817-2231-495e-a1bd-20f9963da37c"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+										<font fontName="宋体" size="10" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[地     层     描     述<br/>(颜色、温度、状态、密度、成分及其他)]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="Table 1_TD" height="30">
+								<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="280" height="30" isPrintWhenDetailOverflows="true" uuid="1e769843-3eb9-41ee-8503-b99511b0f4ca"/>
+									<box>
+										<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+										<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+										<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+									<textElement textAlignment="Left" verticalAlignment="Middle">
+										<font fontName="宋体" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{fullDescription}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:columnGroup width="120" uuid="f35f8f6f-f1fa-4911-b599-5448b1cfce92">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Columns [2]"/>
+							<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="120" height="30" uuid="7d8232cf-dd0f-4fd9-a1cc-896c03320622"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[取（岩水）土样]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:column width="53" uuid="e23d246a-edab-4046-bd6f-833ab02124b1">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column9"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="53" height="30" uuid="9699265a-d8be-473b-b0d2-1a13bd47dca7"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[编号]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="53" height="30" isPrintWhenDetailOverflows="true" uuid="b309089b-b8a3-4f06-b266-e65db8f8c336"/>
+										<box>
+											<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{samplingCode}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+							<jr:column width="67" uuid="1c249de8-3970-4231-a47e-e6cf64b5dedb">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column10"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="67" height="30" uuid="308de81d-2283-4197-8e9e-09f8f35b6845"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+											<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[深度(m)<br/>(自)    (至)]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="67" height="30" isPrintWhenDetailOverflows="true" uuid="ba2f98d9-a462-44e9-87df-0a67cfdd4ddd"/>
+										<box>
+											<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{samplingDepth}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+						</jr:columnGroup>
+						<jr:columnGroup width="102" uuid="14ec70da-1670-436d-80e5-00ca02ccb041">
+							<property name="com.jaspersoft.studio.components.table.model.column.name" value="Columns [2]"/>
+							<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="102" height="30" uuid="c719beb2-8f9e-45a4-b7a7-c444cdc98ccc"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="宋体" pdfEncoding="Identity-H"/>
+									</textElement>
+									<text><![CDATA[标准贯入试验]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:column width="56" uuid="7ac43015-dc52-4bee-b76c-f7e489e09799">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column11"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="56" height="30" uuid="cd1ef5af-2f97-4d24-88b7-d7528c8f8172"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+											<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[深度(m)<br/>(自)    (至)]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="56" height="30" isPrintWhenDetailOverflows="true" uuid="54403732-d508-4d6d-b611-b17efb3414ca"/>
+										<box>
+											<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{testDepth}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+							<jr:column width="46" uuid="c563c812-72c0-4c06-9fb0-266c1bd736f9">
+								<property name="com.jaspersoft.studio.components.table.model.column.name" value="Column12"/>
+								<jr:columnHeader style="Table 1_CH" height="30" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="46" height="30" uuid="1546f79b-9ab4-4557-a5a7-dd874be046e2"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="宋体" pdfEncoding="Identity-H"/>
+										</textElement>
+										<text><![CDATA[击数]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="Table 1_TD" height="30">
+									<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+										<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="46" height="30" isPrintWhenDetailOverflows="true" uuid="5a66d1a8-f846-451a-981e-44ed367cd51f"/>
+										<box>
+											<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+											<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+											<bottomPen lineWidth="0.75" lineStyle="Dashed" lineColor="#000000"/>
+											<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+										</box>
+										<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+											<font fontName="宋体" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{totalBlowCount}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+						</jr:columnGroup>
+					</jr:table>
+				</componentElement>
+			</frame>
+		</band>
+	</detail>
+	<columnFooter>
+		<band>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="51" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<line>
+				<reportElement x="0" y="0" width="802" height="1" uuid="b3c4d5e6-f7a8-9012-bcde-f12345678901"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="8" y="19" width="50" height="15" uuid="32fed4d3-803e-461a-b102-706e9a56cedb"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9"/>
+				</textElement>
+				<text><![CDATA[编 录 人:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="58" y="19" width="66" height="15" uuid="5c320637-5f48-4cce-be90-fb1b91ace747"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{recordUser}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="342" y="19" width="47" height="15" uuid="3a019957-b19c-4108-8d75-565efe178724"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9"/>
+				</textElement>
+				<text><![CDATA[检 查 人:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="389" y="19" width="66" height="15" uuid="c6ca865f-7b4d-4a48-aad9-ee643ddf71bf"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{checkUser}]]></textFieldExpression>
+			</textField>
+			<image rotation="None">
+				<reportElement x="124" y="4" width="69" height="40" uuid="348a35af-8ce7-4a1b-931e-65bfea259706"/>
+				<imageExpression><![CDATA[$P{recordUserSign}]]></imageExpression>
+			</image>
+			<image rotation="None">
+				<reportElement x="456" y="5" width="69" height="40" uuid="46c3b6bb-e7a3-407e-abb5-5d6536f92215"/>
+				<imageExpression><![CDATA[$P{checkUserSign}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="693" y="11" width="63" height="30" uuid="4e823b8b-dd75-4088-bba6-014f793b0b0b"/>
+				<textElement textAlignment="Right">
+					<font fontName="宋体" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["第 " + $V{PAGE_NUMBER} +"页"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="758" y="11" width="58" height="30" uuid="a8fe08b3-cace-4c4b-9abe-37beca3700f3"/>
+				<textElement textAlignment="Left">
+					<font fontName="宋体" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" /共 " + $V{PAGE_NUMBER}+"页"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="50" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<staticText>
+				<reportElement x="8" y="18" width="50" height="15" uuid="32fed4d3-803e-461a-b102-706e9a56cedb"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9"/>
+				</textElement>
+				<text><![CDATA[编 录 人:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="58" y="18" width="66" height="15" uuid="5c320637-5f48-4cce-be90-fb1b91ace747"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{recordUser}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="342" y="19" width="47" height="15" uuid="3a019957-b19c-4108-8d75-565efe178724"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9"/>
+				</textElement>
+				<text><![CDATA[检 查 人:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="389" y="19" width="66" height="15" uuid="c6ca865f-7b4d-4a48-aad9-ee643ddf71bf"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="宋体" size="9" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{checkUser}]]></textFieldExpression>
+			</textField>
+			<image rotation="None">
+				<reportElement x="124" y="4" width="69" height="40" uuid="348a35af-8ce7-4a1b-931e-65bfea259706"/>
+				<imageExpression><![CDATA[$P{recordUserSign}]]></imageExpression>
+			</image>
+			<image rotation="None">
+				<reportElement x="456" y="5" width="69" height="40" uuid="46c3b6bb-e7a3-407e-abb5-5d6536f92215"/>
+				<imageExpression><![CDATA[$P{checkUserSign}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="693" y="11" width="63" height="30" uuid="4e823b8b-dd75-4088-bba6-014f793b0b0b"/>
+				<textElement textAlignment="Right">
+					<font fontName="宋体" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["第 " + $V{PAGE_NUMBER} +"页"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="758" y="11" width="58" height="30" uuid="a8fe08b3-cace-4c4b-9abe-37beca3700f3"/>
+				<textElement textAlignment="Left">
+					<font fontName="宋体" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" /共 " + $V{PAGE_NUMBER}+"页"]]></textFieldExpression>
+			</textField>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</summary>
+</jasperReport>

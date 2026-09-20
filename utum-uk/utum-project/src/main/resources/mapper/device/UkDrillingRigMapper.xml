@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.device.mapper.UkDrillingRigMapper">
+    
+    <resultMap type="UkDrillingRig" id="UkDrillingRigResult">
+        <result property="id"    column="id"    />
+        <result property="belongProjectId"    column="belong_project_id"    />
+        <result property="drillingRigCode"    column="drilling_rig_code"    />
+        <result property="drillingRigType"    column="drilling_rig_type"    />
+        <result property="drillingRigModel"    column="drilling_rig_model"    />
+        <result property="drillingRigHeight"    column="drilling_rig_height"    />
+        <result property="belongDrillingGroupId"    column="belong_drilling_group_id"    />
+        <result property="drillingRigCaptain"    column="drilling_rig_captain"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkDrillingRigVo">
+        select id, belong_project_id, drilling_rig_code, drilling_rig_type, drilling_rig_model, drilling_rig_height, belong_drilling_group_id, drilling_rig_captain, create_time, update_time from uk_drilling_rig
+    </sql>
+
+    <select id="selectUkDrillingRigList" parameterType="UkDrillingRigQueryBo" resultMap="UkDrillingRigResult">
+        <include refid="selectUkDrillingRigVo"/>
+        <where>  
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+            <if test="drillingRigCode != null  and drillingRigCode != ''"> and drilling_rig_code = #{drillingRigCode}</if>
+            <if test="drillingRigType != null  and drillingRigType != ''"> and drilling_rig_type = #{drillingRigType}</if>
+            <if test="drillingRigModel != null  and drillingRigModel != ''"> and drilling_rig_model = #{drillingRigModel}</if>
+            <if test="drillingRigHeight != null  and drillingRigHeight != ''"> and drilling_rig_height = #{drillingRigHeight}</if>
+            <if test="belongDrillingGroupId != null  and belongDrillingGroupId != ''"> and belong_drilling_group_id = #{belongDrillingGroupId}</if>
+            <if test="drillingRigCaptain != null  and drillingRigCaptain != ''"> and drilling_rig_captain = #{drillingRigCaptain}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkDrillingRigById" parameterType="String" resultMap="UkDrillingRigResult">
+        <include refid="selectUkDrillingRigVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkDrillingRig" parameterType="UkDrillingRigBo" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_drilling_rig
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="drillingRigCode != null">drilling_rig_code,</if>
+            <if test="drillingRigType != null">drilling_rig_type,</if>
+            <if test="drillingRigModel != null">drilling_rig_model,</if>
+            <if test="drillingRigHeight != null">drilling_rig_height,</if>
+            <if test="belongDrillingGroupId != null">belong_drilling_group_id,</if>
+            <if test="drillingRigCaptain != null">drilling_rig_captain,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="drillingRigCode != null">#{drillingRigCode},</if>
+            <if test="drillingRigType != null">#{drillingRigType},</if>
+            <if test="drillingRigModel != null">#{drillingRigModel},</if>
+            <if test="drillingRigHeight != null">#{drillingRigHeight},</if>
+            <if test="belongDrillingGroupId != null">#{belongDrillingGroupId},</if>
+            <if test="drillingRigCaptain != null">#{drillingRigCaptain},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertUkDrillingRigEntity" parameterType="UkDrillingRig" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_drilling_rig
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="drillingRigCode != null">drilling_rig_code,</if>
+            <if test="drillingRigType != null">drilling_rig_type,</if>
+            <if test="drillingRigModel != null">drilling_rig_model,</if>
+            <if test="drillingRigHeight != null">drilling_rig_height,</if>
+            <if test="belongDrillingGroupId != null">belong_drilling_group_id,</if>
+            <if test="drillingRigCaptain != null">drilling_rig_captain,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="drillingRigCode != null">#{drillingRigCode},</if>
+            <if test="drillingRigType != null">#{drillingRigType},</if>
+            <if test="drillingRigModel != null">#{drillingRigModel},</if>
+            <if test="drillingRigHeight != null">#{drillingRigHeight},</if>
+            <if test="belongDrillingGroupId != null">#{belongDrillingGroupId},</if>
+            <if test="drillingRigCaptain != null">#{drillingRigCaptain},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+
+
+    <update id="updateUkDrillingRig" parameterType="UkDrillingRigBo">
+        update uk_drilling_rig
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+            <if test="drillingRigCode != null">drilling_rig_code = #{drillingRigCode},</if>
+            <if test="drillingRigType != null">drilling_rig_type = #{drillingRigType},</if>
+            <if test="drillingRigModel != null">drilling_rig_model = #{drillingRigModel},</if>
+            <if test="drillingRigHeight != null">drilling_rig_height = #{drillingRigHeight},</if>
+            <if test="belongDrillingGroupId != null">belong_drilling_group_id= #{belongDrillingGroupId},</if>
+            <if test="drillingRigCaptain != null">drilling_rig_captain = #{drillingRigCaptain},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkDrillingRigById" parameterType="String">
+        delete from uk_drilling_rig where id = #{id}
+    </delete>
+
+    <delete id="deleteUkDrillingRigByIds" parameterType="String">
+        delete from uk_drilling_rig where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteUkDrillingRigByGroupId" parameterType="String">
+        delete from uk_drilling_rig where belong_drilling_group_id = #{id}
+    </delete>
+
+
+    <select id="findAllLikeDrillingRigCode"  resultMap="UkDrillingRigResult">
+        <include refid="selectUkDrillingRigVo"/>
+        <where>
+            <if test="ukDrillingRig.belongProjectId != null "> and belong_project_id = #{ukDrillingRig.belongProjectId}</if>
+            <if test="ukDrillingRig.drillingRigCode != null  and ukDrillingRig.drillingRigCode != ''"> AND LOWER(drilling_rig_code) LIKE CONCAT('%', LOWER(#{ukDrillingRig.drillingRigCode}), '%')</if>
+            <if test="ukDrillingRig.drillingRigType != null  and ukDrillingRig.drillingRigType != ''"> and drilling_rig_type = #{ukDrillingRig.drillingRigType}</if>
+            <if test="ukDrillingRig.drillingRigModel != null  and ukDrillingRig.drillingRigModel != ''"> and drilling_rig_model = #{ukDrillingRig.drillingRigModel}</if>
+            <if test="ukDrillingRig.drillingRigHeight != null  and ukDrillingRig.drillingRigHeight != ''"> and drilling_rig_height = #{ukDrillingRig.drillingRigHeight}</if>
+            <if test="ukDrillingRig.belongDrillingGroupId != null  and ukDrillingRig.belongDrillingGroupId != ''"> and belong_drilling_group_id = #{ukDrillingRig.belongDrillingGroupId}</if>
+            <if test="ukDrillingRig.drillingRigCaptain != null  and ukDrillingRig.drillingRigCaptain != ''"> and drilling_rig_captain = #{ukDrillingRig.drillingRigCaptain}</if>
+        </where>
+    </select>
+
+
+</mapper>

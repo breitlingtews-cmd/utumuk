@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168" viewBox="0 0 42 42">
+  <defs>
+    <linearGradient id="background" x1="9" y1="0" x2="33" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#60D6B4"/>
+      <stop offset="1" stop-color="#30BA91"/>
+    </linearGradient>
+  </defs>
+  <circle cx="21" cy="21" r="21" fill="url(#background)"/>
+  <!-- Adapted from Lucide file-check-corner; see LICENSE.txt. -->
+  <g transform="translate(7 7) scale(1.166667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
+    <path d="M8 12h7M8 16h4"/>
+    <path d="m14 20 2 2 4-4"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="@android:style/Theme.Light.NoTitleBar">
+    </style>
+    <style name="Theme.AppCompat.NoActionBar" parent="@android:style/Theme.Light.NoTitleBar">
+
+    </style>
+
+</resources>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>utum</artifactId>
+        <groupId>com.utum</groupId>
+        <version>3.8.7</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>utum-transfer</artifactId>
+
+    <description>
+        优勘数据导入导出
+    </description>
+
+    <dependencies>
+        <!-- 通用工具-->
+
+        <!-- 钻孔模块-->
+        <dependency>
+            <groupId>com.utum</groupId>
+            <artifactId>utum-borehole</artifactId>
+        </dependency>
+
+        <!-- 土工试验模块 -->
+        <dependency>
+            <groupId>com.utum</groupId>
+            <artifactId>utum-soiltest</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.utum</groupId>
+            <artifactId>utum-inside</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.utum</groupId>
+            <artifactId>utum-stratum</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>net.sf.ucanaccess</groupId>
+            <artifactId>ucanaccess</artifactId>
+            <version>5.0.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>1.9.4</version>
+        </dependency>
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>5.7.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <!--hutool 工具包-->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+            <version>5.4.0</version>
+        </dependency>
+
+
+
+
+    </dependencies>
+
+</project>

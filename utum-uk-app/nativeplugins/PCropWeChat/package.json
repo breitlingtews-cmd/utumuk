@@ -1,0 +1,26 @@
+{
+	"name": "企业微信",
+	"id": "PCropWeChat",
+	"version": "1.0.0",
+	"description": "企业微信SDK",
+	"_dp_type":"nativeplugin",
+	"_dp_nativeplugin":{ 
+		"ios": {	
+			"plugins": [	
+				{
+					"type": "module",
+					"name": "PCropWeChat-PCropWeChatModule",
+					"class": "PCropWeChatModule"
+				}
+			],
+            "hooksClass": "CropWeChat",
+			"integrateType": "library",
+			"embedFrameworks": [
+			],
+			"privacies": [
+				
+			],
+			"deploymentTarget": "12.0"
+		}
+	}
+}

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.GeoReportHeaderConfigMapper">
+
+    <resultMap type="GeoReportHeaderConfig" id="GeoReportHeaderConfigResult">
+        <result property="id" column="id" />
+        <result property="projectId" column="project_id" />
+        <result property="sampleId" column="sample_id" />
+        <result property="businessType" column="business_type" />
+        <result property="entrustingOrganization" column="entrusting_organization" />
+        <result property="projectName" column="project_name" />
+        <result property="testNumber" column="test_number" />
+        <result property="reportDate" column="report_date" />
+        <result property="submitDate" column="submit_date" />
+        <result property="testDate" column="test_date" />
+        <result property="sampleNumber" column="sample_number" />
+        <result property="boreholeCode" column="borehole_code" />
+        <result property="sampleSource" column="sample_source" />
+        <result property="sampleDepth" column="sample_depth" />
+        <result property="executionStandard" column="execution_standard" />
+        <result property="instrumentChecked" column="instrument_checked" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectGeoReportHeaderConfigVo">
+        select id, project_id, sample_id, business_type, entrusting_organization, project_name,
+               test_number, report_date, submit_date, test_date, sample_number, borehole_code,
+               sample_source, sample_depth, execution_standard, instrument_checked,
+               create_by, create_time, update_by, update_time, remark
+        from geo_report_header_config
+    </sql>
+
+    <select id="selectByProjectAndBusinessType" resultMap="GeoReportHeaderConfigResult">
+        <include refid="selectGeoReportHeaderConfigVo"/>
+        where project_id = #{projectId}
+          and business_type = #{businessType}
+    </select>
+
+    <select id="selectBySampleAndBusinessType" resultMap="GeoReportHeaderConfigResult">
+        <include refid="selectGeoReportHeaderConfigVo"/>
+        where sample_id = #{sampleId}
+          and business_type = #{businessType}
+    </select>
+
+    <insert id="insertGeoReportHeaderConfig" parameterType="GeoReportHeaderConfig">
+        insert into geo_report_header_config (
+            id, project_id, sample_id, business_type, entrusting_organization, project_name,
+            test_number, report_date, submit_date, test_date, sample_number, borehole_code,
+            sample_source, sample_depth, execution_standard, instrument_checked,
+            create_by, create_time, update_by, update_time, remark
+        ) values (
+            #{id}, #{projectId}, #{sampleId}, #{businessType}, #{entrustingOrganization}, #{projectName},
+            #{testNumber}, #{reportDate}, #{submitDate}, #{testDate}, #{sampleNumber}, #{boreholeCode},
+            #{sampleSource}, #{sampleDepth}, #{executionStandard}, #{instrumentChecked},
+            #{createBy}, now(), #{updateBy}, now(), #{remark}
+        )
+    </insert>
+
+    <update id="updateGeoReportHeaderConfig" parameterType="GeoReportHeaderConfig">
+        update geo_report_header_config
+        set entrusting_organization = #{entrustingOrganization},
+            project_name = #{projectName},
+            test_number = #{testNumber},
+            report_date = #{reportDate},
+            submit_date = #{submitDate},
+            test_date = #{testDate},
+            sample_number = #{sampleNumber},
+            borehole_code = #{boreholeCode},
+            sample_source = #{sampleSource},
+            sample_depth = #{sampleDepth},
+            execution_standard = #{executionStandard},
+            instrument_checked = #{instrumentChecked},
+            update_by = #{updateBy},
+            update_time = now(),
+            remark = #{remark}
+        where id = #{id}
+    </update>
+</mapper>

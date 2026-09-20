@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.transfer.mapper.TemplateMapper">
+    <select id="selectSingle" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT ${field}
+        FROM ${table}
+        WHERE ${condition} LIMIT 1
+    </select>
+
+    <select id="selectMap" resultType="java.util.HashMap">
+        ${pre}
+        SELECT
+        <foreach collection="fieldList" item="pel" separator=",">
+            ${pel}
+        </foreach>
+        FROM
+        ${conditionF}
+        WHERE
+        ${conditionW}
+    </select>
+
+
+</mapper>

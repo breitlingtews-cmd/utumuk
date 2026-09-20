@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168" viewBox="0 0 42 42">
+  <defs>
+    <linearGradient id="background" x1="9" y1="0" x2="33" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DB5FF"/>
+      <stop offset="1" stop-color="#5897F5"/>
+    </linearGradient>
+  </defs>
+  <circle cx="21" cy="21" r="21" fill="url(#background)"/>
+  <!-- Adapted from Lucide users-round; see LICENSE.txt. -->
+  <g transform="translate(7 6.5) scale(1.166667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 21a8 8 0 0 0-16 0"/>
+    <circle cx="10" cy="8" r="5"/>
+    <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>
+  </g>
+</svg>

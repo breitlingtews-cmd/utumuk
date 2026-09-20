@@ -1,0 +1,12 @@
+企业微信安卓授权配置信息：
+签名:cf7a04816d0512e5afced605aa6a062c
+应用包名:cn.utum.gdadri
+模式:wwauth20e548e69d0f4575000347
+苹果端授权配置信息：
+模式:wwauth20e548e69d0f4575000347
+Bundle ID:com.sungrowplant.zndk
+
+主要配置信息:
+appid/cropid :wx20e548e69d0f4575
+corpsecret:Jf0Bqh8vbGuh1ZN_XZU4wrDULGb24x2dHRD6pGYSN4Q
+agentid:1000347

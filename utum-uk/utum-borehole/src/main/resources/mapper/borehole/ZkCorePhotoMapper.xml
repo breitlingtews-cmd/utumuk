@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkCorePhotoMapper">
+    
+    <resultMap type="ZkCorePhoto" id="ZkCorePhotoResult">
+        <result property="id"    column="id"    />
+        <result property="images"    column="images"    />
+        <result property="imageType"    column="image_type"    />
+        <result property="targetUrl"    column="target_url"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="sort"    column="sort"    />
+        <result property="startDepth"    column="start_depth"    />
+        <result property="endDepth"    column="end_depth"    />
+        <result property="count"    column="count"    />
+        <result property="description"    column="description"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectZkCorePhotoVo">
+        select id, images,image_type, target_url, borehole_id, sort, start_depth, end_depth, count, description, create_time, update_time from zk_core_photo
+    </sql>
+
+    <select id="selectZkCorePhotoList" parameterType="ZkCorePhoto" resultMap="ZkCorePhotoResult">
+        <include refid="selectZkCorePhotoVo"/>
+        <where>  
+            <if test="images != null  and images != ''"> and images = #{images}</if>
+            <if test="imageType != null  and imageType != ''"> and image_type = #{imageType}</if>
+            <if test="targetUrl != null  and targetUrl != ''"> and target_url = #{targetUrl}</if>
+            <if test="boreholeId != null  and boreholeId != ''"> and borehole_id = #{boreholeId}</if>
+            <if test="sort != null "> and sort = #{sort}</if>
+            <if test="startDepth != null  and startDepth != ''"> and start_depth = #{startDepth}</if>
+            <if test="endDepth != null  and endDepth != ''"> and end_depth = #{endDepth}</if>
+            <if test="count != null "> and count = #{count}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+        </where>
+
+        ORDER BY sort
+    </select>
+    
+    <select id="selectZkCorePhotoById" parameterType="String" resultMap="ZkCorePhotoResult">
+        <include refid="selectZkCorePhotoVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertZkCorePhoto" parameterType="ZkCorePhoto">
+        insert into zk_core_photo
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="images != null">images,</if>
+            <if test="imageType != null">image_type,</if>
+            <if test="targetUrl != null">target_url,</if>
+            <if test="boreholeId != null">borehole_id,</if>
+            <if test="sort != null">sort,</if>
+            <if test="startDepth != null">start_depth,</if>
+            <if test="endDepth != null">end_depth,</if>
+            <if test="count != null">count,</if>
+            <if test="description != null">description,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="images != null">#{images},</if>
+            <if test="imageType != null">#{imageType},</if>
+            <if test="targetUrl != null">#{targetUrl},</if>
+            <if test="boreholeId != null">#{boreholeId},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="startDepth != null">#{startDepth},</if>
+            <if test="endDepth != null">#{endDepth},</if>
+            <if test="count != null">#{count},</if>
+            <if test="description != null">#{description},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateZkCorePhoto" parameterType="ZkCorePhoto">
+        update zk_core_photo
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="images != null">images = #{images},</if>
+            <if test="imageType != null">image_type = #{imageType},</if>
+            <if test="targetUrl != null">target_url = #{targetUrl},</if>
+            <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="startDepth != null">start_depth = #{startDepth},</if>
+            <if test="endDepth != null">end_depth = #{endDepth},</if>
+            <if test="count != null">count = #{count},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteZkCorePhotoById" parameterType="String">
+        delete from zk_core_photo where id = #{id}
+    </delete>
+
+    <delete id="deleteZkCorePhotoByIds" parameterType="String">
+        delete from zk_core_photo where id in 
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

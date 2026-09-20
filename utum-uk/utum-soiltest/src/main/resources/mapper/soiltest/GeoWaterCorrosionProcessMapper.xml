@@ -1,0 +1,896 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.GeoWaterCorrosionProcessMapper">
+    
+    <resultMap type="GeoWaterCorrosionProcess" id="GeoWaterCorrosionProcessResult">
+        <result property="id" column="id" />
+        <result property="projectId" column="project_id" />
+        <result property="entrustId" column="entrust_id" />
+        <result property="batchId" column="batch_id" />
+        <result property="sampleId" column="sample_id" />
+        <result property="sampleNo" column="sample_no" />
+        <result property="hco3PhenolDilutionFactor" column="hco3_phenol_dilution_factor" />
+        <result property="hco3MethylDilutionFactor" column="hco3_methyl_dilution_factor" />
+        <result property="co2FreeDilutionFactor" column="co2_free_dilution_factor" />
+        <result property="clDilutionFactor" column="cl_dilution_factor" />
+        <result property="totalAlkaliDilutionFactor" column="total_alkali_dilution_factor" />
+        <result property="caDilutionFactor" column="ca_dilution_factor" />
+        <result property="mgDilutionFactor" column="mg_dilution_factor" />
+        <result property="so4DilutionFactor" column="so4_dilution_factor" />
+        <result property="co2CorrDilutionFactor" column="co2_corr_dilution_factor" />
+        <result property="nh4DilutionFactor" column="nh4_dilution_factor" />
+        <result property="ohDilutionFactor" column="oh_dilution_factor" />
+        <result property="co3DilutionFactor" column="co3_dilution_factor" />
+        <result property="phTemperature" column="ph_temperature" />
+        <result property="phValue" column="ph_value" />
+        <result property="hco3PhenolInitA" column="hco3_phenol_init_a" />
+        <result property="hco3PhenolFinalA" column="hco3_phenol_final_a" />
+        <result property="hco3PhenolInitB" column="hco3_phenol_init_b" />
+        <result property="hco3PhenolFinalB" column="hco3_phenol_final_b" />
+        <result property="hco3PhenolBlankInit" column="hco3_phenol_blank_init" />
+        <result property="hco3PhenolBlankFinal" column="hco3_phenol_blank_final" />
+        <result property="hco3PhenolMolar" column="hco3_phenol_molar" />
+        <result property="hco3PhenolEquiv" column="hco3_phenol_equiv" />
+        <result property="hco3PhenolDiffVAvg" column="hco3_phenol_diff_v_avg" />
+        <result property="hco3MethylInitA" column="hco3_methyl_init_a" />
+        <result property="hco3MethylFinalA" column="hco3_methyl_final_a" />
+        <result property="hco3MethylInitB" column="hco3_methyl_init_b" />
+        <result property="hco3MethylFinalB" column="hco3_methyl_final_b" />
+        <result property="hco3MethylBlankInit" column="hco3_methyl_blank_init" />
+        <result property="hco3MethylBlankFinal" column="hco3_methyl_blank_final" />
+        <result property="hco3MethylMolar" column="hco3_methyl_molar" />
+        <result property="hco3MethylEquiv" column="hco3_methyl_equiv" />
+        <result property="hco3MethylDiffVAvg" column="hco3_methyl_diff_v_avg" />
+        <result property="co2FreeInitA" column="co2_free_init_a" />
+        <result property="co2FreeFinalA" column="co2_free_final_a" />
+        <result property="co2FreeInitB" column="co2_free_init_b" />
+        <result property="co2FreeFinalB" column="co2_free_final_b" />
+        <result property="co2FreeBlankInit" column="co2_free_blank_init" />
+        <result property="co2FreeBlankFinal" column="co2_free_blank_final" />
+        <result property="co2FreeMolar" column="co2_free_molar" />
+        <result property="co2FreeEquiv" column="co2_free_equiv" />
+        <result property="co2FreeDiffVAvg" column="co2_free_diff_v_avg" />
+        <result property="clInitA" column="cl_init_a" />
+        <result property="clFinalA" column="cl_final_a" />
+        <result property="clInitB" column="cl_init_b" />
+        <result property="clFinalB" column="cl_final_b" />
+        <result property="clBlankInit" column="cl_blank_init" />
+        <result property="clBlankFinal" column="cl_blank_final" />
+        <result property="clMolar" column="cl_molar" />
+        <result property="clEquiv" column="cl_equiv" />
+        <result property="clDiffVAvg" column="cl_diff_v_avg" />
+        <result property="totalAlkaliInitA" column="total_alkali_init_a" />
+        <result property="totalAlkaliFinalA" column="total_alkali_final_a" />
+        <result property="totalAlkaliInitB" column="total_alkali_init_b" />
+        <result property="totalAlkaliFinalB" column="total_alkali_final_b" />
+        <result property="totalAlkaliBlankInit" column="total_alkali_blank_init" />
+        <result property="totalAlkaliBlankFinal" column="total_alkali_blank_final" />
+        <result property="totalAlkaliMolar" column="total_alkali_molar" />
+        <result property="totalAlkaliEquiv" column="total_alkali_equiv" />
+        <result property="totalAlkaliDiffVAvg" column="total_alkali_diff_v_avg" />
+        <result property="caInitA" column="ca_init_a" />
+        <result property="caFinalA" column="ca_final_a" />
+        <result property="caInitB" column="ca_init_b" />
+        <result property="caFinalB" column="ca_final_b" />
+        <result property="caBlankInit" column="ca_blank_init" />
+        <result property="caBlankFinal" column="ca_blank_final" />
+        <result property="caMolar" column="ca_molar" />
+        <result property="caEquiv" column="ca_equiv" />
+        <result property="caDiffVAvg" column="ca_diff_v_avg" />
+        <result property="mgInitA" column="mg_init_a" />
+        <result property="mgFinalA" column="mg_final_a" />
+        <result property="mgInitB" column="mg_init_b" />
+        <result property="mgFinalB" column="mg_final_b" />
+        <result property="mgBlankInit" column="mg_blank_init" />
+        <result property="mgBlankFinal" column="mg_blank_final" />
+        <result property="mgMolar" column="mg_molar" />
+        <result property="mgEquiv" column="mg_equiv" />
+        <result property="mgDiffVAvg" column="mg_diff_v_avg" />
+        <result property="so4InitA" column="so4_init_a" />
+        <result property="so4FinalA" column="so4_final_a" />
+        <result property="so4InitB" column="so4_init_b" />
+        <result property="so4FinalB" column="so4_final_b" />
+        <result property="so4BlankInit" column="so4_blank_init" />
+        <result property="so4BlankFinal" column="so4_blank_final" />
+        <result property="so4Molar" column="so4_molar" />
+        <result property="so4Equiv" column="so4_equiv" />
+        <result property="so4DiffVAvg" column="so4_diff_v_avg" />
+        <result property="co2CorrInitA" column="co2_corr_init_a" />
+        <result property="co2CorrFinalA" column="co2_corr_final_a" />
+        <result property="co2CorrInitB" column="co2_corr_init_b" />
+        <result property="co2CorrFinalB" column="co2_corr_final_b" />
+        <result property="co2CorrBlankInit" column="co2_corr_blank_init" />
+        <result property="co2CorrBlankFinal" column="co2_corr_blank_final" />
+        <result property="co2CorrMolar" column="co2_corr_molar" />
+        <result property="co2CorrEquiv" column="co2_corr_equiv" />
+        <result property="co2CorrDiffVAvg" column="co2_corr_diff_v_avg" />
+        <result property="ohInitA" column="oh_init_a" />
+        <result property="ohFinalA" column="oh_final_a" />
+        <result property="ohInitB" column="oh_init_b" />
+        <result property="ohFinalB" column="oh_final_b" />
+        <result property="ohBlankInit" column="oh_blank_init" />
+        <result property="ohBlankFinal" column="oh_blank_final" />
+        <result property="ohMolar" column="oh_molar" />
+        <result property="ohEquiv" column="oh_equiv" />
+        <result property="ohDiffVAvg" column="oh_diff_v_avg" />
+        <result property="co3InitA" column="co3_init_a" />
+        <result property="co3FinalA" column="co3_final_a" />
+        <result property="co3InitB" column="co3_init_b" />
+        <result property="co3FinalB" column="co3_final_b" />
+        <result property="co3BlankInit" column="co3_blank_init" />
+        <result property="co3BlankFinal" column="co3_blank_final" />
+        <result property="co3Molar" column="co3_molar" />
+        <result property="co3Equiv" column="co3_equiv" />
+        <result property="co3DiffVAvg" column="co3_diff_v_avg" />
+        <result property="nh4Absorbance" column="nh4_absorbance" />
+        <result property="nh4Content" column="nh4_content" />
+        <result property="nh4BlankInit" column="nh4_blank_init" />
+        <result property="nh4BlankFinal" column="nh4_blank_final" />
+        <result property="nh4Molar" column="nh4_molar" />
+        <result property="nh4Equiv" column="nh4_equiv" />
+        <!-- 计算字段 -->
+        <result property="hco3PhenolEquivCalculate" column="hco3_phenol_equiv_calculate" />
+        <result property="hco3PhenolMolarCalculate" column="hco3_phenol_molar_calculate" />
+        <result property="hco3MethylEquivCalculate" column="hco3_methyl_equiv_calculate" />
+        <result property="hco3MethylMolarCalculate" column="hco3_methyl_molar_calculate" />
+        <result property="co2FreeEquivCalculate" column="co2_free_equiv_calculate" />
+        <result property="co2FreeMolarCalculate" column="co2_free_molar_calculate" />
+        <result property="clEquivCalculate" column="cl_equiv_calculate" />
+        <result property="clMolarCalculate" column="cl_molar_calculate" />
+        <result property="totalAlkaliEquivCalculate" column="total_alkali_equiv_calculate" />
+        <result property="totalAlkaliMolarCalculate" column="total_alkali_molar_calculate" />
+        <result property="caEquivCalculate" column="ca_equiv_calculate" />
+        <result property="caMolarCalculate" column="ca_molar_calculate" />
+        <result property="mgEquivCalculate" column="mg_equiv_calculate" />
+        <result property="mgMolarCalculate" column="mg_molar_calculate" />
+        <result property="so4EquivCalculate" column="so4_equiv_calculate" />
+        <result property="so4MolarCalculate" column="so4_molar_calculate" />
+        <result property="co2CorrEquivCalculate" column="co2_corr_equiv_calculate" />
+        <result property="co2CorrMolarCalculate" column="co2_corr_molar_calculate" />
+        <result property="ohEquivCalculate" column="oh_equiv_calculate" />
+        <result property="ohMolarCalculate" column="oh_molar_calculate" />
+        <result property="co3EquivCalculate" column="co3_equiv_calculate" />
+        <result property="co3MolarCalculate" column="co3_molar_calculate" />
+        <result property="nh4EquivCalculate" column="nh4_equiv_calculate" />
+        <result property="nh4MolarCalculate" column="nh4_molar_calculate" />
+        <!-- 硬度计算字段 -->
+        <result property="hco3PhenolHardnessCalculate" column="hco3_phenol_hardness_calculate" />
+        <result property="hco3MethylHardnessCalculate" column="hco3_methyl_hardness_calculate" />
+        <result property="co2FreeHardnessCalculate" column="co2_free_hardness_calculate" />
+        <result property="clHardnessCalculate" column="cl_hardness_calculate" />
+        <result property="totalAlkaliHardnessCalculate" column="total_alkali_hardness_calculate" />
+        <result property="caHardnessCalculate" column="ca_hardness_calculate" />
+        <result property="mgHardnessCalculate" column="mg_hardness_calculate" />
+        <result property="so4HardnessCalculate" column="so4_hardness_calculate" />
+        <result property="co2CorrHardnessCalculate" column="co2_corr_hardness_calculate" />
+        <result property="ohHardnessCalculate" column="oh_hardness_calculate" />
+        <result property="co3HardnessCalculate" column="co3_hardness_calculate" />
+        <result property="nh4HardnessCalculate" column="nh4_hardness_calculate" />
+        <result property="corrosionEvaluation" column="corrosion_evaluation" />
+        <result property="testerId" column="tester_id" />
+        <result property="reviewerId" column="reviewer_id" />
+        <result property="testerName" column="tester_name" />
+        <result property="reviewerName" column="reviewer_name" />
+        <result property="testDate" column="test_date" />
+        <result property="remark" column="remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="selectGeoWaterCorrosionProcessVo">
+        select p.id, p.project_id, p.entrust_id, p.batch_id, p.sample_id, p.sample_no,
+               p.hco3_phenol_dilution_factor, p.hco3_methyl_dilution_factor,
+               p.co2_free_dilution_factor, p.cl_dilution_factor, p.total_alkali_dilution_factor,
+               p.ca_dilution_factor, p.mg_dilution_factor, p.so4_dilution_factor,
+               p.co2_corr_dilution_factor, p.nh4_dilution_factor,
+               p.oh_dilution_factor, p.co3_dilution_factor,
+               p.ph_temperature, p.ph_value,
+               p.hco3_phenol_init_a, p.hco3_phenol_final_a, p.hco3_phenol_init_b, p.hco3_phenol_final_b,
+               p.hco3_phenol_blank_init, p.hco3_phenol_blank_final, p.hco3_phenol_molar, p.hco3_phenol_equiv, p.hco3_phenol_diff_v_avg,
+               p.hco3_methyl_init_a, p.hco3_methyl_final_a, p.hco3_methyl_init_b, p.hco3_methyl_final_b,
+               p.hco3_methyl_blank_init, p.hco3_methyl_blank_final, p.hco3_methyl_molar, p.hco3_methyl_equiv, p.hco3_methyl_diff_v_avg,
+               p.co2_free_init_a, p.co2_free_final_a, p.co2_free_init_b, p.co2_free_final_b,
+               p.co2_free_blank_init, p.co2_free_blank_final, p.co2_free_molar, p.co2_free_equiv, p.co2_free_diff_v_avg,
+               p.cl_init_a, p.cl_final_a, p.cl_init_b, p.cl_final_b, p.cl_blank_init, p.cl_blank_final, p.cl_molar, p.cl_equiv, p.cl_diff_v_avg,
+               p.total_alkali_init_a, p.total_alkali_final_a, p.total_alkali_init_b, p.total_alkali_final_b,
+               p.total_alkali_blank_init, p.total_alkali_blank_final, p.total_alkali_molar, p.total_alkali_equiv, p.total_alkali_diff_v_avg,
+               p.ca_init_a, p.ca_final_a, p.ca_init_b, p.ca_final_b, p.ca_blank_init, p.ca_blank_final, p.ca_molar, p.ca_equiv, p.ca_diff_v_avg,
+               p.mg_init_a, p.mg_final_a, p.mg_init_b, p.mg_final_b, p.mg_blank_init, p.mg_blank_final, p.mg_molar, p.mg_equiv, p.mg_diff_v_avg,
+               p.so4_init_a, p.so4_final_a, p.so4_init_b, p.so4_final_b, p.so4_blank_init, p.so4_blank_final, p.so4_molar, p.so4_equiv, p.so4_diff_v_avg,
+               p.co2_corr_init_a, p.co2_corr_final_a, p.co2_corr_init_b, p.co2_corr_final_b,
+               p.co2_corr_blank_init, p.co2_corr_blank_final, p.co2_corr_molar, p.co2_corr_equiv, p.co2_corr_diff_v_avg,
+               p.oh_init_a, p.oh_final_a, p.oh_init_b, p.oh_final_b, p.oh_blank_init, p.oh_blank_final, p.oh_molar, p.oh_equiv, p.oh_diff_v_avg,
+               p.co3_init_a, p.co3_final_a, p.co3_init_b, p.co3_final_b, p.co3_blank_init, p.co3_blank_final, p.co3_molar, p.co3_equiv, p.co3_diff_v_avg,
+               p.nh4_absorbance, p.nh4_content, p.nh4_blank_init, p.nh4_blank_final, p.nh4_molar, p.nh4_equiv,
+               p.hco3_phenol_equiv_calculate, p.hco3_phenol_molar_calculate,
+               p.hco3_methyl_equiv_calculate, p.hco3_methyl_molar_calculate,
+               p.co2_free_equiv_calculate, p.co2_free_molar_calculate,
+               p.cl_equiv_calculate, p.cl_molar_calculate,
+               p.total_alkali_equiv_calculate, p.total_alkali_molar_calculate,
+               p.ca_equiv_calculate, p.ca_molar_calculate,
+               p.mg_equiv_calculate, p.mg_molar_calculate,
+               p.so4_equiv_calculate, p.so4_molar_calculate,
+               p.co2_corr_equiv_calculate, p.co2_corr_molar_calculate,
+               p.oh_equiv_calculate, p.oh_molar_calculate,
+               p.co3_equiv_calculate, p.co3_molar_calculate,
+               p.nh4_equiv_calculate, p.nh4_molar_calculate,
+               p.hco3_phenol_hardness_calculate, p.hco3_methyl_hardness_calculate,
+               p.co2_free_hardness_calculate, p.cl_hardness_calculate,
+               p.total_alkali_hardness_calculate, p.ca_hardness_calculate,
+               p.mg_hardness_calculate, p.so4_hardness_calculate,
+               p.co2_corr_hardness_calculate, p.oh_hardness_calculate,
+               p.co3_hardness_calculate, p.nh4_hardness_calculate,
+               p.corrosion_evaluation, p.tester_id, p.reviewer_id, p.test_date, p.remark,
+               p.create_by, p.create_time, p.update_by, p.update_time, p.del_flag,
+               t.nick_name as tester_name, r.nick_name as reviewer_name
+        from geo_water_corrosion_process p
+        left join sys_user t on p.tester_id = t.user_id
+        left join sys_user r on p.reviewer_id = r.user_id
+    </sql>
+
+    <select id="selectGeoWaterCorrosionProcessList" parameterType="GeoWaterCorrosionProcess" resultMap="GeoWaterCorrosionProcessResult">
+        <include refid="selectGeoWaterCorrosionProcessVo"/>
+        <where>
+            p.del_flag = '0'
+            <if test="projectId != null and projectId != ''"> and p.project_id = #{projectId}</if>
+            <if test="entrustId != null and entrustId != ''"> and p.entrust_id = #{entrustId}</if>
+            <if test="batchId != null and batchId != ''"> and p.batch_id = #{batchId}</if>
+            <if test="sampleId != null and sampleId != ''"> and p.sample_id = #{sampleId}</if>
+            <if test="sampleNo != null and sampleNo != ''"> and p.sample_no like concat('%', #{sampleNo}, '%')</if>
+        </where>
+        order by p.create_time desc
+    </select>
+    
+    <select id="selectGeoWaterCorrosionProcessById" parameterType="String" resultMap="GeoWaterCorrosionProcessResult">
+        <include refid="selectGeoWaterCorrosionProcessVo"/>
+        where p.id = #{id} and p.del_flag = '0'
+    </select>
+
+    <select id="selectBySampleId" parameterType="String" resultMap="GeoWaterCorrosionProcessResult">
+        <include refid="selectGeoWaterCorrosionProcessVo"/>
+        where p.sample_id = #{sampleId} and p.del_flag = '0'
+        order by p.update_time desc nulls last, p.create_time desc
+        limit 1
+    </select>
+
+    <!-- 按取样ID查过程数据 -->
+    <select id="selectBySamplingId" parameterType="String" resultMap="GeoWaterCorrosionProcessResult">
+        <include refid="selectGeoWaterCorrosionProcessVo"/>
+        where p.sample_id = #{samplingId}
+        and p.del_flag = '0'
+        order by p.update_time desc nulls last, p.create_time desc
+        limit 1
+    </select>
+
+    <select id="selectSampleListByProjectId" resultType="map">
+        SELECT p.sample_id,
+               COALESCE(d.borehole_code, NULLIF(t.borehole_hint, ''), '未关联钻孔') AS zk_code,
+               COALESCE(s.sampling_code, t.temporary_code, p.sample_no) AS samping_code
+        FROM geo_water_corrosion_process p
+        LEFT JOIN zk_sampling s ON p.sample_id = s.id
+        LEFT JOIN zk_temporary_sampling t ON p.sample_id = t.id AND t.del_flag='0'
+        LEFT JOIN zk_design d ON d.id=COALESCE(s.borehole_id, t.borehole_id)
+        WHERE p.project_id = #{projectId}
+          AND p.del_flag = '0'
+          AND (s.id IS NOT NULL OR (t.id IS NOT NULL AND t.status='PENDING'))
+        ORDER BY zk_code, samping_code
+    </select>
+        
+    <insert id="insertGeoWaterCorrosionProcess" parameterType="GeoWaterCorrosionProcess">
+        insert into geo_water_corrosion_process
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="entrustId != null">entrust_id,</if>
+            <if test="batchId != null">batch_id,</if>
+            <if test="sampleId != null">sample_id,</if>
+            <if test="sampleNo != null">sample_no,</if>
+            <if test="hco3PhenolDilutionFactor != null">hco3_phenol_dilution_factor,</if>
+            <if test="hco3MethylDilutionFactor != null">hco3_methyl_dilution_factor,</if>
+            <if test="co2FreeDilutionFactor != null">co2_free_dilution_factor,</if>
+            <if test="clDilutionFactor != null">cl_dilution_factor,</if>
+            <if test="totalAlkaliDilutionFactor != null">total_alkali_dilution_factor,</if>
+            <if test="caDilutionFactor != null">ca_dilution_factor,</if>
+            <if test="mgDilutionFactor != null">mg_dilution_factor,</if>
+            <if test="so4DilutionFactor != null">so4_dilution_factor,</if>
+            <if test="co2CorrDilutionFactor != null">co2_corr_dilution_factor,</if>
+            <if test="nh4DilutionFactor != null">nh4_dilution_factor,</if>
+            <if test="ohDilutionFactor != null">oh_dilution_factor,</if>
+            <if test="co3DilutionFactor != null">co3_dilution_factor,</if>
+            <if test="phTemperature != null">ph_temperature,</if>
+            <if test="phValue != null">ph_value,</if>
+            <if test="hco3PhenolInitA != null">hco3_phenol_init_a,</if>
+            <if test="hco3PhenolFinalA != null">hco3_phenol_final_a,</if>
+            <if test="hco3PhenolInitB != null">hco3_phenol_init_b,</if>
+            <if test="hco3PhenolFinalB != null">hco3_phenol_final_b,</if>
+            <if test="hco3PhenolBlankInit != null">hco3_phenol_blank_init,</if>
+            <if test="hco3PhenolBlankFinal != null">hco3_phenol_blank_final,</if>
+            <if test="hco3PhenolMolar != null">hco3_phenol_molar,</if>
+            <if test="hco3PhenolEquiv != null">hco3_phenol_equiv,</if>
+            <if test="hco3PhenolDiffVAvg != null">hco3_phenol_diff_v_avg,</if>
+            <if test="hco3MethylInitA != null">hco3_methyl_init_a,</if>
+            <if test="hco3MethylFinalA != null">hco3_methyl_final_a,</if>
+            <if test="hco3MethylInitB != null">hco3_methyl_init_b,</if>
+            <if test="hco3MethylFinalB != null">hco3_methyl_final_b,</if>
+            <if test="hco3MethylBlankInit != null">hco3_methyl_blank_init,</if>
+            <if test="hco3MethylBlankFinal != null">hco3_methyl_blank_final,</if>
+            <if test="hco3MethylMolar != null">hco3_methyl_molar,</if>
+            <if test="hco3MethylEquiv != null">hco3_methyl_equiv,</if>
+            <if test="hco3MethylDiffVAvg != null">hco3_methyl_diff_v_avg,</if>
+            <if test="co2FreeInitA != null">co2_free_init_a,</if>
+            <if test="co2FreeFinalA != null">co2_free_final_a,</if>
+            <if test="co2FreeInitB != null">co2_free_init_b,</if>
+            <if test="co2FreeFinalB != null">co2_free_final_b,</if>
+            <if test="co2FreeBlankInit != null">co2_free_blank_init,</if>
+            <if test="co2FreeBlankFinal != null">co2_free_blank_final,</if>
+            <if test="co2FreeMolar != null">co2_free_molar,</if>
+            <if test="co2FreeEquiv != null">co2_free_equiv,</if>
+            <if test="co2FreeDiffVAvg != null">co2_free_diff_v_avg,</if>
+            <if test="clInitA != null">cl_init_a,</if>
+            <if test="clFinalA != null">cl_final_a,</if>
+            <if test="clInitB != null">cl_init_b,</if>
+            <if test="clFinalB != null">cl_final_b,</if>
+            <if test="clBlankInit != null">cl_blank_init,</if>
+            <if test="clBlankFinal != null">cl_blank_final,</if>
+            <if test="clMolar != null">cl_molar,</if>
+            <if test="clEquiv != null">cl_equiv,</if>
+            <if test="clDiffVAvg != null">cl_diff_v_avg,</if>
+            <if test="totalAlkaliInitA != null">total_alkali_init_a,</if>
+            <if test="totalAlkaliFinalA != null">total_alkali_final_a,</if>
+            <if test="totalAlkaliInitB != null">total_alkali_init_b,</if>
+            <if test="totalAlkaliFinalB != null">total_alkali_final_b,</if>
+            <if test="totalAlkaliBlankInit != null">total_alkali_blank_init,</if>
+            <if test="totalAlkaliBlankFinal != null">total_alkali_blank_final,</if>
+            <if test="totalAlkaliMolar != null">total_alkali_molar,</if>
+            <if test="totalAlkaliEquiv != null">total_alkali_equiv,</if>
+            <if test="totalAlkaliDiffVAvg != null">total_alkali_diff_v_avg,</if>
+            <if test="caInitA != null">ca_init_a,</if>
+            <if test="caFinalA != null">ca_final_a,</if>
+            <if test="caInitB != null">ca_init_b,</if>
+            <if test="caFinalB != null">ca_final_b,</if>
+            <if test="caBlankInit != null">ca_blank_init,</if>
+            <if test="caBlankFinal != null">ca_blank_final,</if>
+            <if test="caMolar != null">ca_molar,</if>
+            <if test="caEquiv != null">ca_equiv,</if>
+            <if test="caDiffVAvg != null">ca_diff_v_avg,</if>
+            <if test="mgInitA != null">mg_init_a,</if>
+            <if test="mgFinalA != null">mg_final_a,</if>
+            <if test="mgInitB != null">mg_init_b,</if>
+            <if test="mgFinalB != null">mg_final_b,</if>
+            <if test="mgBlankInit != null">mg_blank_init,</if>
+            <if test="mgBlankFinal != null">mg_blank_final,</if>
+            <if test="mgMolar != null">mg_molar,</if>
+            <if test="mgEquiv != null">mg_equiv,</if>
+            <if test="mgDiffVAvg != null">mg_diff_v_avg,</if>
+            <if test="so4InitA != null">so4_init_a,</if>
+            <if test="so4FinalA != null">so4_final_a,</if>
+            <if test="so4InitB != null">so4_init_b,</if>
+            <if test="so4FinalB != null">so4_final_b,</if>
+            <if test="so4BlankInit != null">so4_blank_init,</if>
+            <if test="so4BlankFinal != null">so4_blank_final,</if>
+            <if test="so4Molar != null">so4_molar,</if>
+            <if test="so4Equiv != null">so4_equiv,</if>
+            <if test="so4DiffVAvg != null">so4_diff_v_avg,</if>
+            <if test="co2CorrInitA != null">co2_corr_init_a,</if>
+            <if test="co2CorrFinalA != null">co2_corr_final_a,</if>
+            <if test="co2CorrInitB != null">co2_corr_init_b,</if>
+            <if test="co2CorrFinalB != null">co2_corr_final_b,</if>
+            <if test="co2CorrBlankInit != null">co2_corr_blank_init,</if>
+            <if test="co2CorrBlankFinal != null">co2_corr_blank_final,</if>
+            <if test="co2CorrMolar != null">co2_corr_molar,</if>
+            <if test="co2CorrEquiv != null">co2_corr_equiv,</if>
+            <if test="co2CorrDiffVAvg != null">co2_corr_diff_v_avg,</if>
+            <if test="ohInitA != null">oh_init_a,</if>
+            <if test="ohFinalA != null">oh_final_a,</if>
+            <if test="ohInitB != null">oh_init_b,</if>
+            <if test="ohFinalB != null">oh_final_b,</if>
+            <if test="ohBlankInit != null">oh_blank_init,</if>
+            <if test="ohBlankFinal != null">oh_blank_final,</if>
+            <if test="ohMolar != null">oh_molar,</if>
+            <if test="ohEquiv != null">oh_equiv,</if>
+            <if test="ohDiffVAvg != null">oh_diff_v_avg,</if>
+            <if test="co3InitA != null">co3_init_a,</if>
+            <if test="co3FinalA != null">co3_final_a,</if>
+            <if test="co3InitB != null">co3_init_b,</if>
+            <if test="co3FinalB != null">co3_final_b,</if>
+            <if test="co3BlankInit != null">co3_blank_init,</if>
+            <if test="co3BlankFinal != null">co3_blank_final,</if>
+            <if test="co3Molar != null">co3_molar,</if>
+            <if test="co3Equiv != null">co3_equiv,</if>
+            <if test="co3DiffVAvg != null">co3_diff_v_avg,</if>
+            <if test="nh4Absorbance != null">nh4_absorbance,</if>
+            <if test="nh4Content != null">nh4_content,</if>
+            <if test="nh4BlankInit != null">nh4_blank_init,</if>
+            <if test="nh4BlankFinal != null">nh4_blank_final,</if>
+            <if test="nh4Molar != null">nh4_molar,</if>
+            <if test="nh4Equiv != null">nh4_equiv,</if>
+            <if test="hco3PhenolEquivCalculate != null">hco3_phenol_equiv_calculate,</if>
+            <if test="hco3PhenolMolarCalculate != null">hco3_phenol_molar_calculate,</if>
+            <if test="hco3MethylEquivCalculate != null">hco3_methyl_equiv_calculate,</if>
+            <if test="hco3MethylMolarCalculate != null">hco3_methyl_molar_calculate,</if>
+            <if test="co2FreeEquivCalculate != null">co2_free_equiv_calculate,</if>
+            <if test="co2FreeMolarCalculate != null">co2_free_molar_calculate,</if>
+            <if test="clEquivCalculate != null">cl_equiv_calculate,</if>
+            <if test="clMolarCalculate != null">cl_molar_calculate,</if>
+            <if test="totalAlkaliEquivCalculate != null">total_alkali_equiv_calculate,</if>
+            <if test="totalAlkaliMolarCalculate != null">total_alkali_molar_calculate,</if>
+            <if test="caEquivCalculate != null">ca_equiv_calculate,</if>
+            <if test="caMolarCalculate != null">ca_molar_calculate,</if>
+            <if test="mgEquivCalculate != null">mg_equiv_calculate,</if>
+            <if test="mgMolarCalculate != null">mg_molar_calculate,</if>
+            <if test="so4EquivCalculate != null">so4_equiv_calculate,</if>
+            <if test="so4MolarCalculate != null">so4_molar_calculate,</if>
+            <if test="co2CorrEquivCalculate != null">co2_corr_equiv_calculate,</if>
+            <if test="co2CorrMolarCalculate != null">co2_corr_molar_calculate,</if>
+            <if test="ohEquivCalculate != null">oh_equiv_calculate,</if>
+            <if test="ohMolarCalculate != null">oh_molar_calculate,</if>
+            <if test="co3EquivCalculate != null">co3_equiv_calculate,</if>
+            <if test="co3MolarCalculate != null">co3_molar_calculate,</if>
+            <if test="nh4EquivCalculate != null">nh4_equiv_calculate,</if>
+            <if test="nh4MolarCalculate != null">nh4_molar_calculate,</if>
+            <if test="hco3PhenolHardnessCalculate != null">hco3_phenol_hardness_calculate,</if>
+            <if test="hco3MethylHardnessCalculate != null">hco3_methyl_hardness_calculate,</if>
+            <if test="co2FreeHardnessCalculate != null">co2_free_hardness_calculate,</if>
+            <if test="clHardnessCalculate != null">cl_hardness_calculate,</if>
+            <if test="totalAlkaliHardnessCalculate != null">total_alkali_hardness_calculate,</if>
+            <if test="caHardnessCalculate != null">ca_hardness_calculate,</if>
+            <if test="mgHardnessCalculate != null">mg_hardness_calculate,</if>
+            <if test="so4HardnessCalculate != null">so4_hardness_calculate,</if>
+            <if test="co2CorrHardnessCalculate != null">co2_corr_hardness_calculate,</if>
+            <if test="ohHardnessCalculate != null">oh_hardness_calculate,</if>
+            <if test="co3HardnessCalculate != null">co3_hardness_calculate,</if>
+            <if test="nh4HardnessCalculate != null">nh4_hardness_calculate,</if>
+            <if test="corrosionEvaluation != null">corrosion_evaluation,</if>
+            <if test="testerId != null">tester_id,</if>
+            <if test="reviewerId != null">reviewer_id,</if>
+            <if test="testDate != null">test_date,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time,
+            update_time,
+            del_flag
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="entrustId != null">#{entrustId},</if>
+            <if test="batchId != null">#{batchId},</if>
+            <if test="sampleId != null">#{sampleId},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="hco3PhenolDilutionFactor != null">#{hco3PhenolDilutionFactor},</if>
+            <if test="hco3MethylDilutionFactor != null">#{hco3MethylDilutionFactor},</if>
+            <if test="co2FreeDilutionFactor != null">#{co2FreeDilutionFactor},</if>
+            <if test="clDilutionFactor != null">#{clDilutionFactor},</if>
+            <if test="totalAlkaliDilutionFactor != null">#{totalAlkaliDilutionFactor},</if>
+            <if test="caDilutionFactor != null">#{caDilutionFactor},</if>
+            <if test="mgDilutionFactor != null">#{mgDilutionFactor},</if>
+            <if test="so4DilutionFactor != null">#{so4DilutionFactor},</if>
+            <if test="co2CorrDilutionFactor != null">#{co2CorrDilutionFactor},</if>
+            <if test="nh4DilutionFactor != null">#{nh4DilutionFactor},</if>
+            <if test="ohDilutionFactor != null">#{ohDilutionFactor},</if>
+            <if test="co3DilutionFactor != null">#{co3DilutionFactor},</if>
+            <if test="phTemperature != null">#{phTemperature},</if>
+            <if test="phValue != null">#{phValue},</if>
+            <if test="hco3PhenolInitA != null">#{hco3PhenolInitA},</if>
+            <if test="hco3PhenolFinalA != null">#{hco3PhenolFinalA},</if>
+            <if test="hco3PhenolInitB != null">#{hco3PhenolInitB},</if>
+            <if test="hco3PhenolFinalB != null">#{hco3PhenolFinalB},</if>
+            <if test="hco3PhenolBlankInit != null">#{hco3PhenolBlankInit},</if>
+            <if test="hco3PhenolBlankFinal != null">#{hco3PhenolBlankFinal},</if>
+            <if test="hco3PhenolMolar != null">#{hco3PhenolMolar},</if>
+            <if test="hco3PhenolEquiv != null">#{hco3PhenolEquiv},</if>
+            <if test="hco3PhenolDiffVAvg != null">#{hco3PhenolDiffVAvg},</if>
+            <if test="hco3MethylInitA != null">#{hco3MethylInitA},</if>
+            <if test="hco3MethylFinalA != null">#{hco3MethylFinalA},</if>
+            <if test="hco3MethylInitB != null">#{hco3MethylInitB},</if>
+            <if test="hco3MethylFinalB != null">#{hco3MethylFinalB},</if>
+            <if test="hco3MethylBlankInit != null">#{hco3MethylBlankInit},</if>
+            <if test="hco3MethylBlankFinal != null">#{hco3MethylBlankFinal},</if>
+            <if test="hco3MethylMolar != null">#{hco3MethylMolar},</if>
+            <if test="hco3MethylEquiv != null">#{hco3MethylEquiv},</if>
+            <if test="hco3MethylDiffVAvg != null">#{hco3MethylDiffVAvg},</if>
+            <if test="co2FreeInitA != null">#{co2FreeInitA},</if>
+            <if test="co2FreeFinalA != null">#{co2FreeFinalA},</if>
+            <if test="co2FreeInitB != null">#{co2FreeInitB},</if>
+            <if test="co2FreeFinalB != null">#{co2FreeFinalB},</if>
+            <if test="co2FreeBlankInit != null">#{co2FreeBlankInit},</if>
+            <if test="co2FreeBlankFinal != null">#{co2FreeBlankFinal},</if>
+            <if test="co2FreeMolar != null">#{co2FreeMolar},</if>
+            <if test="co2FreeEquiv != null">#{co2FreeEquiv},</if>
+            <if test="co2FreeDiffVAvg != null">#{co2FreeDiffVAvg},</if>
+            <if test="clInitA != null">#{clInitA},</if>
+            <if test="clFinalA != null">#{clFinalA},</if>
+            <if test="clInitB != null">#{clInitB},</if>
+            <if test="clFinalB != null">#{clFinalB},</if>
+            <if test="clBlankInit != null">#{clBlankInit},</if>
+            <if test="clBlankFinal != null">#{clBlankFinal},</if>
+            <if test="clMolar != null">#{clMolar},</if>
+            <if test="clEquiv != null">#{clEquiv},</if>
+            <if test="clDiffVAvg != null">#{clDiffVAvg},</if>
+            <if test="totalAlkaliInitA != null">#{totalAlkaliInitA},</if>
+            <if test="totalAlkaliFinalA != null">#{totalAlkaliFinalA},</if>
+            <if test="totalAlkaliInitB != null">#{totalAlkaliInitB},</if>
+            <if test="totalAlkaliFinalB != null">#{totalAlkaliFinalB},</if>
+            <if test="totalAlkaliBlankInit != null">#{totalAlkaliBlankInit},</if>
+            <if test="totalAlkaliBlankFinal != null">#{totalAlkaliBlankFinal},</if>
+            <if test="totalAlkaliMolar != null">#{totalAlkaliMolar},</if>
+            <if test="totalAlkaliEquiv != null">#{totalAlkaliEquiv},</if>
+            <if test="totalAlkaliDiffVAvg != null">#{totalAlkaliDiffVAvg},</if>
+            <if test="caInitA != null">#{caInitA},</if>
+            <if test="caFinalA != null">#{caFinalA},</if>
+            <if test="caInitB != null">#{caInitB},</if>
+            <if test="caFinalB != null">#{caFinalB},</if>
+            <if test="caBlankInit != null">#{caBlankInit},</if>
+            <if test="caBlankFinal != null">#{caBlankFinal},</if>
+            <if test="caMolar != null">#{caMolar},</if>
+            <if test="caEquiv != null">#{caEquiv},</if>
+            <if test="caDiffVAvg != null">#{caDiffVAvg},</if>
+            <if test="mgInitA != null">#{mgInitA},</if>
+            <if test="mgFinalA != null">#{mgFinalA},</if>
+            <if test="mgInitB != null">#{mgInitB},</if>
+            <if test="mgFinalB != null">#{mgFinalB},</if>
+            <if test="mgBlankInit != null">#{mgBlankInit},</if>
+            <if test="mgBlankFinal != null">#{mgBlankFinal},</if>
+            <if test="mgMolar != null">#{mgMolar},</if>
+            <if test="mgEquiv != null">#{mgEquiv},</if>
+            <if test="mgDiffVAvg != null">#{mgDiffVAvg},</if>
+            <if test="so4InitA != null">#{so4InitA},</if>
+            <if test="so4FinalA != null">#{so4FinalA},</if>
+            <if test="so4InitB != null">#{so4InitB},</if>
+            <if test="so4FinalB != null">#{so4FinalB},</if>
+            <if test="so4BlankInit != null">#{so4BlankInit},</if>
+            <if test="so4BlankFinal != null">#{so4BlankFinal},</if>
+            <if test="so4Molar != null">#{so4Molar},</if>
+            <if test="so4Equiv != null">#{so4Equiv},</if>
+            <if test="so4DiffVAvg != null">#{so4DiffVAvg},</if>
+            <if test="co2CorrInitA != null">#{co2CorrInitA},</if>
+            <if test="co2CorrFinalA != null">#{co2CorrFinalA},</if>
+            <if test="co2CorrInitB != null">#{co2CorrInitB},</if>
+            <if test="co2CorrFinalB != null">#{co2CorrFinalB},</if>
+            <if test="co2CorrBlankInit != null">#{co2CorrBlankInit},</if>
+            <if test="co2CorrBlankFinal != null">#{co2CorrBlankFinal},</if>
+            <if test="co2CorrMolar != null">#{co2CorrMolar},</if>
+            <if test="co2CorrEquiv != null">#{co2CorrEquiv},</if>
+            <if test="co2CorrDiffVAvg != null">#{co2CorrDiffVAvg},</if>
+            <if test="ohInitA != null">#{ohInitA},</if>
+            <if test="ohFinalA != null">#{ohFinalA},</if>
+            <if test="ohInitB != null">#{ohInitB},</if>
+            <if test="ohFinalB != null">#{ohFinalB},</if>
+            <if test="ohBlankInit != null">#{ohBlankInit},</if>
+            <if test="ohBlankFinal != null">#{ohBlankFinal},</if>
+            <if test="ohMolar != null">#{ohMolar},</if>
+            <if test="ohEquiv != null">#{ohEquiv},</if>
+            <if test="ohDiffVAvg != null">#{ohDiffVAvg},</if>
+            <if test="co3InitA != null">#{co3InitA},</if>
+            <if test="co3FinalA != null">#{co3FinalA},</if>
+            <if test="co3InitB != null">#{co3InitB},</if>
+            <if test="co3FinalB != null">#{co3FinalB},</if>
+            <if test="co3BlankInit != null">#{co3BlankInit},</if>
+            <if test="co3BlankFinal != null">#{co3BlankFinal},</if>
+            <if test="co3Molar != null">#{co3Molar},</if>
+            <if test="co3Equiv != null">#{co3Equiv},</if>
+            <if test="co3DiffVAvg != null">#{co3DiffVAvg},</if>
+            <if test="nh4Absorbance != null">#{nh4Absorbance},</if>
+            <if test="nh4Content != null">#{nh4Content},</if>
+            <if test="nh4BlankInit != null">#{nh4BlankInit},</if>
+            <if test="nh4BlankFinal != null">#{nh4BlankFinal},</if>
+            <if test="nh4Molar != null">#{nh4Molar},</if>
+            <if test="nh4Equiv != null">#{nh4Equiv},</if>
+            <if test="hco3PhenolEquivCalculate != null">#{hco3PhenolEquivCalculate},</if>
+            <if test="hco3PhenolMolarCalculate != null">#{hco3PhenolMolarCalculate},</if>
+            <if test="hco3MethylEquivCalculate != null">#{hco3MethylEquivCalculate},</if>
+            <if test="hco3MethylMolarCalculate != null">#{hco3MethylMolarCalculate},</if>
+            <if test="co2FreeEquivCalculate != null">#{co2FreeEquivCalculate},</if>
+            <if test="co2FreeMolarCalculate != null">#{co2FreeMolarCalculate},</if>
+            <if test="clEquivCalculate != null">#{clEquivCalculate},</if>
+            <if test="clMolarCalculate != null">#{clMolarCalculate},</if>
+            <if test="totalAlkaliEquivCalculate != null">#{totalAlkaliEquivCalculate},</if>
+            <if test="totalAlkaliMolarCalculate != null">#{totalAlkaliMolarCalculate},</if>
+            <if test="caEquivCalculate != null">#{caEquivCalculate},</if>
+            <if test="caMolarCalculate != null">#{caMolarCalculate},</if>
+            <if test="mgEquivCalculate != null">#{mgEquivCalculate},</if>
+            <if test="mgMolarCalculate != null">#{mgMolarCalculate},</if>
+            <if test="so4EquivCalculate != null">#{so4EquivCalculate},</if>
+            <if test="so4MolarCalculate != null">#{so4MolarCalculate},</if>
+            <if test="co2CorrEquivCalculate != null">#{co2CorrEquivCalculate},</if>
+            <if test="co2CorrMolarCalculate != null">#{co2CorrMolarCalculate},</if>
+            <if test="ohEquivCalculate != null">#{ohEquivCalculate},</if>
+            <if test="ohMolarCalculate != null">#{ohMolarCalculate},</if>
+            <if test="co3EquivCalculate != null">#{co3EquivCalculate},</if>
+            <if test="co3MolarCalculate != null">#{co3MolarCalculate},</if>
+            <if test="nh4EquivCalculate != null">#{nh4EquivCalculate},</if>
+            <if test="nh4MolarCalculate != null">#{nh4MolarCalculate},</if>
+            <if test="hco3PhenolHardnessCalculate != null">#{hco3PhenolHardnessCalculate},</if>
+            <if test="hco3MethylHardnessCalculate != null">#{hco3MethylHardnessCalculate},</if>
+            <if test="co2FreeHardnessCalculate != null">#{co2FreeHardnessCalculate},</if>
+            <if test="clHardnessCalculate != null">#{clHardnessCalculate},</if>
+            <if test="totalAlkaliHardnessCalculate != null">#{totalAlkaliHardnessCalculate},</if>
+            <if test="caHardnessCalculate != null">#{caHardnessCalculate},</if>
+            <if test="mgHardnessCalculate != null">#{mgHardnessCalculate},</if>
+            <if test="so4HardnessCalculate != null">#{so4HardnessCalculate},</if>
+            <if test="co2CorrHardnessCalculate != null">#{co2CorrHardnessCalculate},</if>
+            <if test="ohHardnessCalculate != null">#{ohHardnessCalculate},</if>
+            <if test="co3HardnessCalculate != null">#{co3HardnessCalculate},</if>
+            <if test="nh4HardnessCalculate != null">#{nh4HardnessCalculate},</if>
+            <if test="corrosionEvaluation != null">#{corrosionEvaluation},</if>
+            <if test="testerId != null">#{testerId},</if>
+            <if test="reviewerId != null">#{reviewerId},</if>
+            <if test="testDate != null">#{testDate},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP,
+            '0'
+        </trim>
+    </insert>
+
+    <update id="updateGeoWaterCorrosionProcess" parameterType="GeoWaterCorrosionProcess">
+        update geo_water_corrosion_process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="entrustId != null">entrust_id = #{entrustId},</if>
+            <if test="batchId != null">batch_id = #{batchId},</if>
+            <if test="sampleId != null">sample_id = #{sampleId},</if>
+            <if test="sampleNo != null">sample_no = #{sampleNo},</if>
+            hco3_phenol_dilution_factor = #{hco3PhenolDilutionFactor},
+            hco3_methyl_dilution_factor = #{hco3MethylDilutionFactor},
+            co2_free_dilution_factor = #{co2FreeDilutionFactor},
+            cl_dilution_factor = #{clDilutionFactor},
+            total_alkali_dilution_factor = #{totalAlkaliDilutionFactor},
+            ca_dilution_factor = #{caDilutionFactor},
+            mg_dilution_factor = #{mgDilutionFactor},
+            so4_dilution_factor = #{so4DilutionFactor},
+            co2_corr_dilution_factor = #{co2CorrDilutionFactor},
+            nh4_dilution_factor = #{nh4DilutionFactor},
+            oh_dilution_factor = #{ohDilutionFactor},
+            co3_dilution_factor = #{co3DilutionFactor},
+            <if test="phTemperature != null">ph_temperature = #{phTemperature},</if>
+            ph_value = #{phValue},
+            <if test="hco3PhenolInitA != null">hco3_phenol_init_a = #{hco3PhenolInitA},</if>
+            <if test="hco3PhenolFinalA != null">hco3_phenol_final_a = #{hco3PhenolFinalA},</if>
+            <if test="hco3PhenolInitB != null">hco3_phenol_init_b = #{hco3PhenolInitB},</if>
+            <if test="hco3PhenolFinalB != null">hco3_phenol_final_b = #{hco3PhenolFinalB},</if>
+            <if test="hco3PhenolBlankInit != null">hco3_phenol_blank_init = #{hco3PhenolBlankInit},</if>
+            <if test="hco3PhenolBlankFinal != null">hco3_phenol_blank_final = #{hco3PhenolBlankFinal},</if>
+            hco3_phenol_molar = #{hco3PhenolMolar},
+            <if test="hco3PhenolEquiv != null">hco3_phenol_equiv = #{hco3PhenolEquiv},</if>
+            <if test="hco3PhenolDiffVAvg != null">hco3_phenol_diff_v_avg = #{hco3PhenolDiffVAvg},</if>
+            <if test="hco3MethylInitA != null">hco3_methyl_init_a = #{hco3MethylInitA},</if>
+            <if test="hco3MethylFinalA != null">hco3_methyl_final_a = #{hco3MethylFinalA},</if>
+            <if test="hco3MethylInitB != null">hco3_methyl_init_b = #{hco3MethylInitB},</if>
+            <if test="hco3MethylFinalB != null">hco3_methyl_final_b = #{hco3MethylFinalB},</if>
+            <if test="hco3MethylBlankInit != null">hco3_methyl_blank_init = #{hco3MethylBlankInit},</if>
+            <if test="hco3MethylBlankFinal != null">hco3_methyl_blank_final = #{hco3MethylBlankFinal},</if>
+            hco3_methyl_molar = #{hco3MethylMolar},
+            <if test="hco3MethylEquiv != null">hco3_methyl_equiv = #{hco3MethylEquiv},</if>
+            <if test="hco3MethylDiffVAvg != null">hco3_methyl_diff_v_avg = #{hco3MethylDiffVAvg},</if>
+            <if test="co2FreeInitA != null">co2_free_init_a = #{co2FreeInitA},</if>
+            <if test="co2FreeFinalA != null">co2_free_final_a = #{co2FreeFinalA},</if>
+            <if test="co2FreeInitB != null">co2_free_init_b = #{co2FreeInitB},</if>
+            <if test="co2FreeFinalB != null">co2_free_final_b = #{co2FreeFinalB},</if>
+            <if test="co2FreeBlankInit != null">co2_free_blank_init = #{co2FreeBlankInit},</if>
+            <if test="co2FreeBlankFinal != null">co2_free_blank_final = #{co2FreeBlankFinal},</if>
+            co2_free_molar = #{co2FreeMolar},
+            <if test="co2FreeEquiv != null">co2_free_equiv = #{co2FreeEquiv},</if>
+            <if test="co2FreeDiffVAvg != null">co2_free_diff_v_avg = #{co2FreeDiffVAvg},</if>
+            <if test="clInitA != null">cl_init_a = #{clInitA},</if>
+            <if test="clFinalA != null">cl_final_a = #{clFinalA},</if>
+            <if test="clInitB != null">cl_init_b = #{clInitB},</if>
+            <if test="clFinalB != null">cl_final_b = #{clFinalB},</if>
+            <if test="clBlankInit != null">cl_blank_init = #{clBlankInit},</if>
+            <if test="clBlankFinal != null">cl_blank_final = #{clBlankFinal},</if>
+            cl_molar = #{clMolar},
+            <if test="clEquiv != null">cl_equiv = #{clEquiv},</if>
+            <if test="clDiffVAvg != null">cl_diff_v_avg = #{clDiffVAvg},</if>
+            <if test="totalAlkaliInitA != null">total_alkali_init_a = #{totalAlkaliInitA},</if>
+            <if test="totalAlkaliFinalA != null">total_alkali_final_a = #{totalAlkaliFinalA},</if>
+            <if test="totalAlkaliInitB != null">total_alkali_init_b = #{totalAlkaliInitB},</if>
+            <if test="totalAlkaliFinalB != null">total_alkali_final_b = #{totalAlkaliFinalB},</if>
+            <if test="totalAlkaliBlankInit != null">total_alkali_blank_init = #{totalAlkaliBlankInit},</if>
+            <if test="totalAlkaliBlankFinal != null">total_alkali_blank_final = #{totalAlkaliBlankFinal},</if>
+            total_alkali_molar = #{totalAlkaliMolar},
+            <if test="totalAlkaliEquiv != null">total_alkali_equiv = #{totalAlkaliEquiv},</if>
+            <if test="totalAlkaliDiffVAvg != null">total_alkali_diff_v_avg = #{totalAlkaliDiffVAvg},</if>
+            <if test="caInitA != null">ca_init_a = #{caInitA},</if>
+            <if test="caFinalA != null">ca_final_a = #{caFinalA},</if>
+            <if test="caInitB != null">ca_init_b = #{caInitB},</if>
+            <if test="caFinalB != null">ca_final_b = #{caFinalB},</if>
+            <if test="caBlankInit != null">ca_blank_init = #{caBlankInit},</if>
+            <if test="caBlankFinal != null">ca_blank_final = #{caBlankFinal},</if>
+            ca_molar = #{caMolar},
+            <if test="caEquiv != null">ca_equiv = #{caEquiv},</if>
+            <if test="caDiffVAvg != null">ca_diff_v_avg = #{caDiffVAvg},</if>
+            <if test="mgInitA != null">mg_init_a = #{mgInitA},</if>
+            <if test="mgFinalA != null">mg_final_a = #{mgFinalA},</if>
+            <if test="mgInitB != null">mg_init_b = #{mgInitB},</if>
+            <if test="mgFinalB != null">mg_final_b = #{mgFinalB},</if>
+            <if test="mgBlankInit != null">mg_blank_init = #{mgBlankInit},</if>
+            <if test="mgBlankFinal != null">mg_blank_final = #{mgBlankFinal},</if>
+            mg_molar = #{mgMolar},
+            <if test="mgEquiv != null">mg_equiv = #{mgEquiv},</if>
+            <if test="mgDiffVAvg != null">mg_diff_v_avg = #{mgDiffVAvg},</if>
+            <if test="so4InitA != null">so4_init_a = #{so4InitA},</if>
+            <if test="so4FinalA != null">so4_final_a = #{so4FinalA},</if>
+            <if test="so4InitB != null">so4_init_b = #{so4InitB},</if>
+            <if test="so4FinalB != null">so4_final_b = #{so4FinalB},</if>
+            <if test="so4BlankInit != null">so4_blank_init = #{so4BlankInit},</if>
+            <if test="so4BlankFinal != null">so4_blank_final = #{so4BlankFinal},</if>
+            so4_molar = #{so4Molar},
+            <if test="so4Equiv != null">so4_equiv = #{so4Equiv},</if>
+            <if test="so4DiffVAvg != null">so4_diff_v_avg = #{so4DiffVAvg},</if>
+            <if test="co2CorrInitA != null">co2_corr_init_a = #{co2CorrInitA},</if>
+            <if test="co2CorrFinalA != null">co2_corr_final_a = #{co2CorrFinalA},</if>
+            <if test="co2CorrInitB != null">co2_corr_init_b = #{co2CorrInitB},</if>
+            <if test="co2CorrFinalB != null">co2_corr_final_b = #{co2CorrFinalB},</if>
+            <if test="co2CorrBlankInit != null">co2_corr_blank_init = #{co2CorrBlankInit},</if>
+            <if test="co2CorrBlankFinal != null">co2_corr_blank_final = #{co2CorrBlankFinal},</if>
+            co2_corr_molar = #{co2CorrMolar},
+            <if test="co2CorrEquiv != null">co2_corr_equiv = #{co2CorrEquiv},</if>
+            <if test="co2CorrDiffVAvg != null">co2_corr_diff_v_avg = #{co2CorrDiffVAvg},</if>
+            <if test="ohInitA != null">oh_init_a = #{ohInitA},</if>
+            <if test="ohFinalA != null">oh_final_a = #{ohFinalA},</if>
+            <if test="ohInitB != null">oh_init_b = #{ohInitB},</if>
+            <if test="ohFinalB != null">oh_final_b = #{ohFinalB},</if>
+            <if test="ohBlankInit != null">oh_blank_init = #{ohBlankInit},</if>
+            <if test="ohBlankFinal != null">oh_blank_final = #{ohBlankFinal},</if>
+            oh_molar = #{ohMolar},
+            <if test="ohEquiv != null">oh_equiv = #{ohEquiv},</if>
+            <if test="ohDiffVAvg != null">oh_diff_v_avg = #{ohDiffVAvg},</if>
+            <if test="co3InitA != null">co3_init_a = #{co3InitA},</if>
+            <if test="co3FinalA != null">co3_final_a = #{co3FinalA},</if>
+            <if test="co3InitB != null">co3_init_b = #{co3InitB},</if>
+            <if test="co3FinalB != null">co3_final_b = #{co3FinalB},</if>
+            <if test="co3BlankInit != null">co3_blank_init = #{co3BlankInit},</if>
+            <if test="co3BlankFinal != null">co3_blank_final = #{co3BlankFinal},</if>
+            co3_molar = #{co3Molar},
+            <if test="co3Equiv != null">co3_equiv = #{co3Equiv},</if>
+            <if test="co3DiffVAvg != null">co3_diff_v_avg = #{co3DiffVAvg},</if>
+            <if test="nh4Absorbance != null">nh4_absorbance = #{nh4Absorbance},</if>
+            <if test="nh4Content != null">nh4_content = #{nh4Content},</if>
+            <if test="nh4BlankInit != null">nh4_blank_init = #{nh4BlankInit},</if>
+            <if test="nh4BlankFinal != null">nh4_blank_final = #{nh4BlankFinal},</if>
+            nh4_molar = #{nh4Molar},
+            <if test="nh4Equiv != null">nh4_equiv = #{nh4Equiv},</if>
+            <if test="hco3PhenolEquivCalculate != null">hco3_phenol_equiv_calculate = #{hco3PhenolEquivCalculate},</if>
+            <if test="hco3PhenolMolarCalculate != null">hco3_phenol_molar_calculate = #{hco3PhenolMolarCalculate},</if>
+            <if test="hco3MethylEquivCalculate != null">hco3_methyl_equiv_calculate = #{hco3MethylEquivCalculate},</if>
+            <if test="hco3MethylMolarCalculate != null">hco3_methyl_molar_calculate = #{hco3MethylMolarCalculate},</if>
+            <if test="co2FreeEquivCalculate != null">co2_free_equiv_calculate = #{co2FreeEquivCalculate},</if>
+            <if test="co2FreeMolarCalculate != null">co2_free_molar_calculate = #{co2FreeMolarCalculate},</if>
+            <if test="clEquivCalculate != null">cl_equiv_calculate = #{clEquivCalculate},</if>
+            <if test="clMolarCalculate != null">cl_molar_calculate = #{clMolarCalculate},</if>
+            <if test="totalAlkaliEquivCalculate != null">total_alkali_equiv_calculate = #{totalAlkaliEquivCalculate},</if>
+            <if test="totalAlkaliMolarCalculate != null">total_alkali_molar_calculate = #{totalAlkaliMolarCalculate},</if>
+            <if test="caEquivCalculate != null">ca_equiv_calculate = #{caEquivCalculate},</if>
+            <if test="caMolarCalculate != null">ca_molar_calculate = #{caMolarCalculate},</if>
+            <if test="mgEquivCalculate != null">mg_equiv_calculate = #{mgEquivCalculate},</if>
+            <if test="mgMolarCalculate != null">mg_molar_calculate = #{mgMolarCalculate},</if>
+            <if test="so4EquivCalculate != null">so4_equiv_calculate = #{so4EquivCalculate},</if>
+            <if test="so4MolarCalculate != null">so4_molar_calculate = #{so4MolarCalculate},</if>
+            <if test="co2CorrEquivCalculate != null">co2_corr_equiv_calculate = #{co2CorrEquivCalculate},</if>
+            <if test="co2CorrMolarCalculate != null">co2_corr_molar_calculate = #{co2CorrMolarCalculate},</if>
+            <if test="ohEquivCalculate != null">oh_equiv_calculate = #{ohEquivCalculate},</if>
+            <if test="ohMolarCalculate != null">oh_molar_calculate = #{ohMolarCalculate},</if>
+            <if test="co3EquivCalculate != null">co3_equiv_calculate = #{co3EquivCalculate},</if>
+            <if test="co3MolarCalculate != null">co3_molar_calculate = #{co3MolarCalculate},</if>
+            <if test="nh4EquivCalculate != null">nh4_equiv_calculate = #{nh4EquivCalculate},</if>
+            <if test="nh4MolarCalculate != null">nh4_molar_calculate = #{nh4MolarCalculate},</if>
+            <if test="hco3PhenolHardnessCalculate != null">hco3_phenol_hardness_calculate = #{hco3PhenolHardnessCalculate},</if>
+            <if test="hco3MethylHardnessCalculate != null">hco3_methyl_hardness_calculate = #{hco3MethylHardnessCalculate},</if>
+            <if test="co2FreeHardnessCalculate != null">co2_free_hardness_calculate = #{co2FreeHardnessCalculate},</if>
+            <if test="clHardnessCalculate != null">cl_hardness_calculate = #{clHardnessCalculate},</if>
+            <if test="totalAlkaliHardnessCalculate != null">total_alkali_hardness_calculate = #{totalAlkaliHardnessCalculate},</if>
+            <if test="caHardnessCalculate != null">ca_hardness_calculate = #{caHardnessCalculate},</if>
+            <if test="mgHardnessCalculate != null">mg_hardness_calculate = #{mgHardnessCalculate},</if>
+            <if test="so4HardnessCalculate != null">so4_hardness_calculate = #{so4HardnessCalculate},</if>
+            <if test="co2CorrHardnessCalculate != null">co2_corr_hardness_calculate = #{co2CorrHardnessCalculate},</if>
+            <if test="ohHardnessCalculate != null">oh_hardness_calculate = #{ohHardnessCalculate},</if>
+            <if test="co3HardnessCalculate != null">co3_hardness_calculate = #{co3HardnessCalculate},</if>
+            <if test="nh4HardnessCalculate != null">nh4_hardness_calculate = #{nh4HardnessCalculate},</if>
+            <if test="corrosionEvaluation != null">corrosion_evaluation = #{corrosionEvaluation},</if>
+            <if test="testerId != null">tester_id = #{testerId},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="testDate != null">test_date = #{testDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = CURRENT_TIMESTAMP
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateAlkalinityCalculatedFields" parameterType="GeoWaterCorrosionProcess">
+        update geo_water_corrosion_process
+        set hco3_phenol_diff_v_avg = #{hco3PhenolDiffVAvg},
+            hco3_phenol_equiv_calculate = #{hco3PhenolEquivCalculate},
+            hco3_phenol_molar_calculate = #{hco3PhenolMolarCalculate},
+            hco3_phenol_hardness_calculate = #{hco3PhenolHardnessCalculate},
+            hco3_methyl_diff_v_avg = #{hco3MethylDiffVAvg},
+            hco3_methyl_equiv_calculate = #{hco3MethylEquivCalculate},
+            hco3_methyl_molar_calculate = #{hco3MethylMolarCalculate},
+            hco3_methyl_hardness_calculate = #{hco3MethylHardnessCalculate},
+            co2_corr_diff_v_avg = #{co2CorrDiffVAvg},
+            co2_corr_equiv_calculate = #{co2CorrEquivCalculate},
+            co2_corr_molar_calculate = #{co2CorrMolarCalculate},
+            co2_corr_hardness_calculate = #{co2CorrHardnessCalculate},
+            oh_diff_v_avg = #{ohDiffVAvg},
+            oh_equiv_calculate = #{ohEquivCalculate},
+            oh_molar_calculate = #{ohMolarCalculate},
+            oh_hardness_calculate = #{ohHardnessCalculate},
+            co3_diff_v_avg = #{co3DiffVAvg},
+            co3_equiv_calculate = #{co3EquivCalculate},
+            co3_molar_calculate = #{co3MolarCalculate},
+            co3_hardness_calculate = #{co3HardnessCalculate},
+            update_time = CURRENT_TIMESTAMP
+        where id = #{id}
+    </update>
+
+    <update id="updateAlkalinityFields" parameterType="GeoWaterCorrosionProcess">
+        update geo_water_corrosion_process
+        set hco3_phenol_init_a = #{hco3PhenolInitA},
+            hco3_phenol_final_a = #{hco3PhenolFinalA},
+            hco3_phenol_init_b = #{hco3PhenolInitB},
+            hco3_phenol_final_b = #{hco3PhenolFinalB},
+            hco3_phenol_blank_init = #{hco3PhenolBlankInit},
+            hco3_phenol_blank_final = #{hco3PhenolBlankFinal},
+            hco3_phenol_molar = #{hco3PhenolMolar},
+            hco3_phenol_equiv = #{hco3PhenolEquiv},
+            hco3_phenol_diff_v_avg = #{hco3PhenolDiffVAvg},
+            hco3_phenol_equiv_calculate = #{hco3PhenolEquivCalculate},
+            hco3_phenol_molar_calculate = #{hco3PhenolMolarCalculate},
+            hco3_phenol_hardness_calculate = #{hco3PhenolHardnessCalculate},
+            hco3_methyl_init_a = #{hco3MethylInitA},
+            hco3_methyl_final_a = #{hco3MethylFinalA},
+            hco3_methyl_init_b = #{hco3MethylInitB},
+            hco3_methyl_final_b = #{hco3MethylFinalB},
+            hco3_methyl_blank_init = #{hco3MethylBlankInit},
+            hco3_methyl_blank_final = #{hco3MethylBlankFinal},
+            hco3_methyl_molar = #{hco3MethylMolar},
+            hco3_methyl_equiv = #{hco3MethylEquiv},
+            hco3_methyl_diff_v_avg = #{hco3MethylDiffVAvg},
+            hco3_methyl_equiv_calculate = #{hco3MethylEquivCalculate},
+            hco3_methyl_molar_calculate = #{hco3MethylMolarCalculate},
+            hco3_methyl_hardness_calculate = #{hco3MethylHardnessCalculate},
+            co2_corr_init_a = #{co2CorrInitA},
+            co2_corr_final_a = #{co2CorrFinalA},
+            co2_corr_init_b = #{co2CorrInitB},
+            co2_corr_final_b = #{co2CorrFinalB},
+            co2_corr_blank_init = #{co2CorrBlankInit},
+            co2_corr_blank_final = #{co2CorrBlankFinal},
+            co2_corr_molar = #{co2CorrMolar},
+            co2_corr_equiv = #{co2CorrEquiv},
+            co2_corr_diff_v_avg = #{co2CorrDiffVAvg},
+            co2_corr_equiv_calculate = #{co2CorrEquivCalculate},
+            co2_corr_molar_calculate = #{co2CorrMolarCalculate},
+            co2_corr_hardness_calculate = #{co2CorrHardnessCalculate},
+            oh_molar = #{ohMolar},
+            oh_equiv = #{ohEquiv},
+            oh_diff_v_avg = #{ohDiffVAvg},
+            oh_equiv_calculate = #{ohEquivCalculate},
+            oh_molar_calculate = #{ohMolarCalculate},
+            oh_hardness_calculate = #{ohHardnessCalculate},
+            co3_molar = #{co3Molar},
+            co3_equiv = #{co3Equiv},
+            co3_diff_v_avg = #{co3DiffVAvg},
+            co3_equiv_calculate = #{co3EquivCalculate},
+            co3_molar_calculate = #{co3MolarCalculate},
+            co3_hardness_calculate = #{co3HardnessCalculate},
+            update_time = CURRENT_TIMESTAMP
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGeoWaterCorrosionProcessById" parameterType="String">
+        update geo_water_corrosion_process set del_flag = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteGeoWaterCorrosionProcessByIds" parameterType="String">
+        update geo_water_corrosion_process set del_flag = '1' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

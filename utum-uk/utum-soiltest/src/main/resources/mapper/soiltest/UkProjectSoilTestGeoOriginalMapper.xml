@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.soiltest.mapper.UkProjectSoilTestGeoOriginalMapper">
+    
+    <resultMap type="UkProjectSoilTestGeoOriginal" id="UkProjectSoilTestGeoOriginalResult">
+        <result property="id"    column="id"    />
+        <result property="projectId"    column="project_id"    />
+        <result property="entrustId"    column="entrust_id"    />
+        <result property="labNo"    column="lab_no"    />
+        <result property="sampleNo"    column="sample_no"    />
+        <result property="layerNo"    column="layer_no"    />
+        <result property="drillHoleNo"    column="drill_hole_no"    />
+        <result property="depth"    column="depth"    />
+        <result property="waterContent"    column="water_content"    />
+        <result property="specificGravity"    column="specific_gravity"    />
+        <result property="naturalDensity"    column="natural_density"    />
+        <result property="dryDensity"    column="dry_density"    />
+        <result property="saturation"    column="saturation"    />
+        <result property="voidRatio"    column="void_ratio"    />
+        <result property="liquidLimit"    column="liquid_limit"    />
+        <result property="plasticLimit"    column="plastic_limit"    />
+        <result property="plasticityIndex"    column="plasticity_index"    />
+        <result property="liquidityIndex"    column="liquidity_index"    />
+        <result property="shearMethod"    column="shear_method"    />
+        <result property="cohesionC"    column="cohesion_c"    />
+        <result property="internalFrictionAngle"    column="internal_friction_angle"    />
+        <result property="cv100"    column="cv100"    />
+        <result property="cv200"    column="cv200"    />
+        <result property="compressionModulusEs12"    column="compression_modulus_es12"    />
+        <result property="compressibilityCoeffA12"    column="compressibility_coeff_a12"    />
+        <result property="preConsolidationPressure"    column="pre_consolidation_pressure"    />
+        <result property="compressionIndexCc"    column="compression_index_cc"    />
+        <result property="swellingIndexCs"    column="swelling_index_cs"    />
+        <result property="particleGravel"    column="particle_gravel"    />
+        <result property="particleSandCoarse"    column="particle_sand_coarse"    />
+        <result property="particleSandMedium"    column="particle_sand_medium"    />
+        <result property="particleSandFine"    column="particle_sand_fine"    />
+        <result property="particleSilt"    column="particle_silt"    />
+        <result property="particleClay"    column="particle_clay"    />
+        <result property="organicContent"    column="organic_content"    />
+        <result property="phValue"    column="ph_value"    />
+        <result property="soilClassification"    column="soil_classification"    />
+        <result property="soilState"    column="soil_state"    />
+        <result property="soilColor"    column="soil_color"    />
+        <result property="soilDescription"    column="soil_description"    />
+        <!-- 模版2新增字段 -->
+        <result property="triaxialTestMethod"    column="triaxial_test_method"    />
+        <result property="triaxialUuCohesionCu"    column="triaxial_uu_cohesion_cu"    />
+        <result property="triaxialUuFrictionAngle"    column="triaxial_uu_friction_angle"    />
+        <result property="unconfinedStrengthUndisturbed"    column="unconfined_strength_undisturbed"    />
+        <result property="unconfinedStrengthRemolded"    column="unconfined_strength_remolded"    />
+        <result property="sensitivitySt"    column="sensitivity_st"    />
+        <result property="effectiveDiameterD10"    column="effective_diameter_d10"    />
+        <result property="averageDiameterD50"    column="average_diameter_d50"    />
+        <result property="limitingDiameterD60"    column="limiting_diameter_d60"    />
+        <result property="uniformityCoeffCu"    column="uniformity_coeff_cu"    />
+        <result property="curvatureCoeffCc"    column="curvature_coeff_cc"    />
+        <result property="angleOfReposeDry"    column="angle_of_repose_dry"    />
+        <result property="angleOfReposeWet"    column="angle_of_repose_wet"    />
+        <result property="freeSwellingRatio"    column="free_swelling_ratio"    />
+        <result property="permeabilityCoeff50kpa"    column="permeability_coeff_50kpa"    />
+        <result property="templateType"    column="template_type"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="creator"    column="creator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkProjectSoilTestGeoOriginalVo">
+        select id, project_id, entrust_id, lab_no, sample_no, layer_no, drill_hole_no, depth, water_content, specific_gravity, natural_density, dry_density, saturation, void_ratio, liquid_limit, plastic_limit, plasticity_index, liquidity_index, shear_method, cohesion_c, internal_friction_angle, cv100, cv200, compression_modulus_es12, compressibility_coeff_a12, pre_consolidation_pressure, compression_index_cc, swelling_index_cs, particle_gravel, particle_sand_coarse, particle_sand_medium, particle_sand_fine, particle_silt, particle_clay, organic_content, ph_value, soil_classification, soil_state, soil_color, soil_description, triaxial_test_method, triaxial_uu_cohesion_cu, triaxial_uu_friction_angle, unconfined_strength_undisturbed, unconfined_strength_remolded, sensitivity_st, effective_diameter_d10, average_diameter_d50, limiting_diameter_d60, uniformity_coeff_cu, curvature_coeff_cc, angle_of_repose_dry, angle_of_repose_wet, free_swelling_ratio, permeability_coeff_50kpa, template_type, sort_order, creator, create_time, update_time from uk_project_soil_test_geo_original
+    </sql>
+
+    <select id="selectUkProjectSoilTestGeoOriginalList" parameterType="UkProjectSoilTestGeoOriginal" resultMap="UkProjectSoilTestGeoOriginalResult">
+        <include refid="selectUkProjectSoilTestGeoOriginalVo"/>
+        <where>  
+            <if test="projectId != null  and projectId != ''"> and project_id = #{projectId}</if>
+            <if test="entrustId != null  and entrustId != ''"> and entrust_id = #{entrustId}</if>
+            <if test="labNo != null  and labNo != ''"> and lab_no = #{labNo}</if>
+            <if test="sampleNo != null  and sampleNo != ''"> and sample_no = #{sampleNo}</if>
+            <if test="layerNo != null  and layerNo != ''"> and layer_no = #{layerNo}</if>
+            <if test="drillHoleNo != null  and drillHoleNo != ''"> and drill_hole_no = #{drillHoleNo}</if>
+        </where>
+        order by sort_order asc
+    </select>
+    
+    <select id="selectUkProjectSoilTestGeoOriginalById" parameterType="String" resultMap="UkProjectSoilTestGeoOriginalResult">
+        <include refid="selectUkProjectSoilTestGeoOriginalVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertUkProjectSoilTestGeoOriginal" parameterType="UkProjectSoilTestGeoOriginal">
+        insert into uk_project_soil_test_geo_original
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="entrustId != null">entrust_id,</if>
+            <if test="labNo != null">lab_no,</if>
+            <if test="sampleNo != null">sample_no,</if>
+            <if test="layerNo != null">layer_no,</if>
+            <if test="drillHoleNo != null">drill_hole_no,</if>
+            <if test="depth != null">depth,</if>
+            <if test="waterContent != null">water_content,</if>
+            <if test="specificGravity != null">specific_gravity,</if>
+            <if test="naturalDensity != null">natural_density,</if>
+            <if test="dryDensity != null">dry_density,</if>
+            <if test="saturation != null">saturation,</if>
+            <if test="voidRatio != null">void_ratio,</if>
+            <if test="liquidLimit != null">liquid_limit,</if>
+            <if test="plasticLimit != null">plastic_limit,</if>
+            <if test="plasticityIndex != null">plasticity_index,</if>
+            <if test="liquidityIndex != null">liquidity_index,</if>
+            <if test="shearMethod != null">shear_method,</if>
+            <if test="cohesionC != null">cohesion_c,</if>
+            <if test="internalFrictionAngle != null">internal_friction_angle,</if>
+            <if test="cv100 != null">cv100,</if>
+            <if test="cv200 != null">cv200,</if>
+            <if test="compressionModulusEs12 != null">compression_modulus_es12,</if>
+            <if test="compressibilityCoeffA12 != null">compressibility_coeff_a12,</if>
+            <if test="preConsolidationPressure != null">pre_consolidation_pressure,</if>
+            <if test="compressionIndexCc != null">compression_index_cc,</if>
+            <if test="swellingIndexCs != null">swelling_index_cs,</if>
+            <if test="particleGravel != null">particle_gravel,</if>
+            <if test="particleSandCoarse != null">particle_sand_coarse,</if>
+            <if test="particleSandMedium != null">particle_sand_medium,</if>
+            <if test="particleSandFine != null">particle_sand_fine,</if>
+            <if test="particleSilt != null">particle_silt,</if>
+            <if test="particleClay != null">particle_clay,</if>
+            <if test="organicContent != null">organic_content,</if>
+            <if test="phValue != null">ph_value,</if>
+            <if test="soilClassification != null">soil_classification,</if>
+            <if test="soilState != null">soil_state,</if>
+            <if test="soilColor != null">soil_color,</if>
+            <if test="soilDescription != null">soil_description,</if>
+            <if test="triaxialTestMethod != null">triaxial_test_method,</if>
+            <if test="triaxialUuCohesionCu != null">triaxial_uu_cohesion_cu,</if>
+            <if test="triaxialUuFrictionAngle != null">triaxial_uu_friction_angle,</if>
+            <if test="unconfinedStrengthUndisturbed != null">unconfined_strength_undisturbed,</if>
+            <if test="unconfinedStrengthRemolded != null">unconfined_strength_remolded,</if>
+            <if test="sensitivitySt != null">sensitivity_st,</if>
+            <if test="effectiveDiameterD10 != null">effective_diameter_d10,</if>
+            <if test="averageDiameterD50 != null">average_diameter_d50,</if>
+            <if test="limitingDiameterD60 != null">limiting_diameter_d60,</if>
+            <if test="uniformityCoeffCu != null">uniformity_coeff_cu,</if>
+            <if test="curvatureCoeffCc != null">curvature_coeff_cc,</if>
+            <if test="angleOfReposeDry != null">angle_of_repose_dry,</if>
+            <if test="angleOfReposeWet != null">angle_of_repose_wet,</if>
+            <if test="freeSwellingRatio != null">free_swelling_ratio,</if>
+            <if test="permeabilityCoeff50kpa != null">permeability_coeff_50kpa,</if>
+            <if test="templateType != null">template_type,</if>
+            <if test="creator != null">creator,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="entrustId != null">#{entrustId},</if>
+            <if test="labNo != null">#{labNo},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="layerNo != null">#{layerNo},</if>
+            <if test="drillHoleNo != null">#{drillHoleNo},</if>
+            <if test="depth != null">#{depth},</if>
+            <if test="waterContent != null">#{waterContent},</if>
+            <if test="specificGravity != null">#{specificGravity},</if>
+            <if test="naturalDensity != null">#{naturalDensity},</if>
+            <if test="dryDensity != null">#{dryDensity},</if>
+            <if test="saturation != null">#{saturation},</if>
+            <if test="voidRatio != null">#{voidRatio},</if>
+            <if test="liquidLimit != null">#{liquidLimit},</if>
+            <if test="plasticLimit != null">#{plasticLimit},</if>
+            <if test="plasticityIndex != null">#{plasticityIndex},</if>
+            <if test="liquidityIndex != null">#{liquidityIndex},</if>
+            <if test="shearMethod != null">#{shearMethod},</if>
+            <if test="cohesionC != null">#{cohesionC},</if>
+            <if test="internalFrictionAngle != null">#{internalFrictionAngle},</if>
+            <if test="cv100 != null">#{cv100},</if>
+            <if test="cv200 != null">#{cv200},</if>
+            <if test="compressionModulusEs12 != null">#{compressionModulusEs12},</if>
+            <if test="compressibilityCoeffA12 != null">#{compressibilityCoeffA12},</if>
+            <if test="preConsolidationPressure != null">#{preConsolidationPressure},</if>
+            <if test="compressionIndexCc != null">#{compressionIndexCc},</if>
+            <if test="swellingIndexCs != null">#{swellingIndexCs},</if>
+            <if test="particleGravel != null">#{particleGravel},</if>
+            <if test="particleSandCoarse != null">#{particleSandCoarse},</if>
+            <if test="particleSandMedium != null">#{particleSandMedium},</if>
+            <if test="particleSandFine != null">#{particleSandFine},</if>
+            <if test="particleSilt != null">#{particleSilt},</if>
+            <if test="particleClay != null">#{particleClay},</if>
+            <if test="organicContent != null">#{organicContent},</if>
+            <if test="phValue != null">#{phValue},</if>
+            <if test="soilClassification != null">#{soilClassification},</if>
+            <if test="soilState != null">#{soilState},</if>
+            <if test="soilColor != null">#{soilColor},</if>
+            <if test="soilDescription != null">#{soilDescription},</if>
+            <if test="triaxialTestMethod != null">#{triaxialTestMethod},</if>
+            <if test="triaxialUuCohesionCu != null">#{triaxialUuCohesionCu},</if>
+            <if test="triaxialUuFrictionAngle != null">#{triaxialUuFrictionAngle},</if>
+            <if test="unconfinedStrengthUndisturbed != null">#{unconfinedStrengthUndisturbed},</if>
+            <if test="unconfinedStrengthRemolded != null">#{unconfinedStrengthRemolded},</if>
+            <if test="sensitivitySt != null">#{sensitivitySt},</if>
+            <if test="effectiveDiameterD10 != null">#{effectiveDiameterD10},</if>
+            <if test="averageDiameterD50 != null">#{averageDiameterD50},</if>
+            <if test="limitingDiameterD60 != null">#{limitingDiameterD60},</if>
+            <if test="uniformityCoeffCu != null">#{uniformityCoeffCu},</if>
+            <if test="curvatureCoeffCc != null">#{curvatureCoeffCc},</if>
+            <if test="angleOfReposeDry != null">#{angleOfReposeDry},</if>
+            <if test="angleOfReposeWet != null">#{angleOfReposeWet},</if>
+            <if test="freeSwellingRatio != null">#{freeSwellingRatio},</if>
+            <if test="permeabilityCoeff50kpa != null">#{permeabilityCoeff50kpa},</if>
+            <if test="templateType != null">#{templateType},</if>
+            <if test="creator != null">#{creator},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkProjectSoilTestGeoOriginal" parameterType="UkProjectSoilTestGeoOriginal">
+        update uk_project_soil_test_geo_original
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="entrustId != null">entrust_id = #{entrustId},</if>
+            <if test="labNo != null">lab_no = #{labNo},</if>
+            <if test="sampleNo != null">sample_no = #{sampleNo},</if>
+            <if test="layerNo != null">layer_no = #{layerNo},</if>
+            <if test="drillHoleNo != null">drill_hole_no = #{drillHoleNo},</if>
+            <if test="depth != null">depth = #{depth},</if>
+            <if test="waterContent != null">water_content = #{waterContent},</if>
+            <if test="specificGravity != null">specific_gravity = #{specificGravity},</if>
+            <if test="naturalDensity != null">natural_density = #{naturalDensity},</if>
+            <if test="dryDensity != null">dry_density = #{dryDensity},</if>
+            <if test="saturation != null">saturation = #{saturation},</if>
+            <if test="voidRatio != null">void_ratio = #{voidRatio},</if>
+            <if test="liquidLimit != null">liquid_limit = #{liquidLimit},</if>
+            <if test="plasticLimit != null">plastic_limit = #{plasticLimit},</if>
+            <if test="plasticityIndex != null">plasticity_index = #{plasticityIndex},</if>
+            <if test="liquidityIndex != null">liquidity_index = #{liquidityIndex},</if>
+            <if test="shearMethod != null">shear_method = #{shearMethod},</if>
+            <if test="cohesionC != null">cohesion_c = #{cohesionC},</if>
+            <if test="internalFrictionAngle != null">internal_friction_angle = #{internalFrictionAngle},</if>
+            <if test="cv100 != null">cv100 = #{cv100},</if>
+            <if test="cv200 != null">cv200 = #{cv200},</if>
+            <if test="compressionModulusEs12 != null">compression_modulus_es12 = #{compressionModulusEs12},</if>
+            <if test="compressibilityCoeffA12 != null">compressibility_coeff_a12 = #{compressibilityCoeffA12},</if>
+            <if test="preConsolidationPressure != null">pre_consolidation_pressure = #{preConsolidationPressure},</if>
+            <if test="compressionIndexCc != null">compression_index_cc = #{compressionIndexCc},</if>
+            <if test="swellingIndexCs != null">swelling_index_cs = #{swellingIndexCs},</if>
+            <if test="particleGravel != null">particle_gravel = #{particleGravel},</if>
+            <if test="particleSandCoarse != null">particle_sand_coarse = #{particleSandCoarse},</if>
+            <if test="particleSandMedium != null">particle_sand_medium = #{particleSandMedium},</if>
+            <if test="particleSandFine != null">particle_sand_fine = #{particleSandFine},</if>
+            <if test="particleSilt != null">particle_silt = #{particleSilt},</if>
+            <if test="particleClay != null">particle_clay = #{particleClay},</if>
+            <if test="organicContent != null">organic_content = #{organicContent},</if>
+            <if test="phValue != null">ph_value = #{phValue},</if>
+            <if test="soilClassification != null">soil_classification = #{soilClassification},</if>
+            <if test="soilState != null">soil_state = #{soilState},</if>
+            <if test="soilColor != null">soil_color = #{soilColor},</if>
+            <if test="soilDescription != null">soil_description = #{soilDescription},</if>
+            <if test="triaxialTestMethod != null">triaxial_test_method = #{triaxialTestMethod},</if>
+            <if test="triaxialUuCohesionCu != null">triaxial_uu_cohesion_cu = #{triaxialUuCohesionCu},</if>
+            <if test="triaxialUuFrictionAngle != null">triaxial_uu_friction_angle = #{triaxialUuFrictionAngle},</if>
+            <if test="unconfinedStrengthUndisturbed != null">unconfined_strength_undisturbed = #{unconfinedStrengthUndisturbed},</if>
+            <if test="unconfinedStrengthRemolded != null">unconfined_strength_remolded = #{unconfinedStrengthRemolded},</if>
+            <if test="sensitivitySt != null">sensitivity_st = #{sensitivitySt},</if>
+            <if test="effectiveDiameterD10 != null">effective_diameter_d10 = #{effectiveDiameterD10},</if>
+            <if test="averageDiameterD50 != null">average_diameter_d50 = #{averageDiameterD50},</if>
+            <if test="limitingDiameterD60 != null">limiting_diameter_d60 = #{limitingDiameterD60},</if>
+            <if test="uniformityCoeffCu != null">uniformity_coeff_cu = #{uniformityCoeffCu},</if>
+            <if test="curvatureCoeffCc != null">curvature_coeff_cc = #{curvatureCoeffCc},</if>
+            <if test="angleOfReposeDry != null">angle_of_repose_dry = #{angleOfReposeDry},</if>
+            <if test="angleOfReposeWet != null">angle_of_repose_wet = #{angleOfReposeWet},</if>
+            <if test="freeSwellingRatio != null">free_swelling_ratio = #{freeSwellingRatio},</if>
+            <if test="permeabilityCoeff50kpa != null">permeability_coeff_50kpa = #{permeabilityCoeff50kpa},</if>
+            <if test="templateType != null">template_type = #{templateType},</if>
+            <if test="creator != null">creator = #{creator},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkProjectSoilTestGeoOriginalById" parameterType="String">
+        delete from uk_project_soil_test_geo_original where id = #{id}
+    </delete>
+
+    <delete id="deleteUkProjectSoilTestGeoOriginalByIds" parameterType="String">
+        delete from uk_project_soil_test_geo_original where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into uk_project_soil_test_geo_original (
+            id, project_id, entrust_id, lab_no, sample_no, layer_no, drill_hole_no, depth,
+            water_content, specific_gravity, natural_density, dry_density, saturation, void_ratio,
+            liquid_limit, plastic_limit, plasticity_index, liquidity_index,
+            shear_method, cohesion_c, internal_friction_angle,
+            cv100, cv200,
+            compression_modulus_es12, compressibility_coeff_a12,
+            pre_consolidation_pressure, compression_index_cc, swelling_index_cs,
+            particle_gravel, particle_sand_coarse, particle_sand_medium, particle_sand_fine, particle_silt, particle_clay,
+            organic_content, ph_value,
+            soil_classification, soil_state, soil_color, soil_description,
+            triaxial_test_method,
+            triaxial_uu_cohesion_cu, triaxial_uu_friction_angle,
+            unconfined_strength_undisturbed, unconfined_strength_remolded, sensitivity_st,
+            effective_diameter_d10, average_diameter_d50, limiting_diameter_d60,
+            uniformity_coeff_cu, curvature_coeff_cc,
+            angle_of_repose_dry, angle_of_repose_wet,
+            free_swelling_ratio, permeability_coeff_50kpa,
+            template_type, sort_order, create_time
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.id}, #{item.projectId}, #{item.entrustId}, #{item.labNo}, #{item.sampleNo}, #{item.layerNo}, #{item.drillHoleNo}, #{item.depth},
+                #{item.waterContent}, #{item.specificGravity}, #{item.naturalDensity}, #{item.dryDensity}, #{item.saturation}, #{item.voidRatio},
+                #{item.liquidLimit}, #{item.plasticLimit}, #{item.plasticityIndex}, #{item.liquidityIndex},
+                #{item.shearMethod}, #{item.cohesionC}, #{item.internalFrictionAngle},
+                #{item.cv100}, #{item.cv200},
+                #{item.compressionModulusEs12}, #{item.compressibilityCoeffA12},
+                #{item.preConsolidationPressure}, #{item.compressionIndexCc}, #{item.swellingIndexCs},
+                #{item.particleGravel}, #{item.particleSandCoarse}, #{item.particleSandMedium}, #{item.particleSandFine}, #{item.particleSilt}, #{item.particleClay},
+                #{item.organicContent}, #{item.phValue},
+                #{item.soilClassification}, #{item.soilState}, #{item.soilColor}, #{item.soilDescription},
+                #{item.triaxialTestMethod},
+                #{item.triaxialUuCohesionCu}, #{item.triaxialUuFrictionAngle},
+                #{item.unconfinedStrengthUndisturbed}, #{item.unconfinedStrengthRemolded}, #{item.sensitivitySt},
+                #{item.effectiveDiameterD10}, #{item.averageDiameterD50}, #{item.limitingDiameterD60},
+                #{item.uniformityCoeffCu}, #{item.curvatureCoeffCc},
+                #{item.angleOfReposeDry}, #{item.angleOfReposeWet},
+                #{item.freeSwellingRatio}, #{item.permeabilityCoeff50kpa},
+                #{item.templateType}, #{item.sortOrder}, #{item.createTime}
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteByProjectId" parameterType="String">
+        delete from uk_project_soil_test_geo_original where project_id = #{projectId}
+    </delete>
+
+    <delete id="deleteByEntrustId" parameterType="String">
+        delete from uk_project_soil_test_geo_original where entrust_id = #{entrustId}
+    </delete>
+    
+    <select id="selectDistinctEntrustByProjectId" parameterType="String" resultType="map">
+        select distinct e.id, 
+               CONCAT(e.test_type, '-', TO_CHAR(e.entrust_date, 'YYYY-MM-DD')) as title,
+               e.test_type as testType, 
+               e.entrust_date as entrustDate
+        from uk_project_soil_test_geo_original o
+        inner join uk_test_entrust e on o.entrust_id = e.id
+        where o.project_id = #{projectId} and o.entrust_id is not null and o.entrust_id != ''
+    </select>
+</mapper>

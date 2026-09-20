@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.stratum.mapper.UkStandardStratumMapper">
+    
+    <resultMap type="UkStandardStratum" id="UkStandardStratumResult">
+        <result property="id"    column="id"    />
+        <result property="belongProjectId"    column="belong_project_id"    />
+        <result property="layerCode"    column="layer_code"    />
+        <result property="layerType"    column="layer_type"    />
+        <result property="layerName"    column="layer_name"    />
+        <result property="layerAge"    column="layer_age"    />
+        <result property="layerOrigin"    column="layer_origin"    />
+        <result property="layerColor"    column="layer_color"    />
+        <result property="layerState"    column="layer_state"    />
+        <result property="layerHumidity"    column="layer_humidity"    />
+        <result property="layerDensity"    column="layer_density"    />
+        <result property="layerPlasticity"    column="layer_plasticity"    />
+        <result property="weatheringDegree"    column="weathering_degree"    />
+        <result property="layerCompleteness"    column="layer_completeness"    />
+        <result property="layerHardness"    column="layer_hardness"    />
+        <result property="layerDescription"    column="layer_description"    />
+        <result property="histogramColor"    column="histogram_color"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectUkStandardStratumVo">
+        select id, belong_project_id, layer_code, layer_type, layer_name, layer_age, layer_origin, layer_color, layer_state, layer_humidity, layer_density, layer_plasticity, weathering_degree, layer_completeness, layer_hardness, layer_description, histogram_color, image_url, create_time, update_time from uk_standard_stratum
+    </sql>
+
+    <select id="selectUkStandardStratumList" parameterType="UkStandardStratum" resultMap="UkStandardStratumResult">
+        <include refid="selectUkStandardStratumVo"/>
+        <where>  
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+            <if test="layerCode != null  and layerCode != ''"> and layer_code = #{layerCode}</if>
+            <if test="layerType != null  and layerType != ''"> and layer_type = #{layerType}</if>
+            <if test="layerName != null  and layerName != ''"> and layer_name like concat('%', #{layerName}, '%')</if>
+            <if test="layerAge != null  and layerAge != ''"> and layer_age = #{layerAge}</if>
+            <if test="layerOrigin != null  and layerOrigin != ''"> and layer_origin = #{layerOrigin}</if>
+            <if test="layerColor != null  and layerColor != ''"> and layer_color = #{layerColor}</if>
+            <if test="layerState != null  and layerState != ''"> and layer_state = #{layerState}</if>
+            <if test="layerHumidity != null  and layerHumidity != ''"> and layer_humidity = #{layerHumidity}</if>
+            <if test="layerDensity != null  and layerDensity != ''"> and layer_density = #{layerDensity}</if>
+            <if test="layerPlasticity != null  and layerPlasticity != ''"> and layer_plasticity = #{layerPlasticity}</if>
+            <if test="weatheringDegree != null  and weatheringDegree != ''"> and weathering_degree = #{weatheringDegree}</if>
+            <if test="layerCompleteness != null  and layerCompleteness != ''"> and layer_completeness = #{layerCompleteness}</if>
+            <if test="layerHardness != null  and layerHardness != ''"> and layer_hardness = #{layerHardness}</if>
+            <if test="layerDescription != null  and layerDescription != ''"> and layer_description = #{layerDescription}</if>
+            <if test="histogramColor != null  and histogramColor != ''"> and histogram_color = #{histogramColor}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and image_url = #{imageUrl}</if>
+        </where>
+    </select>
+    
+    <select id="selectUkStandardStratumById" parameterType="String" resultMap="UkStandardStratumResult">
+        <include refid="selectUkStandardStratumVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectUkStandardStratumByCode" parameterType="UkStandardStratum" resultMap="UkStandardStratumResult">
+        <include refid="selectUkStandardStratumVo"/>
+        <where>
+            <if test="belongProjectId != null "> and belong_project_id = #{belongProjectId}</if>
+            <if test="layerCode != null  and layerCode != ''"> and layer_code = #{layerCode}</if>
+        </where>
+    </select>
+
+        
+    <insert id="insertUkStandardStratum" parameterType="UkStandardStratum" useGeneratedKeys="true" keyProperty="id">
+        insert into uk_standard_stratum
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="belongProjectId != null">belong_project_id,</if>
+            <if test="layerCode != null and layerCode != ''">layer_code,</if>
+            <if test="layerType != null and layerType != ''">layer_type,</if>
+            <if test="layerName != null and layerName != ''">layer_name,</if>
+            <if test="layerAge != null">layer_age,</if>
+            <if test="layerOrigin != null">layer_origin,</if>
+            <if test="layerColor != null">layer_color,</if>
+            <if test="layerState != null">layer_state,</if>
+            <if test="layerHumidity != null">layer_humidity,</if>
+            <if test="layerDensity != null">layer_density,</if>
+            <if test="layerPlasticity != null">layer_plasticity,</if>
+            <if test="weatheringDegree != null">weathering_degree,</if>
+            <if test="layerCompleteness != null">layer_completeness,</if>
+            <if test="layerHardness != null">layer_hardness,</if>
+            <if test="layerDescription != null">layer_description,</if>
+            <if test="histogramColor != null">histogram_color,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="belongProjectId != null">#{belongProjectId},</if>
+            <if test="layerCode != null and layerCode != ''">#{layerCode},</if>
+            <if test="layerType != null and layerType != ''">#{layerType},</if>
+            <if test="layerName != null and layerName != ''">#{layerName},</if>
+            <if test="layerAge != null">#{layerAge},</if>
+            <if test="layerOrigin != null">#{layerOrigin},</if>
+            <if test="layerColor != null">#{layerColor},</if>
+            <if test="layerState != null">#{layerState},</if>
+            <if test="layerHumidity != null">#{layerHumidity},</if>
+            <if test="layerDensity != null">#{layerDensity},</if>
+            <if test="layerPlasticity != null">#{layerPlasticity},</if>
+            <if test="weatheringDegree != null">#{weatheringDegree},</if>
+            <if test="layerCompleteness != null">#{layerCompleteness},</if>
+            <if test="layerHardness != null">#{layerHardness},</if>
+            <if test="layerDescription != null">#{layerDescription},</if>
+            <if test="histogramColor != null">#{histogramColor},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUkStandardStratum" parameterType="UkStandardStratum">
+        update uk_standard_stratum
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+            <if test="layerCode != null and layerCode != ''">layer_code = #{layerCode},</if>
+            <if test="layerType != null and layerType != ''">layer_type = #{layerType},</if>
+            <if test="layerName != null and layerName != ''">layer_name = #{layerName},</if>
+            <if test="layerAge != null">layer_age = #{layerAge},</if>
+            <if test="layerOrigin != null">layer_origin = #{layerOrigin},</if>
+            <if test="layerColor != null">layer_color = #{layerColor},</if>
+            <if test="layerState != null">layer_state = #{layerState},</if>
+            <if test="layerHumidity != null">layer_humidity = #{layerHumidity},</if>
+            <if test="layerDensity != null">layer_density = #{layerDensity},</if>
+            <if test="layerPlasticity != null">layer_plasticity = #{layerPlasticity},</if>
+            <if test="weatheringDegree != null">weathering_degree = #{weatheringDegree},</if>
+            <if test="layerCompleteness != null">layer_completeness = #{layerCompleteness},</if>
+            <if test="layerHardness != null">layer_hardness = #{layerHardness},</if>
+            <if test="layerDescription != null">layer_description = #{layerDescription},</if>
+            <if test="histogramColor != null">histogram_color = #{histogramColor},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUkStandardStratumById" parameterType="String">
+        delete from uk_standard_stratum where id = #{id}
+    </delete>
+
+    <delete id="deleteUkStandardStratumByIds" parameterType="String">
+        delete from uk_standard_stratum where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="findAllLikeLayerCode"  resultMap="UkStandardStratumResult">
+        <include refid="selectUkStandardStratumVo"/>
+        <where>
+            <if test="ukStandardStratum.belongProjectId != null "> and belong_project_id = #{ukStandardStratum.belongProjectId}</if>
+            <if test="ukStandardStratum.layerCode != null  and ukStandardStratum.layerCode != ''"> and LOWER(layer_code) LIKE CONCAT('%', LOWER(#{ukStandardStratum.layerCode}), '%')</if>
+            <if test="ukStandardStratum.layerType != null  and ukStandardStratum.layerType != ''"> and layer_type = #{ukStandardStratum.layerType}</if>
+            <if test="ukStandardStratum.layerName != null  and ukStandardStratum.layerName != ''"> and layer_name like concat('%', #{ukStandardStratum.layerName}, '%')</if>
+            <if test="ukStandardStratum.layerAge != null  and ukStandardStratum.layerAge != ''"> and layer_age = #{ukStandardStratum.layerAge}</if>
+            <if test="ukStandardStratum.layerOrigin != null  and ukStandardStratum.layerOrigin != ''"> and layer_origin = #{ukStandardStratum.layerOrigin}</if>
+            <if test="ukStandardStratum.layerColor != null  and ukStandardStratum.layerColor != ''"> and layer_color = #{ukStandardStratum.layerColor}</if>
+            <if test="ukStandardStratum.layerState != null  and ukStandardStratum.layerState != ''"> and layer_state = #{ukStandardStratum.layerState}</if>
+            <if test="ukStandardStratum.layerHumidity != null  and ukStandardStratum.layerHumidity != ''"> and layer_humidity = #{ukStandardStratum.layerHumidity}</if>
+            <if test="ukStandardStratum.layerDensity != null  and ukStandardStratum.layerDensity != ''"> and layer_density = #{ukStandardStratum.layerDensity}</if>
+            <if test="ukStandardStratum.layerPlasticity != null  and ukStandardStratum.layerPlasticity != ''"> and layer_plasticity = #{ukStandardStratum.layerPlasticity}</if>
+            <if test="ukStandardStratum.weatheringDegree != null  and ukStandardStratum.weatheringDegree != ''"> and weathering_degree = #{ukStandardStratum.weatheringDegree}</if>
+            <if test="ukStandardStratum.layerCompleteness != null  and ukStandardStratum.layerCompleteness != ''"> and layer_completeness = #{ukStandardStratum.layerCompleteness}</if>
+            <if test="ukStandardStratum.layerHardness != null  and ukStandardStratum.layerHardness != ''"> and layer_hardness = #{ukStandardStratum.layerHardness}</if>
+            <if test="ukStandardStratum.layerDescription != null  and ukStandardStratum.layerDescription != ''"> and layer_description = #{ukStandardStratum.layerDescription}</if>
+            <if test="ukStandardStratum.histogramColor != null  and ukStandardStratum.histogramColor != ''"> and histogram_color = #{ukStandardStratum.histogramColor}</if>
+            <if test="ukStandardStratum.imageUrl != null  and ukStandardStratum.imageUrl != ''"> and image_url = #{ukStandardStratum.imageUrl}</if>
+        </where>
+        ORDER BY lpad((string_to_array(layer_code, '-'))[1]::text, 3, '0'),
+        lpad((string_to_array(layer_code, '-'))[2]::text, 3, '0'),
+        lpad((string_to_array(layer_code, '-'))[3]::text, 3, '0')
+    </select>
+
+</mapper>

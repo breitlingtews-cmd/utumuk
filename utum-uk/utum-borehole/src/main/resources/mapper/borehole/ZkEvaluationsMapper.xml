@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkEvaluationsMapper">
+    
+    <resultMap type="ZkEvaluations" id="ZkEvaluationsResult">
+        <result property="id"    column="id"    />
+        <result property="boreholeId"    column="borehole_id"    />
+        <result property="role1Results"    column="role1_results"    />
+        <result property="role2Results"    column="role2_results"    />
+        <result property="role3Results"    column="role3_results"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <select id="selectZkEvaluationsByBoreholeId" resultMap="ZkEvaluationsResult">
+        SELECT * FROM zk_evaluations WHERE borehole_id = #{boreholeId}
+    </select>
+
+    <insert id="insertZkEvaluations">
+        INSERT INTO zk_evaluations (id,borehole_id, role1_results, role2_results, role3_results, create_time)
+        VALUES (#{id},#{boreholeId}, #{role1Results}, #{role2Results}, #{role3Results}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <delete id="deleteZkEvaluationsById">
+        DELETE FROM zk_evaluations WHERE id = #{id}
+    </delete>
+
+    <update id="updateZkEvaluations">
+        UPDATE zk_evaluations
+        SET
+        <if test="boreholeId != null">borehole_id = #{boreholeId},</if>
+        <if test="role1Results != null and role1Results != ''">role1_results = #{role1Results},</if>
+        <if test="role2Results != null and role2Results != ''">role2_results = #{role2Results},</if>
+        <if test="role3Results != null and role3Results != ''">role3_results = #{role3Results},</if>
+        update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+
+</mapper>

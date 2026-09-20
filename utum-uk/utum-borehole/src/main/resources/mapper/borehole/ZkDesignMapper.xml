@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.utum.borehole.mapper.ZkDesignMapper">
+
+    <resultMap type="ZkDesign" id="ZkDesignResult">
+        <result property="id" column="id"/>
+        <result property="boreholeCode" column="borehole_code"/>
+        <result property="boreType" column="bore_type"/>
+        <result property="boreDepth" column="bore_depth"/>
+        <result property="coordinateN" column="coordinate_n"/>
+        <result property="coordinateE" column="coordinate_e"/>
+        <result property="offsetValue" column="offset_value"/>
+        <result property="orificeElevation" column="orifice_elevation"/>
+        <result property="waterLevel" column="water_level"/>
+        <result property="wellDepth" column="well_depth"/>
+        <result property="holeDiameter" column="hole_diameter"/>
+        <result property="boreRequireText" column="bore_require_text"/>
+        <result property="belongProjectId" column="belong_project_id"/>
+        <result property="boreStatus" column="bore_status"/>
+        <result property="isFrozen" column="is_frozen"/>
+        <result property="boreCreator" column="bore_creator"/>
+        <result property="stationName" column="station_name"/>
+        <result property="structureType" column="structure_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="geom" column="geom"/>
+        <result property="epsg" column="epsg"/>
+        <result property="geomWTK" column="geomWTK"/>
+        <result property="boreholeProperty" column="borehole_property"/>
+        <result property="isPull" column="is_pull"/>
+        <result property="endingTime" column="ending_time"/>
+    </resultMap>
+
+    <!-- 查询所有钻孔设计 -->
+    <select id="findAll" resultMap="ZkDesignResult">
+        SELECT id, borehole_code, bore_type, bore_depth, coordinate_n, coordinate_e, offset_value,
+        orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text,
+        belong_project_id, bore_status, is_frozen, bore_creator, station_name, structure_type,create_time, update_time,
+        geom, epsg,borehole_property
+        FROM zk_design
+        <where>
+            <if test="zkDesign.id != null and zkDesign.id != ''">AND id = #{zkDesign.id}</if>
+            <if test="zkDesign.boreholeCode != null">AND borehole_code = #{zkDesign.boreholeCode}</if>
+            <if test="zkDesign.boreType != null and zkDesign.boreType != ''">AND bore_type = #{zkDesign.boreType}</if>
+            <if test="zkDesign.boreDepth != null and zkDesign.boreDepth != ''">AND bore_depth = #{zkDesign.boreDepth}
+            </if>
+            <if test="zkDesign.coordinateN != null">AND coordinate_n = #{zkDesign.coordinateN}</if>
+            <if test="zkDesign.coordinateE != null">AND coordinate_e = #{zkDesign.coordinateE}</if>
+            <if test="zkDesign.offsetValue != null">AND offset_value = #{zkDesign.offsetValue}</if>
+            <if test="zkDesign.orificeElevation != null">AND orifice_elevation = #{zkDesign.orificeElevation}</if>
+            <if test="zkDesign.waterLevel != null">AND water_level = #{zkDesign.waterLevel}</if>
+            <if test="zkDesign.wellDepth != null">AND well_depth = #{zkDesign.wellDepth}</if>
+            <if test="zkDesign.holeDiameter != null">AND hole_diameter = #{zkDesign.holeDiameter}</if>
+            <if test="zkDesign.boreRequireText != null and zkDesign.boreRequireText != ''">AND bore_require_text =
+                #{zkDesign.boreRequireText}
+            </if>
+            <if test="zkDesign.belongProjectId != null">AND belong_project_id = #{zkDesign.belongProjectId}</if>
+            <if test="zkDesign.boreStatus != null">AND bore_status = #{zkDesign.boreStatus}</if>
+            <if test="zkDesign.isFrozen != null">AND is_frozen = #{zkDesign.isFrozen}</if>
+            <if test="zkDesign.boreCreator != null and zkDesign.boreCreator != ''">AND bore_creator =
+                #{zkDesign.boreCreator}
+            </if>
+            <if test="zkDesign.stationName != null and zkDesign.stationName != ''">AND station_name =
+                #{zkDesign.stationName}
+            </if>
+            <if test="zkDesign.structureType != null and zkDesign.structureType != ''">AND structure_type =
+                #{zkDesign.structureType}
+            </if>
+            <if test="zkDesign.createTime != null">AND create_time = #{zkDesign.createTime}</if>
+            <if test="zkDesign.updateTime != null">AND update_time = #{zkDesign.updateTime}</if>
+            <if test="zkDesign.geom != null and zkDesign.geom != ''">AND geom = #{zkDesign.geom}</if>
+            <if test="zkDesign.epsg != null and zkDesign.epsg != ''">AND epsg = #{zkDesign.epsg}</if>
+            <if test="zkDesign.boreholeProperty != null and zkDesign.boreholeProperty != ''">AND borehole_property = #{zkDesign.boreholeProperty}</if>
+        </where>
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy}
+            </when>
+            <otherwise>
+                ORDER BY borehole_code
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 查询所有钻孔设计根据钻孔编号模糊查询 -->
+    <select id="findAllLikeBoreholeCode" resultMap="ZkDesignResult">
+        SELECT id, borehole_code, bore_type, bore_depth, coordinate_n, coordinate_e, offset_value,
+        orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text,
+        belong_project_id, bore_status, is_frozen, bore_creator, station_name, structure_type,create_time, update_time,
+        geom, epsg,borehole_property
+        FROM zk_design
+        <where>
+            <if test="zkDesign.id != null and zkDesign.id != ''">AND id = #{zkDesign.id}</if>
+            <if test="zkDesign.boreholeCode != null">
+                AND LOWER(borehole_code) LIKE CONCAT('%', LOWER(#{zkDesign.boreholeCode}), '%')
+            </if>
+            <if test="zkDesign.boreType != null and zkDesign.boreType != ''">AND bore_type = #{zkDesign.boreType}</if>
+            <if test="zkDesign.boreDepth != null and zkDesign.boreDepth != ''">AND bore_depth = #{zkDesign.boreDepth}
+            </if>
+            <if test="zkDesign.coordinateN != null">AND coordinate_n = #{zkDesign.coordinateN}</if>
+            <if test="zkDesign.coordinateE != null">AND coordinate_e = #{zkDesign.coordinateE}</if>
+            <if test="zkDesign.offsetValue != null">AND offset_value = #{zkDesign.offsetValue}</if>
+            <if test="zkDesign.orificeElevation != null">AND orifice_elevation = #{zkDesign.orificeElevation}</if>
+            <if test="zkDesign.waterLevel != null">AND water_level = #{zkDesign.waterLevel}</if>
+            <if test="zkDesign.wellDepth != null">AND well_depth = #{zkDesign.wellDepth}</if>
+            <if test="zkDesign.holeDiameter != null">AND hole_diameter = #{zkDesign.holeDiameter}</if>
+            <if test="zkDesign.boreRequireText != null and zkDesign.boreRequireText != ''">AND bore_require_text =
+                #{zkDesign.boreRequireText}
+            </if>
+            <if test="zkDesign.belongProjectId != null">AND belong_project_id = #{zkDesign.belongProjectId}</if>
+            <if test="zkDesign.boreStatus != null">AND bore_status = #{zkDesign.boreStatus}</if>
+            <if test="zkDesign.isFrozen != null">AND is_frozen = #{zkDesign.isFrozen}</if>
+            <if test="zkDesign.boreCreator != null and zkDesign.boreCreator != ''">AND bore_creator =
+                #{zkDesign.boreCreator}
+            </if>
+            <if test="zkDesign.stationName != null and zkDesign.stationName != ''">AND station_name =
+                #{zkDesign.stationName}
+            </if>
+            <if test="zkDesign.structureType != null and zkDesign.structureType != ''">AND structure_type =
+                #{zkDesign.structureType}
+            </if>
+            <if test="zkDesign.createTime != null">AND create_time = #{zkDesign.createTime}</if>
+            <if test="zkDesign.updateTime != null">AND update_time = #{zkDesign.updateTime}</if>
+            <if test="zkDesign.geom != null and zkDesign.geom != ''">AND geom = #{zkDesign.geom}</if>
+            <if test="zkDesign.epsg != null and zkDesign.epsg != ''">AND epsg = #{zkDesign.epsg}</if>
+        </where>
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy}
+            </when>
+            <otherwise>
+                ORDER BY borehole_code
+            </otherwise>
+        </choose>
+
+    </select>
+
+    <!-- 查询工点名称列表 -->
+    <select id="getWorkPoints">
+        SELECT station_name
+        FROM zk_design
+        WHERE belong_project_id = #{belongProjectId}
+        ORDER BY station_name
+    </select>
+
+    <!-- 查询所有钻孔设计并关联终孔时间 -->
+    <select id="findAllWithEndingTime" resultMap="ZkDesignResult">
+        SELECT 
+            d.id, d.borehole_code, d.bore_type, d.bore_depth, d.coordinate_n, d.coordinate_e, d.offset_value,
+            d.orifice_elevation, d.water_level, d.well_depth, d.hole_diameter, d.bore_require_text,
+            d.belong_project_id, d.bore_status, d.is_frozen, d.bore_creator, d.station_name, d.structure_type, 
+            d.create_time, d.update_time, d.geom, d.epsg, d.borehole_property,
+            e.ending_time
+        FROM zk_design d
+        LEFT JOIN zk_ending_info e ON d.id = e.borehole_id
+        <where>
+            <if test="zkDesign.id != null and zkDesign.id != ''">AND d.id = #{zkDesign.id}</if>
+            <if test="zkDesign.boreholeCode != null">AND d.borehole_code = #{zkDesign.boreholeCode}</if>
+            <if test="zkDesign.boreType != null and zkDesign.boreType != ''">AND d.bore_type = #{zkDesign.boreType}</if>
+            <if test="zkDesign.boreDepth != null and zkDesign.boreDepth != ''">AND d.bore_depth = #{zkDesign.boreDepth}</if>
+            <if test="zkDesign.coordinateN != null">AND d.coordinate_n = #{zkDesign.coordinateN}</if>
+            <if test="zkDesign.coordinateE != null">AND d.coordinate_e = #{zkDesign.coordinateE}</if>
+            <if test="zkDesign.offsetValue != null">AND d.offset_value = #{zkDesign.offsetValue}</if>
+            <if test="zkDesign.orificeElevation != null">AND d.orifice_elevation = #{zkDesign.orificeElevation}</if>
+            <if test="zkDesign.waterLevel != null">AND d.water_level = #{zkDesign.waterLevel}</if>
+            <if test="zkDesign.wellDepth != null">AND d.well_depth = #{zkDesign.wellDepth}</if>
+            <if test="zkDesign.holeDiameter != null">AND d.hole_diameter = #{zkDesign.holeDiameter}</if>
+            <if test="zkDesign.boreRequireText != null and zkDesign.boreRequireText != ''">AND d.bore_require_text = #{zkDesign.boreRequireText}</if>
+            <if test="zkDesign.belongProjectId != null">AND d.belong_project_id = #{zkDesign.belongProjectId}</if>
+            <if test="zkDesign.boreStatus != null">AND d.bore_status = #{zkDesign.boreStatus}</if>
+            <if test="zkDesign.isFrozen != null">AND d.is_frozen = #{zkDesign.isFrozen}</if>
+            <if test="zkDesign.boreCreator != null and zkDesign.boreCreator != ''">AND d.bore_creator = #{zkDesign.boreCreator}</if>
+            <if test="zkDesign.stationName != null and zkDesign.stationName != ''">AND d.station_name = #{zkDesign.stationName}</if>
+            <if test="zkDesign.structureType != null and zkDesign.structureType != ''">AND d.structure_type = #{zkDesign.structureType}</if>
+            <if test="zkDesign.createTime != null">AND d.create_time = #{zkDesign.createTime}</if>
+            <if test="zkDesign.updateTime != null">AND d.update_time = #{zkDesign.updateTime}</if>
+            <if test="zkDesign.geom != null and zkDesign.geom != ''">AND d.geom = #{zkDesign.geom}</if>
+            <if test="zkDesign.epsg != null and zkDesign.epsg != ''">AND d.epsg = #{zkDesign.epsg}</if>
+            <if test="zkDesign.boreholeProperty != null and zkDesign.boreholeProperty != ''">AND d.borehole_property = #{zkDesign.boreholeProperty}</if>
+        </where>
+        <choose>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy}
+            </when>
+            <otherwise>
+                ORDER BY d.borehole_code
+            </otherwise>
+        </choose>
+    </select>
+
+
+    <!-- 查询单条钻孔设计记录 -->
+    <select id="findById" resultMap="ZkDesignResult">
+        SELECT id,borehole_code, bore_type,borehole_property, bore_depth, coordinate_n, coordinate_e, offset_value,
+               orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text,
+               belong_project_id, bore_status, is_frozen, bore_creator, station_name, structure_type,create_time, geom, epsg,CASE
+                     WHEN ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND
+                          ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90 THEN
+                         st_astext(ST_Transform(geom, 4326))
+                     ELSE ''
+            END as geomWTK
+        FROM zk_design
+        WHERE id = #{id}
+    </select>
+
+    <!-- 添加钻孔设计 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO zk_design (
+        id,borehole_code, bore_type,borehole_property, bore_depth, coordinate_n, coordinate_e, offset_value,
+        orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text,
+        belong_project_id, bore_status, is_frozen, bore_creator, station_name, structure_type,create_time, geom, epsg
+        ) VALUES (
+        #{id},#{boreholeCode}, #{boreType}, #{boreholeProperty},#{boreDepth}, #{coordinateN}, #{coordinateE}, #{offsetValue},
+        #{orificeElevation}, #{waterLevel}, #{wellDepth}, #{holeDiameter}, #{boreRequireText},
+        #{belongProjectId}, #{boreStatus}, #{isFrozen}, #{boreCreator}, #{stationName},
+        #{structureType},CURRENT_TIMESTAMP,
+        <choose>
+            <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg != 900914">
+                ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg})
+            </when>
+            <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326)
+            </when>
+            <otherwise>
+                NULL
+            </otherwise>
+        </choose>
+        ,
+        #{epsg}
+        )
+    </insert>
+
+
+    <!-- 根据ID删除钻孔设计 -->
+    <delete id="deleteById">
+        DELETE
+        FROM zk_design
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 更新钻孔设计 -->
+    <update id="update">
+        UPDATE zk_design
+        SET
+        <if test="boreholeCode != null">borehole_code = #{boreholeCode},</if>
+        <if test="boreType != null and boreType != ''">bore_type = #{boreType},</if>
+        <if test="boreholeProperty != null and boreholeProperty != ''">borehole_property = #{boreholeProperty},</if>
+        <if test="boreDepth != null and boreDepth != ''">bore_depth = #{boreDepth},</if>
+        <if test="coordinateN != null">coordinate_n = #{coordinateN},</if>
+        <if test="coordinateE != null">coordinate_e = #{coordinateE},</if>
+        <if test="offsetValue != null">offset_value = #{offsetValue},</if>
+        <if test="orificeElevation != null">orifice_elevation = #{orificeElevation},</if>
+        <if test="waterLevel != null">water_level = #{waterLevel},</if>
+        <if test="wellDepth != null">well_depth = #{wellDepth},</if>
+        <if test="holeDiameter != null">hole_diameter = #{holeDiameter},</if>
+        <if test="boreRequireText != null and boreRequireText != ''">bore_require_text = #{boreRequireText},</if>
+        <if test="belongProjectId != null">belong_project_id = #{belongProjectId},</if>
+        <if test="boreStatus != null">bore_status = #{boreStatus},</if>
+        <if test="isFrozen != null">is_frozen = #{isFrozen},</if>
+        <if test="boreCreator != null and boreCreator != ''">bore_creator = #{boreCreator},</if>
+        <if test="stationName != null and stationName != ''">station_name = #{stationName},</if>
+        <if test="structureType != null and structureType != ''">structure_type = #{structureType},</if>
+        <if test="isPull != null and isPull != ''">is_pull = #{isPull},</if>
+        geom =
+        <choose>
+            <when test="coordinateE != null and coordinateE != 0 and coordinateN != null and coordinateN != 0 and epsg != 900914">
+                ST_SetSRID(ST_MakePoint(#{coordinateE}, #{coordinateN}), #{epsg}),
+            </when>
+            <when test="coordinateN != null and coordinateN != 0 and coordinateE != null and coordinateE != 0 and epsg == 900914">
+                ST_SetSRID(ST_MakePoint(#{longitude}, #{latitude}), 4326),
+            </when>
+            <otherwise>
+                NULL,
+            </otherwise>
+        </choose>
+        <if test="epsg != null and epsg != ''">epsg = #{epsg},</if>
+        update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 批量插入 -->
+    <insert id="insertMultiple" parameterType="list">
+        INSERT INTO zk_design (borehole_code, bore_type, borehole_property,bore_depth, coordinate_n, coordinate_e, "offset_value",
+        orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text, belong_project_id, bore_status,
+        is_frozen, bore_creator, station_name, structure_type,create_time, update_time, geom, epsg)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.boreholeCode}, #{item.boreType},#{item.boreholeProperty}, #{item.boreDepth}, #{item.coordinateN}, #{item.coordinateE},
+            #{item.offsetValue}, #{item.orificeElevation}, #{item.waterLevel}, #{item.wellDepth}, #{item.holeDiameter},
+            #{item.boreRequireText}, #{item.belongProjectId}, #{item.boreStatus}, #{item.isFrozen}, #{item.boreCreator},
+            #{item.stationName}, #{item.structureType},#{item.createTime}, #{item.updateTime}, #{item.geom},
+            #{item.epsg})
+        </foreach>
+    </insert>
+
+
+    <!-- SQL查询以检查是否存在相同的belongProjectId和boreholeCode -->
+    <select id="countByProjectIdAndBoreholeCode" resultType="int">
+        SELECT COUNT(*)
+        FROM zk_design
+        WHERE belong_project_id = #{belongProjectId}
+          AND borehole_code = #{boreholeCode}
+    </select>
+
+    <select id="selectBoreholeWithGeometry" resultMap="ZkDesignResult" parameterType="map">
+        SELECT id, borehole_code, belong_project_id, st_astext(ST_Transform(geom, 3857)) as geom
+        FROM zk_design
+        WHERE ST_DWithin(ST_Transform(geom, 3857), ST_GeomFromText(#{paramForPostGis}, 3857), #{radius})
+        AND id in(select id FROM zk_design WHERE  ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90)
+        <if test="belongProjectId != null">
+            AND belong_project_id = #{belongProjectId}
+        </if>
+    </select>
+
+    <select id="selectDrillHolesWithinPolygon" resultMap="ZkDesignResult" parameterType="map">
+        SELECT id, borehole_code, belong_project_id, st_astext(ST_Transform(geom, 3857)) as geom
+        FROM zk_design
+        WHERE ST_Within(ST_Transform(geom, 3857), ST_GeomFromText(#{polygonParam}, 3857))
+        AND id in(select id FROM zk_design WHERE  ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90)
+        <if test="belongProjectId != null">
+            AND belong_project_id = #{belongProjectId}
+        </if>
+    </select>
+
+
+<!--    ELECT id, borehole_code, belong_project_id, st_astext(ST_Transform(geom, 3857)) as geom-->
+<!--    FROM zk_design-->
+<!--    WHERE belong_project_id = #{belongProjectId}-->
+    <select id="selectDrillHolesWithGeom" resultMap="ZkDesignResult">
+        SELECT id,
+               borehole_code,
+               belong_project_id,
+               CASE
+                   WHEN ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND
+                        ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90 THEN
+                       st_astext(ST_Transform(geom, 3857))
+                   ELSE ''
+                   END as geom
+        FROM zk_design
+        WHERE belong_project_id = #{belongProjectId}
+
+    </select>
+
+<!--    <select id="selectDrillHolesWithGeom4326" resultMap="ZkDesignResult">
+        SELECT id, borehole_code, bore_status, belong_project_id,
+        CASE
+        WHEN ST_X(geom) BETWEEN -180 AND 180 AND
+        ST_Y(geom) BETWEEN -90 AND 90 THEN
+        st_astext(ST_Transform(geom, 4326))
+        ELSE ''
+        END as geom
+        FROM zk_design
+        WHERE belong_project_id = #{belongProjectId}
+        <if test="boreholeCode != null">
+            AND LOWER(borehole_code) LIKE CONCAT('%', LOWER(#{boreholeCode}), '%')
+        </if>
+    </select>-->
+
+        <select id="selectDrillHolesWithGeom4326" resultMap="ZkDesignResult">
+            SELECT id, borehole_code, bore_status, belong_project_id,
+            CASE
+            WHEN ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND
+            ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90 THEN
+            st_astext(ST_Transform(geom, 4326))
+            ELSE ''
+            END as geom
+            FROM zk_design
+            WHERE belong_project_id = #{belongProjectId}
+            <if test="boreholeCode != null">
+                AND LOWER(borehole_code) LIKE CONCAT('%', LOWER(#{boreholeCode}), '%')
+            </if>
+        </select>
+
+
+
+    <resultMap id="ZkDesignAndDescriptionMap" type="com.utum.borehole.domain.vo.ZkDesignAndDescriptionVo">
+        <result property="id" column="id"/>
+        <result property="boreholeCode" column="borehole_code"/>
+        <result property="boreType" column="bore_type"/>
+        <result property="boreDepth" column="bore_depth"/>
+        <result property="coordinateN" column="coordinate_n"/>
+        <result property="coordinateE" column="coordinate_e"/>
+        <result property="offsetValue" column="offset_value"/>
+        <result property="orificeElevation" column="orifice_elevation"/>
+        <result property="waterLevel" column="water_level"/>
+        <result property="wellDepth" column="well_depth"/>
+        <result property="holeDiameter" column="hole_diameter"/>
+        <result property="boreRequireText" column="bore_require_text"/>
+        <result property="belongProjectId" column="belong_project_id"/>
+        <result property="boreStatus" column="bore_status"/>
+        <result property="isFrozen" column="is_frozen"/>
+        <result property="boreCreator" column="bore_creator"/>
+        <result property="stationName" column="station_name"/>
+        <result property="structureType" column="structure_type"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="geom" column="geom"/>
+        <result property="epsg" column="epsg"/>
+        <result property="isPull" column="is_pull"/>
+        <!-- 其他ZkDesign字段映射 -->
+
+        <collection property="stratumDescriptionList" column="id" javaType="List"
+                    ofType="com.utum.borehole.domain.ZkStratumDescription"
+                    select="com.utum.borehole.mapper.ZkDesignMapper.selectByBoreholeId"/>
+    </resultMap>
+
+
+    <select id="selectByBoreholeId" resultType="com.utum.borehole.domain.ZkStratumDescription">
+        SELECT *
+        FROM
+            zk_stratum_description
+        WHERE borehole_id = #{id}
+    </select>
+
+    <select id="boreHoleAndDescriptionByIds" resultMap="ZkDesignAndDescriptionMap">
+        SELECT id, borehole_code, bore_type, bore_depth, coordinate_n, coordinate_e, "offset_value",
+        orifice_elevation, water_level, well_depth, hole_diameter, bore_require_text, belong_project_id, bore_status,
+        is_frozen, bore_creator, station_name, structure_type,create_time, update_time,
+        CASE
+        WHEN ST_X(ST_Transform(geom, 4326)) BETWEEN -180 AND 180 AND
+        ST_Y(ST_Transform(geom, 4326)) BETWEEN -90 AND 90 THEN
+        st_astext(ST_Transform(geom, 3857))
+        ELSE ''
+        END as geom
+        FROM zk_design
+        WHERE id IN
+        <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+
+    <update id="batchUpdate">
+        UPDATE zk_design
+        SET
+        <if test="updateData.boreholeProperty != null and updateData.boreholeProperty != ''">borehole_property = #{updateData.boreholeProperty},</if>
+        <if test="updateData.boreDepth != null and updateData.boreDepth != ''">bore_depth = #{updateData.boreDepth},</if>
+        <if test="updateData.holeDiameter != null">hole_diameter = #{updateData.holeDiameter},</if>
+        <if test="updateData.boreRequireText != null and updateData.boreRequireText != ''">bore_require_text = #{updateData.boreRequireText},</if>
+
+        update_time = CURRENT_TIMESTAMP
+        WHERE belong_project_id = #{projectId}
+              and id  in
+        <foreach item="item" index="index" collection="drillHoleIds" open="(" separator="," close=")">
+        #{item}
+        </foreach>
+    </update>
+
+</mapper>

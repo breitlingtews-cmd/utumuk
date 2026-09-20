@@ -1,0 +1,12 @@
+# 代码生成
+gen:
+  # 作者
+  author: huangboran
+  # 默认生成包路径 system 需改成自己的模块名称 如 system monitor tool
+  packageName: com.utum.soiltest
+  # 自动去除表前缀，默认是false
+  autoRemovePre: false
+  # 表前缀（生成类名不会包含表前缀，多个用逗号分隔）
+  tablePrefix: sys_
+  # 实体类型 crud(单表（增删改查）) tree(树表（增删改查）)  sub(主子表（增删改查）)
+  tplCategory: crud

@@ -1,0 +1,100 @@
+/**
+ * interface.uts
+ * uts插件接口定义文件，按规范定义接口文件可以在HBuilderX中更好的做到语法提示
+ */
+
+
+
+/**
+ * 连接参数 异步函数的参数，在type里定义函数需要的参数以及api成功、失败的相关回调函数。
+ */
+export type ConnectOptions = {
+  deviceId : string
+  success ?: (res : ConnectResult) => void
+  fail ?: (res : ConnectFail) => void
+  complete ?: (res : any) => void
+}
+
+/**
+ * 函数返回结果
+ * 可以是void, 基本数据类型，自定义type, 或者其他类型。
+ * [可选实现]
+ */
+export type ConnectResult = {
+  code : number,
+  success : boolean,
+  msg : string
+}
+
+/**
+ * 扫描函数返回结果
+ * 搜索设备返回列表。
+ */
+export type SearchResult = {
+  deviceList: Array<string|null>,
+  msg : string
+}
+
+/**
+ * 定位数据
+ */
+export type ProbeLocation = {
+	power: Int,  //电量
+	fixStatus: Int, // 定位状态
+	altitude: Double, // 高层 单位：米
+	latitude: Double,  // 纬度 单位：度
+	longitude: Double,  // 经度 单位：度
+	altitudeCorr:Float, // 高程异常值 正常高=大地高-高程异常值
+	nSatsInView: Int, // 卫星数
+	nSatsInUse: Int, // 参与解算的卫星数
+	time: Long, // 时间戳
+	speed:Float , //速度 单位：米/秒
+	bearing: Float , //速度方向
+	accuracy: Float, // 定位水平精度
+	mVerticalAccuracy: Float,//定位垂直精度
+	hdop:Double|null,
+	vdop:Double|null,
+	pdop:Double|null,
+	
+}
+
+// export enum RTKConnectType {
+//      RTK,        // RTK定位
+//      EA,         // MFI连接
+//      GPS        // 系统定位
+// }
+
+/**
+ * 错误码
+ * 根据uni错误码规范要求，建议错误码以90开头，以下是错误码示例：
+ * - 9010001 错误信息1
+ * - 9010002 错误信息2
+ */
+export type ConnectErrorCode = 9010001 | 9010002;
+/**
+ * myApi 的错误回调参数
+ */
+export interface ConnectFail extends IUniError {
+  errCode : ConnectErrorCode
+};
+
+/* 异步函数定义 */
+export type ConnectProbe = (options : ConnectOptions) => void
+
+
+
+/* 扫描设备 */
+export type  SearchProbeSync =  (paramA : boolean)  => SearchResult
+
+/* 连接设备 */
+export type  ConnectProbeSync =  (options : ConnectOptions)  => ConnectResult
+
+/* 获取设备数据 */
+export type  GetProbeDataSync =  ()  => ProbeLocation
+
+/* 停止扫描 */
+export type  StopSearchProbeSync =  ()  => boolean
+
+/* 断开设备连接 */
+export type  DisConnectProbeSync =  ()  => boolean
+
