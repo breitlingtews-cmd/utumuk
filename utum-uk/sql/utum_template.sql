@@ -518,7 +518,7 @@ INSERT INTO "public"."sys_config"
 VALUES (15, '安卓下载路径', 'system.app.android', '/profile/upload/2024/06/02/优勘2.0_20240602220539A002.apk', 1, '/profile/android/app.apk', 'Y', 'admin', '2024-06-02 21:27:02.285049', 'admin', '2024-06-02 22:05:47.68975', NULL);
 INSERT INTO "public"."sys_config"
 VALUES (16, '苹果下载路径', 'system.app.ios', '', 1, 'https://www.pgyer.com/h1010fL1', 'Y', 'admin', '2024-06-02 21:27:20.237763', 'admin', '2024-06-02 22:11:10.457547', NULL);
-INSERT INTO "public"."sys_config"("config_id", "config_name", "config_key", "config_resource", "config_resource_type", "config_value", "config_type", "create_by", "create_time", "update_by", "update_time", "remark") VALUES (17, '三维模块地址', 'system.geocsene.url', '', 1, '{"internalUrl":"http://192.168.1.3:8011/#/home","externalUrl":"http://192.168.1.3:8011/#/home"}', 'Y', 'admin', '2024-06-26 20:02:10.435163', NULL, NULL, NULL);
+INSERT INTO "public"."sys_config"("config_id", "config_name", "config_key", "config_resource", "config_resource_type", "config_value", "config_type", "create_by", "create_time", "update_by", "update_time", "remark") VALUES (17, '三维模块地址', 'system.geocsene.url', '', 1, '{"internalUrl":"","externalUrl":""}', 'Y', 'admin', '2024-06-26 20:02:10.435163', NULL, NULL, NULL);
 INSERT INTO "public"."sys_config" ("config_id", "config_name", "config_key", "config_resource", "config_resource_type", "config_value", "config_type", "create_by", "create_time", "update_by", "update_time", "remark") VALUES (18, '企业微信登录', 'sys.corpWeixinLogin', '', 1, 'true', 'Y', 'admin', '2024-11-18 10:37:57.528855', 'admin', '2024-11-18 11:28:29.819505', '是否开启企业微信登录');
 
 

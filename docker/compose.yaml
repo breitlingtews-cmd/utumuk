@@ -25,7 +25,7 @@ services:
     image: kartoza/postgis:9.6-2.4
     restart: always
     environment:
-      POSTGRES_PASSWORD: utum@1009
+      POSTGRES_PASSWORD: postgres
       POSTGRES_USER: postgres
       TZ: Asia/Shanghai
     volumes:

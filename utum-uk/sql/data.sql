@@ -1,10 +1,10 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : 192.168.1.91
+ Source Server         : localhost
  Source Server Type    : PostgreSQL
  Source Server Version : 90622 (90622)
- Source Host           : 192.168.1.91:5432
+ Source Host           : 127.0.0.1:5432
  Source Catalog        : utum_uk
  Source Schema         : public
 
@@ -64,7 +64,7 @@ INSERT INTO "public"."uk_feedback" VALUES ('63b4202622b4468d97b8898a2bd2a069', '
 -- ----------------------------
 -- Records of uk_outsourcing_companies
 -- ----------------------------
-INSERT INTO "public"."uk_outsourcing_companies" VALUES ('07bdadae065a4219ad6be1afd3f4b32e', '优土优木', '123123123123123123', 'xiaopu peng', '1009608874@qq.com', '15377181628', '湖北省武汉市', NULL, '', '2024-06-01 19:18:10.584', '2024-06-01 19:18:10.584');
+INSERT INTO "public"."uk_outsourcing_companies" VALUES ('07bdadae065a4219ad6be1afd3f4b32e', '优土优木', '123123123123123123', '联系人', 'utum@utum.cn', '02759764518', '湖北省武汉市', NULL, '', '2024-06-01 19:18:10.584', '2024-06-01 19:18:10.584');
 
 
 

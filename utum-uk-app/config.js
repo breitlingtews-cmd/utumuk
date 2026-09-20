@@ -1,16 +1,5 @@
 // 应用全局配置
 const config = {
-    //baseUrl: 'https://vue.ruoyi.vip/prod-api',
-
-    // baseUrl: 'http://www.utumsurvey.cn:2462/prod-api',
-    // fileUrl: 'http://www.utumsurvey.cn:2462',
-    //cloud后台网关地址
-    // baseUrl: 'http://192.168.1.91/prod-api',
-    // fileUrl: 'http://192.168.1.91',
-    // baseUrl: 'http://192.168.1.3:8080',
-    // fileUrl: 'http://192.168.1.3:80',
-    // baseUrl: 'http://192.168.1.15:8080',
-    // fileUrl: 'http://192.168.1.15:82',
     baseUrl: 'http://127.0.0.1:8080/prod-api',
     fileUrl: 'http://127.0.0.1:8080',
     // 应用信息

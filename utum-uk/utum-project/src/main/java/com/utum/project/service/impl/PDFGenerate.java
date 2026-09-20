@@ -39,11 +39,8 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 @Component
 public class PDFGenerate {
 
-    // upload-image-base-path=192.168.1.25
     @Value("${utum.profile}")
     private String templateFilePath;
-    // private String drillTemplatePath = "D:\\template\\drill.pdf";
-    // private String waterTemplatePath = "http://192.168.31.25/template/water.pdf";
 
     // 线上使用的时候无法使用相对路径
     private String drillTemplatePath = "/template/drill.pdf";

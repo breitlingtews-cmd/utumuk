@@ -45,11 +45,9 @@ spring:
         druid:
             # 主库数据源
             master:
-#                url: jdbc:postgresql://127.0.0.1:5432/utum_template?currentSchema=public
                 url: jdbc:postgresql://172.28.0.3:5432/utum_uk?currentSchema=public
-#                url: jdbc:postgresql://192.168.1.87:5432/utum_uk?currentSchema=public
                 username: postgres
-                password: utum@1009
+                password: postgres
             # 从库数据源
             slave:
                 # 从数据源开关/默认关闭
@@ -89,7 +87,7 @@ spring:
                 url-pattern: /druid/*
                 # 控制台管理用户名和密码
                 login-username: utum
-                login-password: 123456
+                login-password: admin123
             filter:
                 stat:
                     enabled: true

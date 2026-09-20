@@ -45,7 +45,7 @@ export default {
     }
   },
   mounted(){
-    // http://192.168.1.66:9092/live?port=1935&app=live&stream=camera
+
      if (flvJs.isSupported()) {
           var videoElement = document.getElementById(this.id);
            videoElement.style.width = "100%";

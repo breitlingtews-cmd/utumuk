@@ -261,7 +261,7 @@ const wsUrl = ref(
     window.location.host
   }/profile/template/`
 );
-// const wsUrl = ref(`http://192.168.1.91/profile/template/`);
+
 // 默认codeType为BARCODE，所以初始使用条形码背景图
 const backgroundImage = ref('url("' + wsUrl.value + 'rockOrSoil-barCode.png")');
 
@@ -524,7 +524,7 @@ watch(codeType, () => {
         height: 240px;
         background-size: cover;
         position: relative;
-        /* background-image: url("http://192.168.31.25/images/water.png"); */
+
       }
 
       .main-item-left-bottom,

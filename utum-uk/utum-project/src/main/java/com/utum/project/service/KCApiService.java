@@ -15,9 +15,9 @@ import java.util.Map;
 public class KCApiService {
 
     private RestTemplate restTemplate;
-    private String baseUrl = "http://172.16.2.143:48001";
-    private String clientId = "KC_YK";
-    private String clientSecret = "cXrbPbJSbp58JEsH2kZaejrheCR5TWya";
+    private String baseUrl = "";
+    private String clientId = "";
+    private String clientSecret = "";
 
     public KCApiService() {
         this.restTemplate = new RestTemplate();

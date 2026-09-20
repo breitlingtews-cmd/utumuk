@@ -365,7 +365,7 @@ export default {
           return [new Style({
             image: new Icon({
               src: './static/images/location.png'
-              //src: 'http://192.168.1.6/profile/images/location.png'
+
             }),
           })
           ];

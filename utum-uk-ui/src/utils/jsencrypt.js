@@ -2,17 +2,17 @@ import JSEncrypt from 'jsencrypt/bin/jsencrypt.min'
 
 // 密钥对生成 http://web.chacuo.net/netrsakeypair
 
-const publicKey = 'MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAKoR8mX0rGKLqzcWmOzbfj64K8ZIgOdH\n' +
-  'nzkXSOVOZbFu/TJhZ7rFAN+eaGkl3C4buccQd/EjEsj9ir7ijT7h96MCAwEAAQ=='
+const publicKey = 'MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAMYNcs7XSuXiu2GY0SbVborJw/sfmmT6\n' +
+  '7/wvU5ci2q5Tz7oF6X9p0RinTFlNyk9Q2kkyGZG1I4Q33Uq0FCkvrL0CAwEAAQ=='
 
-const privateKey = 'MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAqhHyZfSsYourNxaY\n' +
-  '7Nt+PrgrxkiA50efORdI5U5lsW79MmFnusUA355oaSXcLhu5xxB38SMSyP2KvuKN\n' +
-  'PuH3owIDAQABAkAfoiLyL+Z4lf4Myxk6xUDgLaWGximj20CUf+5BKKnlrK+Ed8gA\n' +
-  'kM0HqoTt2UZwA5E2MzS4EI2gjfQhz5X28uqxAiEA3wNFxfrCZlSZHb0gn2zDpWow\n' +
-  'cSxQAgiCstxGUoOqlW8CIQDDOerGKH5OmCJ4Z21v+F25WaHYPxCFMvwxpcw99Ecv\n' +
-  'DQIgIdhDTIqD2jfYjPTY8Jj3EDGPbH2HHuffvflECt3Ek60CIQCFRlCkHpi7hthh\n' +
-  'YhovyloRYsM+IS9h/0BzlEAuO0ktMQIgSPT3aFAgJYwKpqRYKlLDVcflZFCKY7u3\n' +
-  'UP8iWi1Qw0Y='
+const privateKey = 'MIIBVQIBADANBgkqhkiG9w0BAQEFAASCAT8wggE7AgEAAkEAxg1yztdK5eK7YZjR\n' +
+  'JtVuisnD+x+aZPrv/C9TlyLarlPPugXpf2nRGKdMWU3KT1DaSTIZkbUjhDfdSrQU\n' +
+  'KS+svQIDAQABAkBwQ51JjBZDmzM2TmZ4SdGAUICL780X4np4i+cpK7OjzpT5GRyo\n' +
+  'KrWRkIllArJBLfiBOfz3MZo/MTe38mVCKY6BAiEA53qWIg5fg6kmatAef4g1RaVF\n' +
+  'CGrMcw1vHxAFDz4ZL10CIQDbCGHsMLOnnk66NEcs0Nms+MC/opZ0N0dh+Bm09Mx8\n' +
+  '4QIhALsbHavdjlswKPuByoUvpk/rbUeGfEgrfbzQCCbv/Q+JAiB+1IrHVqghDlUu\n' +
+  'E2mHdOQm+d+61+3hG8VU4HIaS4pBYQIhAK9kdyRvT6mlfUPe2uKHnESHye1HTRZM\n' +
+  'zECzPBmVxcT/'
 
 // 加密
 export function encrypt(txt) {
@@ -27,4 +27,3 @@ export function decrypt(txt) {
   encryptor.setPrivateKey(privateKey) // 设置私钥
   return encryptor.decrypt(txt) // 对数据进行解密
 }
-

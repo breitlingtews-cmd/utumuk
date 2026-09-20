@@ -33,14 +33,11 @@ export default defineConfig(({ mode, command }) => {
         // https://cn.vitejs.dev/config/#server-proxy
         '/dev-api': {
           target: 'http://localhost:8080',
-          // target: 'http://172.28.0.2:8080',
-          // target: 'http://localhost:8089',
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
         '/profile': {
-          target: 'http://127.0.0.1:82/profile/',
-          // target: 'http://192.168.1.90/data/',
+          target: 'http://127.0.0.1:8080/profile/',
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/profile/, '')
         },
