@@ -1,0 +1,65 @@
+# 单机 Docker 环境（由一键启动脚本自动启用）
+utum:
+    name: utum
+    version: 3.8.7
+    copyrightYear: 2023
+    profile: /home/utum/uploadPath
+    addressEnabled: false
+    captchaType: math
+
+spring:
+    redis:
+        host: redis
+        port: 6379
+        database: 0
+        password:
+        timeout: 10s
+        lettuce:
+            pool:
+                min-idle: 0
+                max-idle: 8
+                max-active: 8
+                max-wait: -1ms
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: org.postgresql.Driver
+        druid:
+            master:
+                url: jdbc:postgresql://postgres:5432/utum_uk?currentSchema=public
+                username: postgres
+                password: postgres
+            slave:
+                enabled: false
+                url:
+                username:
+                password:
+            initialSize: 5
+            minIdle: 10
+            maxActive: 20
+            maxWait: 60000
+            connectTimeout: 30000
+            socketTimeout: 60000
+            timeBetweenEvictionRunsMillis: 60000
+            minEvictableIdleTimeMillis: 300000
+            maxEvictableIdleTimeMillis: 900000
+            validationQuery: SELECT 1
+            testWhileIdle: true
+            testOnBorrow: false
+            testOnReturn: false
+            webStatFilter:
+                enabled: true
+            statViewServlet:
+                enabled: true
+                allow:
+                url-pattern: /druid/*
+                login-username: utum
+                login-password: admin123
+            filter:
+                stat:
+                    enabled: true
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true

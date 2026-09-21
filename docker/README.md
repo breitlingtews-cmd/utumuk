@@ -1,21 +1,25 @@
-# Docker 部署
+# 单机版 Docker 部署
 
-开源 3.0 使用仓库根目录这套编排：Nginx + PostgreSQL/PostGIS + Redis + Java。
+不需要本机安装 JDK、Maven、Node。只需 Docker Desktop。
 
-不包含三维场景、LibreOffice、华为云文档预览等内部组件。
+Windows 用户请直接双击仓库根目录的 `一键启动.bat`。
+macOS / Linux 执行 `./uk start`。
 
-## 准备
+详见根目录 `使用说明.txt`。
 
-1. 前端打包后把 `utum-uk-ui/dist` 内容拷到 `docker/nginx/dist/`
-2. 后端打包后把 `utum-uk/utum-admin/target/utum-admin.jar` 拷到 `docker/jar/`
-3. 导入 `utum-uk/sql/utum_template.sql` 和 `data.sql`（或按 README 初始化库）
-4. 按环境修改 `utum-uk/utum-admin` 的数据源、Redis，以及 `compose.yaml` 里的数据库密码
-
-## 启动
+## 手动命令
 
 ```bash
-cd docker
-docker compose -f compose.yaml up -d
+docker compose -f docker/compose.yaml up -d --build
+docker compose -f docker/compose.yaml down
+docker compose -f docker/compose.yaml logs -f
 ```
 
-浏览器访问服务器 IP，默认账号 `admin` / `admin123`。
+首次启动会：
+
+1. 构建前端、后端镜像
+2. 启动 PostgreSQL/PostGIS、Redis
+3. 自动导入 `utum_template.sql` 和 `data.sql`
+4. 在 80 端口提供网页
+
+账号 `admin` / `admin123`。

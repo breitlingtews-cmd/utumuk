@@ -1,0 +1,38 @@
+优勘开源 3.0  单机版（无需写代码）
+================================
+
+给没有开发经验的人：本机只需要安装 Docker Desktop，然后双击启动。
+
+一、安装 Docker Desktop（只需一次）
+  Windows / macOS：
+  https://www.docker.com/products/docker-desktop/
+  安装后打开 Docker Desktop，等到界面显示 Running。
+
+二、启动优勘
+  Windows：双击「一键启动.bat」
+  macOS / Linux：在终端执行  chmod +x uk && ./uk start
+
+  第一次会自动下载镜像并编译，大约 10～20 分钟。
+  完成后浏览器会打开系统。
+
+  账号：admin
+  密码：admin123
+
+  默认地址：http://127.0.0.1/
+  若 80 端口被占用，可先设置环境变量 UK_WEB_PORT=8088 再启动。
+
+三、停止
+  Windows：双击「一键停止.bat」
+  其他系统：./uk stop
+
+  停止不会删数据，下次启动还在。
+
+四、完全卸载（会清空数据库）
+  ./uk uninstall
+  或  uk.cmd uninstall
+
+五、移动端
+  外业 App 仍需用 HBuilderX 打开 utum-uk-app 目录运行。
+  Web 端单机版已覆盖电脑浏览器使用。
+
+武汉优土优木科技有限公司  www.utum.cn

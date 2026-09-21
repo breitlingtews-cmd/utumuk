@@ -1,57 +1,75 @@
-version: '3.8'
-networks:
-  mynetwork:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.28.0.0/16
+# 优勘开源 3.0 单机版：只需 Docker Desktop，无需本机安装 JDK / Node / Maven。
+name: uk-opensource
+
 services:
-  # nginx 前端服务
-  nginx:
-    image: nginx:latest
-    ports:
-      - 80:80
-      - 443:443
-    volumes:
-      - ./nginx/data:/usr/share/nginx/data
-      - ./nginx/conf:/etc/nginx/conf.d
-      - ./nginx/dist:/usr/share/nginx/html
-      - ./nginx/logs:/var/log/nginx
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.2
-  # 数据库服务
   postgres:
     image: kartoza/postgis:9.6-2.4
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: utum_uk
       POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
       TZ: Asia/Shanghai
     volumes:
-      - ./postgres:/var/lib/postgresql
-    ports:
-      - 5432:5432
+      - postgres_data:/var/lib/postgresql
+      - ./init/00_postgis.sql:/docker-entrypoint-initdb.d/00_postgis.sql:ro
+      - ../utum-uk/sql/utum_template.sql:/docker-entrypoint-initdb.d/01_template.sql:ro
+      - ../utum-uk/sql/data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     networks:
-      mynetwork:
-        ipv4_address: 172.28.0.3
-  # Redis 缓存
+      - uknet
+
   redis:
-    image: redis:latest
-    ports:
-      - 6379:6379
-    networks:
-      mynetwork:
-        ipv4_address: 172.28.0.4
-  # Java 后台
-  java_app:
-    image: openjdk:17-jdk
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - ./jar:/app
-      - ./nginx/data:/home/utum/uploadPath
+      - redis_data:/data
+    networks:
+      - uknet
+
+  java_app:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       TZ: Asia/Shanghai
-    command: ["java", "-jar", "/app/utum-admin.jar"]
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      - upload_data:/home/utum/uploadPath
     networks:
-      mynetwork:
-        ipv4_address: 172.28.0.5
+      - uknet
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      java_app:
+        condition: service_healthy
+    ports:
+      - "${UK_WEB_PORT:-80}:80"
+    volumes:
+      - upload_data:/usr/share/nginx/data
+    networks:
+      - uknet
+
+volumes:
+  postgres_data:
+  redis_data:
+  upload_data:
+
+networks:
+  uknet:
+    driver: bridge

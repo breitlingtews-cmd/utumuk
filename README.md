@@ -24,6 +24,19 @@ www.utumdev.cn:2462（注册体验）
 默认账号：`admin`  
 默认密码：`admin123`
 
+## 单机版一键使用（推荐，无需开发经验）
+
+本机只需要安装 [Docker Desktop](https://www.docker.com/products/docker-desktop/)，然后：
+
+- **Windows**：双击 `一键启动.bat`
+- **macOS / Linux**：`chmod +x uk && ./uk start`
+
+第一次约 10～20 分钟。完成后浏览器打开 `http://127.0.0.1/`，账号 `admin` / `admin123`。
+
+停止：Windows 双击 `一键停止.bat`，其他系统 `./uk stop`。
+
+更细的步骤见 `使用说明.txt`。
+
 ## 仓库结构
 
 | 目录 | 说明 |
@@ -229,27 +242,15 @@ cd utum-uk-app
 
 ### Docker 快速部署
 
-编排文件在仓库根目录 `docker/`（Nginx + PostGIS + Redis + Java），不含三维场景和 LibreOffice。
+推荐用根目录「单机版一键使用」。开发者也可：
 
 ```bash
-# 前端
-cd utum-uk-ui
-npm run build:prod
-cp -R dist/* ../docker/nginx/dist/
-
-# 后端
-cd ../utum-uk
-mvn package
-cp utum-admin/target/utum-admin.jar ../docker/jar/
-
-# 启动
-cd ../docker
-docker compose -f compose.yaml up -d
+./uk start
+# 或
+docker compose -f docker/compose.yaml up -d --build
 ```
 
-Nginx 反代见 `docker/nginx/conf/default.conf`。启动后访问服务器 IP，账号 `admin` / `admin123`。
-
-更完整说明见 `docker/README.md`。协议见根目录 `LICENSE.txt`。
+无需本机安装 JDK / Node / Maven，镜像内自动编译并导入数据库。协议见 `LICENSE.txt`。
 
 ## 模块截图
 
