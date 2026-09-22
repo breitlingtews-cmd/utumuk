@@ -1,14 +1,14 @@
 {
   "name": "utum-uk-app",
   "version": "1.0.0",
-  "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
+  "description": "优勘移动端",
   "main": "main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "武汉优土优木科技有限公司",
+  "license": "LicenseRef-UTUM-3.0",
   "dependencies": {
     "axios": "0.27.2",
     "leaflet": "^1.9.3",

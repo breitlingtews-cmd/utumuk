@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "description": "优勘-勘察数字化平台",
   "author": "utum",
-  "license": "MIT",
+  "license": "LicenseRef-UTUM-3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "http://192.168.1.22:8099/utum-uk/utum-uk-ui.git"
+    "url": "https://www.utum.cn"
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.1",
