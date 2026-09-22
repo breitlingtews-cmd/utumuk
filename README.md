@@ -21,7 +21,7 @@
 
 ## 在线体验
 
-www.utumdev.cn:2462（注册体验）
+http://www.utumdev.cn:2026
 
 默认账号：`admin`  
 默认密码：`admin123`
@@ -277,8 +277,6 @@ docker compose -f docker/compose.yaml up -d --build
 ![](images/规范文件.png)
 
 ![](images/新增规范文件.png)
-
-![](images/项目成员.png)
 
 ![](images/项目成员添加.png)
 

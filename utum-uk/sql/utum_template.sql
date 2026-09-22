@@ -579,10 +579,10 @@ ON TABLE "public"."sys_dept" IS '部门表';
 -- Records of sys_dept
 -- ----------------------------
 -- ----------------------------
-INSERT INTO "public"."sys_dept" VALUES (105, 101, '0,100,101', '测试部门', 3, '优土优木', '15888888888', 'utum@qq.com', '0', '0', 'admin', '2021-05-26 18:56:27', '', NULL);
-INSERT INTO "public"."sys_dept" VALUES (103, 101, '0,100,101', '研发部门', 1, '优土优木', '15888888888', 'utum@qq.com', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2021-05-27 09:05:25.083296');
-INSERT INTO "public"."sys_dept" VALUES (101, 100, '0,100', '武汉总公司', 1, '优土优木', '15888888888', 'utum@qq.com', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2024-06-05 13:56:55.789332');
-INSERT INTO "public"."sys_dept" VALUES (100, 0, '0', '优土优木科技', 0, '优土优木', '15888888888', 'utum@qq.com', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2021-05-27 10:00:30.143076');
+INSERT INTO "public"."sys_dept" VALUES (105, 101, '0,100,101', '测试部门', 3, '优土优木', '', 'utum@utum.cn', '0', '0', 'admin', '2021-05-26 18:56:27', '', NULL);
+INSERT INTO "public"."sys_dept" VALUES (103, 101, '0,100,101', '研发部门', 1, '优土优木', '', 'utum@utum.cn', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2021-05-27 09:05:25.083296');
+INSERT INTO "public"."sys_dept" VALUES (101, 100, '0,100', '武汉总公司', 1, '优土优木', '', 'utum@utum.cn', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2024-06-05 13:56:55.789332');
+INSERT INTO "public"."sys_dept" VALUES (100, 0, '0', '优土优木科技', 0, '优土优木', '', 'utum@utum.cn', '0', '0', 'admin', '2021-05-26 18:56:27', 'admin', '2021-05-27 10:00:30.143076');
 
 -- ----------------------------
 -- Table structure for sys_dict_data
@@ -2206,11 +2206,11 @@ ON TABLE "public"."sys_user" IS '用户信息表';
 -- Records of sys_user
 -- ----------------------------
 INSERT INTO "public"."sys_user"
-VALUES (2, 105, 'utum', '优土优木', '00', 'utum@qq.com', '15666666666', '1', '',
+VALUES (2, 105, 'utum', '优土优木', '00', 'utum@utum.cn', '', '1', '',
         '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2021-05-26 18:56:28',
         'admin', '2021-05-26 18:56:28', 'admin', '2021-05-27 09:55:37.595036', '测试员','');
 INSERT INTO "public"."sys_user"
-VALUES (1, 103, 'admin', '优土优木', '00', 'utum@163.com', '15888888888', '1', '',
+VALUES (1, 103, 'admin', '优土优木', '00', 'utum@utum.cn', '', '1', '',
         '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1',
         '2021-05-27 10:21:19.689', 'admin', '2021-05-26 18:56:28', '', '2021-05-27 10:21:19.694616', '管理员','');
 
