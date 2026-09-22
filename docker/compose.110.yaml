@@ -1,0 +1,14 @@
+# 192.168.1.110：数据放在新挂载的 /data，避免占满 48G 系统盘。
+services:
+  postgres:
+    volumes:
+      - /data/uk-postgres:/var/lib/postgresql
+      - ./init/00_postgis.sql:/docker-entrypoint-initdb.d/00_postgis.sql:ro
+      - ../utum-uk/sql/utum_template.sql:/docker-entrypoint-initdb.d/01_template.sql:ro
+      - ../utum-uk/sql/data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+  java_app:
+    volumes:
+      - /data/uk-upload:/home/utum/uploadPath
+  nginx:
+    volumes:
+      - /data/uk-upload:/usr/share/nginx/data

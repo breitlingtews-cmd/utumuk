@@ -515,7 +515,7 @@ VALUES (13, '系统侧边栏logo', 'sys.logo', '/profile/upload/2024/06/01/logo_
 INSERT INTO "public"."sys_config"
 VALUES (14, '静探钻孔判断', 'drillingdata.staticexploration', '', 1, '静力触探孔', 'Y', 'admin', '2024-06-02 21:31:27.720831', NULL, NULL, '是否为静探');
 INSERT INTO "public"."sys_config"
-VALUES (15, '安卓下载路径', 'system.app.android', '/profile/upload/2024/06/02/优勘2.0_20240602220539A002.apk', 1, '/profile/android/app.apk', 'Y', 'admin', '2024-06-02 21:27:02.285049', 'admin', '2024-06-02 22:05:47.68975', NULL);
+VALUES (15, '安卓下载路径', 'system.app.android', '/profile/android/app.apk', 1, '/profile/android/app.apk', 'Y', 'admin', '2024-06-02 21:27:02.285049', 'admin', '2024-06-02 22:05:47.68975', NULL);
 INSERT INTO "public"."sys_config"
 VALUES (16, '苹果下载路径', 'system.app.ios', '', 1, 'https://www.pgyer.com/h1010fL1', 'Y', 'admin', '2024-06-02 21:27:20.237763', 'admin', '2024-06-02 22:11:10.457547', NULL);
 INSERT INTO "public"."sys_config"("config_id", "config_name", "config_key", "config_resource", "config_resource_type", "config_value", "config_type", "create_by", "create_time", "update_by", "update_time", "remark") VALUES (17, '三维模块地址', 'system.geocsene.url', '', 1, '{"internalUrl":"","externalUrl":""}', 'Y', 'admin', '2024-06-26 20:02:10.435163', NULL, NULL, NULL);
