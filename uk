@@ -51,7 +51,7 @@ case "$cmd" in
     open_browser
     echo
     echo "已启动：$URL"
-    echo "账号 admin   密码 admin123"
+    echo "请使用自行设置的管理员账号登录，文档不附带默认口令。"
     echo "停止： ./uk stop"
     ;;
   stop)

@@ -194,8 +194,6 @@ function resolveConfigUrl(config) {
 
 //用户名登录表单
 const userNameOrPhoneLoginForm = ref({
-  /*  username: "admin",
-    password: "admin123",*/
   username: "",
   password: "",
   rememberMe: false,

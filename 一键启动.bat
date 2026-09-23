@@ -53,9 +53,8 @@ if "%PORT%"=="80" (
   start "" http://127.0.0.1:%PORT%/
 )
 echo.
-echo  已启动。浏览器打开后使用：
-echo    账号  admin
-echo    密码  admin123
+echo  已启动。请使用自行设置的管理员账号登录。
+echo  文档不附带默认口令。
 echo.
 echo  停止请双击「一键停止.bat」
 echo.
