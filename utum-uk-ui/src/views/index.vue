@@ -33,7 +33,7 @@
       </div>
       <div class="loginBottom">
         <div class="beian">
-          Copyright©2014-2023 {{ companyName }}旗下产品&nbsp;
+          Copyright©2014-2026 {{ companyName }}旗下产品&nbsp;
           &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{{
             companyPhone
           }}
@@ -49,7 +49,7 @@ const { proxy } = getCurrentInstance()
 const rotatePic = ref([])
 const systemBrief = ref('优勘-勘察数字化平台，本产品旨在利用数字化技术，同时响应国家数字化转型政策，实现勘察行业全生命周期数字化协同管理，优化勘察行业生产方式，提高生产力，让工程勘察更高效、更规范，更真实。数据一次录入，永久保存，随时调用，提升数据价值。本产品分为外业采集APP和Web端平台。外业采集APP服务于勘察外业现场数据采集及现场管理。Web端平台服务于企业勘察项目全生命周期的数字化管理。')
 const companyName = ref('武汉优土优木科技有限公司')
-const companyPhone = ref('027-59764518')
+const companyPhone = ref('15107180820')
 
 //默认轮播
 import C1 from '@/assets/images/carousel/c_1.png'

@@ -501,7 +501,7 @@ VALUES (6, '主页轮播图', 'home.carousel', '/profile/upload/2024/05/17/2_202
 INSERT INTO "public"."sys_config"
 VALUES (7, '公司名称', 'system.companyName', '', 2, '武汉优土优木科技有限公司', 'Y', 'admin', '2024-05-31 10:33:12.855703', 'admin', '2024-05-31 10:39:07.754667', NULL);
 INSERT INTO "public"."sys_config"
-VALUES (8, '公司电话', 'system.companyPhone', '', 1, '28-9725-6454', 'Y', 'admin', '2024-05-31 10:39:55.952026', NULL, NULL, NULL);
+VALUES (8, '公司电话', 'system.companyPhone', '', 1, '15107180820', 'Y', 'admin', '2024-05-31 10:39:55.952026', NULL, NULL, NULL);
 INSERT INTO "public"."sys_config"
 VALUES (9, '系统简介', 'system.systemBrief', '', 1, '优勘-勘察数字化平台，本产品旨在利用数字化技术，同时响应国家数字化转型政策，实现勘察行业全生命周期数字化协同管理，优化勘察行业生产方式，提高生产力，让工程勘察更高效、更规范，更真实。数据一次录入，永久保存，随时调用，提升数据价值。本产品分为外业采集APP和Web端平台。外业采集APP服务于勘察外业现场数据采集及现场管理。Web端平台服务于企业勘察项目全生命周期的数字化管理。', 'Y', 'admin', '2024-05-31 10:40:50.099416', NULL, NULL, NULL);
 INSERT INTO "public"."sys_config"
