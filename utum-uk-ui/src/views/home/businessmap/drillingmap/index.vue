@@ -188,6 +188,7 @@
 
 //地图容器
 import {Map, View} from "ol";
+import {fromLonLat} from "ol/proj";
 import XYZ from "ol/source/XYZ";
 import TileLayer from "ol/layer/Tile";
 import VectorSource from "ol/source/Vector";
@@ -310,28 +311,15 @@ function initMap() {
   })
 
   //tdtxyz
-  let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
-  url = `${url}&T=vec_w&tk=YOUR_TIANDITU_KEY`
   const source = new XYZ({
-    url: url,
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     projection: "EPSG:3857",
   })
   baseMapLayer = new TileLayer({
     source: source
   })
 
-  let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
-  url2 = `${url2}&T=cva_w&tk=YOUR_TIANDITU_KEY`;
-  const sourceCVA = new XYZ({
-    url: url2,
-    projection: "EPSG:3857",
-  })
-
-  annotateMapLayer = new TileLayer({
-    source: sourceCVA
-  })
   map.addLayer(baseMapLayer)
-  map.addLayer(annotateMapLayer)
 
   //  绘画图层
   drawVectorSource = new VectorSource();
@@ -894,7 +882,7 @@ function drillHoleLayerSetPoint() {
     let coordinates = wellknown(dillerHole.geom).coordinates
     console.log('coordinates',coordinates)
     const iconFeature = new Feature({
-      geometry: new Point([coordinates[0], coordinates[1]]),
+      geometry: new Point(fromLonLat([Number(coordinates[0]), Number(coordinates[1])])),
       id: dillerHole['id'],
       boreholeCode: dillerHole['boreholeCode'],
     });

@@ -53,7 +53,7 @@ spring:
                 allow:
                 url-pattern: /druid/*
                 login-username: utum
-                login-password: admin123
+                login-password: change-me
             filter:
                 stat:
                     enabled: true

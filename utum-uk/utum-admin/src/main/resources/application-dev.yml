@@ -87,7 +87,7 @@ spring:
                 url-pattern: /druid/*
                 # 控制台管理用户名和密码
                 login-username: utum
-                login-password: admin123
+                login-password: change-me
             filter:
                 stat:
                     enabled: true

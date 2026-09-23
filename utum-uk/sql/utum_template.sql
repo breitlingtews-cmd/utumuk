@@ -494,7 +494,7 @@ insert into "public"."sys_config"
 VALUES (4, '账号自助-验证码开关', 'sys.account.captchaEnabled','',0, 'true', 'Y', 'admin', current_Timestamp, 'admin', null,
         '是否开启验证码功能（true开启，false关闭）');
 insert into "public"."sys_config"
-VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser','',0, 'true', 'Y', 'admin', current_Timestamp,
+VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser','',0, 'false', 'Y', 'admin', current_Timestamp,
         'admin', null, '是否开启注册用户功能（true开启，false关闭）');
 INSERT INTO "public"."sys_config"
 VALUES (6, '主页轮播图', 'home.carousel', '/profile/upload/2024/05/17/2_20240517163353A002.png,/profile/upload/2024/05/17/10_20240517163358A003.png', 2, 'default', 'Y', 'admin', '2024-05-17 16:34:01.633552', NULL, NULL, NULL);
@@ -2207,11 +2207,11 @@ ON TABLE "public"."sys_user" IS '用户信息表';
 -- ----------------------------
 INSERT INTO "public"."sys_user"
 VALUES (2, 105, 'utum', '优土优木', '00', 'utum@utum.cn', '', '1', '',
-        '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1', '2021-05-26 18:56:28',
+        '$2y$10$FpP0ESr5HqpjADbq6zyoCeEi2Nz5vdgu6j42sxiBEUHVw76LEPdSW', '0', '0', '127.0.0.1', '2021-05-26 18:56:28',
         'admin', '2021-05-26 18:56:28', 'admin', '2021-05-27 09:55:37.595036', '测试员','');
 INSERT INTO "public"."sys_user"
 VALUES (1, 103, 'admin', '优土优木', '00', 'utum@utum.cn', '', '1', '',
-        '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '0', '0', '127.0.0.1',
+        '$2y$10$FpP0ESr5HqpjADbq6zyoCeEi2Nz5vdgu6j42sxiBEUHVw76LEPdSW', '0', '0', '127.0.0.1',
         '2021-05-27 10:21:19.689', 'admin', '2021-05-26 18:56:28', '', '2021-05-27 10:21:19.694616', '管理员','');
 
 -- ----------------------------

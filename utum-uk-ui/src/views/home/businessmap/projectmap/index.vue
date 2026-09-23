@@ -280,7 +280,7 @@ import { Map, View } from 'ol'
 import TileLayer from 'ol/layer/Tile'
 import WMTSSource from 'ol/source/WMTS'
 import WMTSTileGrid from 'ol/tilegrid/WMTS'
-import {get} from 'ol/proj'
+import {get, fromLonLat} from 'ol/proj'
 import {getWidth ,getTopLeft}from 'ol/extent'
 import GeoJSON from 'ol/format/GeoJSON'
 import VectorSource from 'ol/source/Vector'
@@ -387,8 +387,8 @@ onMounted(() => {
 // 初始化地图
 function initMap() {
   view = new View({
-    projection: "EPSG:4326", //使用这个坐标系
-    center: [114.280485, 30.280073],
+    projection: "EPSG:3857",
+    center: fromLonLat([114.35, 30.55]),
     zoom: 5,
     maxZoom: 18,
     minZoom: 1,
@@ -403,28 +403,15 @@ function initMap() {
   })
 
   //tdtxyz
-  let url = 'https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}'
-  url = `${url}&T=vec_c&tk=YOUR_TIANDITU_KEY`
   const source = new XYZ({
-    url: url,
-    projection: 'EPSG:4326'
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    projection: 'EPSG:3857'
   })
   baseMapLayer = new TileLayer({
     source: source
   })
 
-  let url2 = "https://t{0-5}.tianditu.gov.cn/DataServer?x={x}&y={y}&l={z}";
-  url2 = `${url2}&T=cva_c&tk=YOUR_TIANDITU_KEY`;
-  const sourceCVA = new XYZ({
-    url: url2,
-    projection: "EPSG:4326",
-  })
-
-  annotateMapLayer = new TileLayer({
-    source: sourceCVA
-  })
   map.addLayer(baseMapLayer)
-  map.addLayer(annotateMapLayer)
 
   //
   vectorSource = new VectorSource();
@@ -552,7 +539,7 @@ function setPoint(projecInfo) {
   console.log('----地图项目信息----',projecInfo)
   let point = wellknown(projecInfo.projectCoordinates).coordinates
   console.log('point',point);
-  let coordinates = [Number(point[0]), Number(point[1])];
+  let coordinates = fromLonLat([Number(point[0]), Number(point[1])]);
   let feature = new Feature(new Point(coordinates));
   feature.setId(projecInfo.id)
   feature.setProperties({ projectImageUrl: projecInfo.projectImageUrl})

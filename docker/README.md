@@ -22,4 +22,4 @@ docker compose -f docker/compose.yaml logs -f
 3. 自动导入 `utum_template.sql` 和 `data.sql`
 4. 在 80 端口提供网页
 
-账号 `admin` / `admin123`。
+请在首次部署后自行设置管理员密码，文档不附带默认口令。
